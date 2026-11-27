@@ -44,14 +44,16 @@ class AppServiceProvider extends ServiceProvider
         $isWayfinderCommand = $this->app->runningInConsole()
             && collect($_SERVER['argv'] ?? [])->contains(fn ($arg): bool => is_string($arg) && str_contains($arg, 'wayfinder:generate'));
 
-        if (! $isWayfinderCommand && ($appUrl = config('app.url'))) {
-            URL::forceRootUrl(rtrim($appUrl, '/'));
-            if (str_starts_with($appUrl, 'https://')) {
-                URL::forceScheme('https');
-            }
-        } elseif (! $isWayfinderCommand && app()->isProduction()) {
-            if (! app()->runningInConsole() && ! in_array(request()->getHost(), ['localhost', '127.0.0.1'])) {
-                URL::forceScheme('https');
+        if (! $isWayfinderCommand && ! $this->app->runningUnitTests()) {
+            if ($this->app->runningInConsole() && ($appUrl = config('app.url'))) {
+                URL::forceRootUrl(rtrim($appUrl, '/'));
+                if (str_starts_with($appUrl, 'https://')) {
+                    URL::forceScheme('https');
+                }
+            } elseif (! $this->app->runningInConsole()) {
+                if (app()->isProduction() && ! in_array(request()->getHost(), ['localhost', '127.0.0.1'], true)) {
+                    URL::forceScheme('https');
+                }
             }
         }
 

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -110,7 +109,7 @@ export default function PartnerPayouts({
     const csvHref = queryString ? `${exportLedgerCsv.url()}?${queryString}` : exportLedgerCsv.url();
 
     return (
-        <AppLayout>
+        <>
             <Head title={`Commissions & Payouts — ${organization.name}`} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
@@ -322,7 +321,7 @@ export default function PartnerPayouts({
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

@@ -1,5 +1,4 @@
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -80,7 +79,7 @@ export default function PartnerCodes({ organization, voucherBatches, passBatches
     };
 
     return (
-        <AppLayout>
+        <>
             <Head title={`Vouchers & Passes — ${organization.name}`} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
@@ -255,7 +254,7 @@ export default function PartnerCodes({ organization, voucherBatches, passBatches
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

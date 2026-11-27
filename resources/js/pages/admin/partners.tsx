@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -563,12 +562,7 @@ export default function AdminPartners({
     };
 
     return (
-        <AppLayout
-            breadcrumbs={[
-                { title: 'Overview', href: '/admin/overview' },
-                { title: 'Partner Centers', href: partnersIndex.url() },
-            ]}
-        >
+        <>
             <Head title="Partner Learning Centers & Commissions" />
 
             <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
@@ -1841,6 +1835,13 @@ export default function AdminPartners({
                     </Card>
                 </div>
             )}
-        </AppLayout>
+        </>
     );
 }
+
+AdminPartners.layout = {
+    breadcrumbs: [
+        { title: 'Overview', href: '/admin/overview' },
+        { title: 'Partner Centers', href: partnersIndex.url() },
+    ],
+};

@@ -1,5 +1,4 @@
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -17,7 +16,7 @@ interface Props {
 
 export default function PartnerUnavailable({ organizationName, organizationStatus }: Props) {
     return (
-        <AppLayout>
+        <>
             <Head title="Partner Portal Unavailable" />
 
             <div className="mx-auto max-w-xl p-6">
@@ -47,7 +46,7 @@ export default function PartnerUnavailable({ organizationName, organizationStatu
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

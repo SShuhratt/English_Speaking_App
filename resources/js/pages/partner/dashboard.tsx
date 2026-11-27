@@ -1,5 +1,4 @@
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -132,7 +131,7 @@ export default function PartnerDashboard({
     };
 
     return (
-        <AppLayout>
+        <>
             <Head title={`${organization.name} — Partner Portal`} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
@@ -423,7 +422,7 @@ export default function PartnerDashboard({
                     </Card>
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

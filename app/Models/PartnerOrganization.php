@@ -27,6 +27,8 @@ class PartnerOrganization extends Model
                 if ($slug !== '') {
                     Cache::forget("tenant_host:{$slug}.convomate.uz");
                     Cache::forget("tenant_host:{$slug}.localhost");
+                    Cache::forget("tenant_host_id:{$slug}.convomate.uz");
+                    Cache::forget("tenant_host_id:{$slug}.localhost");
                 }
             }
 
@@ -39,6 +41,7 @@ class PartnerOrganization extends Model
                 $domain = strtolower(trim((string) $domain));
                 if ($domain !== '') {
                     Cache::forget("tenant_host:{$domain}");
+                    Cache::forget("tenant_host_id:{$domain}");
                 }
             }
         };

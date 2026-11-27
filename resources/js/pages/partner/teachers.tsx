@@ -1,6 +1,5 @@
 import { FormEvent, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -155,7 +154,7 @@ export default function PartnerTeachers({
     };
 
     return (
-        <AppLayout>
+        <>
             <Head title={`Teachers & Invites — ${organization.name}`} />
 
             <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
@@ -377,7 +376,7 @@ export default function PartnerTeachers({
                     </Card>
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

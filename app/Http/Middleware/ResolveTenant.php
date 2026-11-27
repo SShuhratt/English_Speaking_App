@@ -75,15 +75,15 @@ class ResolveTenant
 
     protected function resolveByHost(string $host): ?PartnerOrganization
     {
-        $cacheKey = "tenant_host:{$host}";
+        $cacheKey = "tenant_host_id:{$host}";
 
-        $resolver = function () use ($host): ?PartnerOrganization {
+        $idResolver = function () use ($host): ?string {
             if (str_ends_with($host, '.convomate.uz')) {
                 $slug = substr($host, 0, -strlen('.convomate.uz'));
                 if ($slug !== '' && ! str_contains($slug, '.')) {
-                    $bySlug = PartnerOrganization::where('slug', $slug)->first();
-                    if ($bySlug) {
-                        return $bySlug;
+                    $bySlugId = PartnerOrganization::where('slug', $slug)->value('id');
+                    if ($bySlugId) {
+                        return (string) $bySlugId;
                     }
                 }
             }
@@ -91,20 +91,32 @@ class ResolveTenant
             if (str_ends_with($host, '.localhost')) {
                 $slug = substr($host, 0, -strlen('.localhost'));
                 if ($slug !== '' && ! str_contains($slug, '.')) {
-                    $bySlug = PartnerOrganization::where('slug', $slug)->first();
-                    if ($bySlug) {
-                        return $bySlug;
+                    $bySlugId = PartnerOrganization::where('slug', $slug)->value('id');
+                    if ($bySlugId) {
+                        return (string) $bySlugId;
                     }
                 }
             }
 
-            return PartnerOrganization::where('custom_domain', $host)->first();
+            $customId = PartnerOrganization::where('custom_domain', $host)->value('id');
+
+            return $customId ? (string) $customId : null;
         };
 
         if (app()->environment('testing')) {
-            return $resolver();
+            $id = $idResolver();
+
+            return $id ? PartnerOrganization::find($id) : null;
         }
 
-        return Cache::remember($cacheKey, now()->addMinutes(5), $resolver);
+        $cachedId = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($idResolver): string {
+            return $idResolver() ?? '__none__';
+        });
+
+        if ($cachedId === '__none__' || ! is_string($cachedId)) {
+            return null;
+        }
+
+        return PartnerOrganization::find($cachedId);
     }
 }

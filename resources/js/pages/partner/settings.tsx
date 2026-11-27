@@ -1,6 +1,5 @@
 import { FormEvent, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -95,7 +94,7 @@ export default function PartnerSettings({ organization }: Props) {
         (organization.slug ? `${organization.slug}.convomate.uz` : null);
 
     return (
-        <AppLayout>
+        <>
             <Head title={`Portal Settings — ${organization.name}`} />
 
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 md:p-6">
@@ -277,10 +276,10 @@ export default function PartnerSettings({ organization }: Props) {
                             <Save className="mr-1.5 h-4 w-4" />
                             {saving ? 'Saving...' : 'Save Portal Settings'}
                         </Button>
-                    </div>
+                    </div >
                 </form>
             </div>
-        </AppLayout>
+        </>
     );
 }
 
