@@ -302,6 +302,18 @@ class User extends Authenticatable implements PasskeyUser
             ->withTimestamps();
     }
 
+    public function partnerTeacherMemberships()
+    {
+        return $this->hasMany(PartnerOrganizationTeacher::class, 'teacher_id');
+    }
+
+    public function partnerOrganizationsAsTeacher()
+    {
+        return $this->belongsToMany(PartnerOrganization::class, 'partner_organization_teachers', 'teacher_id', 'partner_organization_id')
+            ->withPivot(['id', 'status', 'added_by_user_id'])
+            ->withTimestamps();
+    }
+
     public function activePartnerMembership(): ?PartnerOrganizationUser
     {
         return $this->partnerMemberships()

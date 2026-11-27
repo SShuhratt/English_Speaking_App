@@ -4,12 +4,15 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\PartnerInviteCode;
+use App\Models\PartnerOrganizationTeacher;
 use App\Models\ReferralRecord;
 use App\Models\User;
 use App\Notifications\WelcomeNotification;
 use App\Services\CertificateValidationService;
 use App\Services\GamificationService;
 use App\Services\PartnerAttributionService;
+use App\Services\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +20,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Throwable;
 
@@ -164,6 +168,56 @@ class CreateNewUser implements CreatesNewUsers
 
         $validator->validate();
 
+        $tenantContext = app(TenantContext::class);
+        $tenantOrg = $tenantContext->get();
+        $redeemedInvite = null;
+
+        if ($tenantOrg) {
+            $rawInviteCode = strtoupper(trim((string) ($input['invite_code'] ?? request()->input('invite_code') ?? '')));
+
+            if (! $tenantOrg->canSelfRegister()) {
+                if ($rawInviteCode === '') {
+                    throw ValidationException::withMessages([
+                        'invite_code' => ['This learning center requires an invite code to register.'],
+                    ]);
+                }
+
+                $redeemedInvite = PartnerInviteCode::where('partner_organization_id', $tenantOrg->id)
+                    ->where('code', $rawInviteCode)
+                    ->first();
+
+                if (! $redeemedInvite || ! $redeemedInvite->isRedeemable()) {
+                    throw ValidationException::withMessages([
+                        'invite_code' => ['This invite code is invalid, expired, or has reached its usage limit.'],
+                    ]);
+                }
+
+                if ($role !== null && $redeemedInvite->role !== $role) {
+                    throw ValidationException::withMessages([
+                        'invite_code' => ["This invite code is only valid for {$redeemedInvite->role} accounts."],
+                    ]);
+                }
+            } elseif ($rawInviteCode !== '') {
+                $candidateInvite = PartnerInviteCode::where('partner_organization_id', $tenantOrg->id)
+                    ->where('code', $rawInviteCode)
+                    ->first();
+
+                if (! $candidateInvite || ! $candidateInvite->isRedeemable()) {
+                    throw ValidationException::withMessages([
+                        'invite_code' => ['This invite code is invalid, expired, or has reached its usage limit.'],
+                    ]);
+                }
+
+                if ($role !== null && $candidateInvite->role !== $role) {
+                    throw ValidationException::withMessages([
+                        'invite_code' => ["This invite code is only valid for {$candidateInvite->role} accounts."],
+                    ]);
+                }
+
+                $redeemedInvite = $candidateInvite;
+            }
+        }
+
         $certsInput = $input['certificates'] ?? request()->input('certificates');
         if (is_string($certsInput)) {
             $certsInput = json_decode($certsInput, true) ?? [];
@@ -182,7 +236,9 @@ class CreateNewUser implements CreatesNewUsers
             ?? request()->input('ref')
             ?? session('referral_code');
 
-        $partnerOrg = $role === 'pupil' ? $partnerService->findActiveOrganizationByCode($partnerCode) : null;
+        $partnerOrg = $tenantOrg && $role === 'pupil'
+            ? $tenantOrg
+            : ($role === 'pupil' ? $partnerService->findActiveOrganizationByCode($partnerCode) : null);
         $refCode = $partnerOrg ? null : ($input['ref'] ?? request()->query('ref') ?? request()->input('ref') ?? session('referral_code'));
         $referrer = ! empty($refCode) ? User::where('referral_code', strtoupper(trim((string) $refCode)))->first() : null;
 
@@ -192,7 +248,17 @@ class CreateNewUser implements CreatesNewUsers
         try {
             $certificates = $this->storeRegistrationCertificates($role, $disk, $input, $storedPaths);
 
-            $user = DB::transaction(function () use ($input, $role, $referrer, $partnerOrg, $partnerService, $certificates) {
+            $user = DB::transaction(function () use ($input, $role, $referrer, $partnerOrg, $partnerService, $certificates, $tenantOrg, $redeemedInvite) {
+                if ($redeemedInvite) {
+                    $lockedInvite = PartnerInviteCode::lockForUpdate()->find($redeemedInvite->id);
+                    if (! $lockedInvite || ! $lockedInvite->isRedeemable()) {
+                        throw ValidationException::withMessages([
+                            'invite_code' => ['This invite code is invalid, expired, or has reached its usage limit.'],
+                        ]);
+                    }
+                    $lockedInvite->increment('used_count');
+                }
+
                 $user = User::create([
                     'name' => $input['name'],
                     'full_name' => $input['name'],
@@ -220,7 +286,19 @@ class CreateNewUser implements CreatesNewUsers
                     $partnerService->attributeNewPupil(
                         pupil: $user,
                         code: $partnerOrg->partner_code,
-                        source: 'referral_link',
+                        source: $redeemedInvite ? 'invite_code' : ($tenantOrg ? 'tenant_portal' : 'referral_link'),
+                    );
+                }
+
+                if ($tenantOrg && $role === 'teacher' && $redeemedInvite) {
+                    PartnerOrganizationTeacher::firstOrCreate(
+                        [
+                            'partner_organization_id' => $tenantOrg->id,
+                            'teacher_id' => $user->id,
+                        ],
+                        [
+                            'status' => 'active',
+                        ]
                     );
                 }
 

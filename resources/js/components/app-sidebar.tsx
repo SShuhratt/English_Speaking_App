@@ -169,6 +169,16 @@ export function AppSidebar() {
                 icon: Users,
             },
             {
+                title: 'Teachers & Invites',
+                href: '/partner/teachers',
+                icon: GraduationCap,
+            },
+            {
+                title: 'Portal Settings',
+                href: '/partner/settings',
+                icon: Building2,
+            },
+            {
                 title: 'Vouchers & Passes',
                 href: '/partner/codes',
                 icon: Ticket,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\PartnerCommissionEntry;
 use App\Models\PartnerOrganization;
+use App\Models\PartnerOrganizationTeacher;
 use App\Models\PartnerOrganizationUser;
 use App\Models\PartnerPass;
 use App\Models\PartnerPassBatch;
@@ -46,10 +47,13 @@ class AdminPartnerController extends Controller
             $meetingFilter = 'all';
         }
 
-        $partners = PartnerOrganization::withCount(['attributions', 'voucherBatches', 'staffMemberships'])
+        $partners = PartnerOrganization::withCount(['attributions', 'voucherBatches', 'staffMemberships', 'teacherMemberships'])
             ->with([
                 'staffMemberships' => fn ($q) => $q
                     ->with('user:id,full_name,email,phone_number')
+                    ->orderBy('created_at'),
+                'teacherMemberships' => fn ($q) => $q
+                    ->with(['teacher:id,full_name,email', 'teacher.teacherProfile:id,user_id,visibility_scope,is_verified,price'])
                     ->orderBy('created_at'),
             ])
             ->withSum(
@@ -162,6 +166,8 @@ class AdminPartnerController extends Controller
      */
     public function storePartner(Request $request): RedirectResponse
     {
+        $reservedSlugs = ['www', 'beta', 'api', 'admin', 'mail', 'webmail', 'ftp', 'rvs', 'staging'];
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'legal_name' => ['required', 'string', 'max:255'],
@@ -173,6 +179,19 @@ class AdminPartnerController extends Controller
             'contact_phone' => ['nullable', 'string', 'max:40'],
             'contact_email' => ['nullable', 'email', 'max:150'],
             'partner_code' => ['nullable', 'string', 'max:32', 'alpha_num', 'unique:partner_organizations,partner_code', 'unique:users,referral_code'],
+            'slug' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn($reservedSlugs), 'unique:partner_organizations,slug'],
+            'custom_domain' => ['nullable', 'string', 'max:255', 'unique:partner_organizations,custom_domain'],
+            'portal_enabled' => ['nullable', 'boolean'],
+            'billing_mode' => ['nullable', 'string', Rule::in(['student_pay', 'b2b_saas'])],
+            'matchmaking_scope' => ['nullable', 'string', Rule::in(['center_only', 'global'])],
+            'allow_self_registration' => ['nullable', 'boolean'],
+            'branding' => ['nullable', 'array'],
+            'branding.display_name' => ['nullable', 'string', 'max:120'],
+            'branding.logo_url' => ['nullable', 'string', 'max:500'],
+            'branding.primary_color' => ['nullable', 'string', 'max:20'],
+            'branding.accent_color' => ['nullable', 'string', 'max:20'],
+            'branding.welcome_headline' => ['nullable', 'string', 'max:200'],
+            'branding.support_telegram' => ['nullable', 'string', 'max:80'],
             'commission_rate_bps' => ['nullable', 'integer', 'min:100', 'max:1500'],
             'contract_number' => ['nullable', 'string', 'max:80'],
             'contract_signed_at' => ['nullable', 'date'],
@@ -182,6 +201,11 @@ class AdminPartnerController extends Controller
         $partnerCode = ! empty($validated['partner_code'])
             ? strtoupper(trim($validated['partner_code']))
             : $this->attributionService->generateUniquePartnerCode($validated['name']);
+
+        $billingMode = $validated['billing_mode'] ?? 'student_pay';
+        $allowSelfRegistration = array_key_exists('allow_self_registration', $validated) && $validated['allow_self_registration'] !== null
+            ? (bool) $validated['allow_self_registration']
+            : ($billingMode !== 'b2b_saas');
 
         PartnerOrganization::create([
             'name' => trim($validated['name']),
@@ -194,6 +218,13 @@ class AdminPartnerController extends Controller
             'contact_phone' => $validated['contact_phone'] ?? null,
             'contact_email' => $validated['contact_email'] ?? null,
             'partner_code' => $partnerCode,
+            'slug' => ! empty($validated['slug']) ? strtolower(trim($validated['slug'])) : null,
+            'custom_domain' => ! empty($validated['custom_domain']) ? strtolower(trim($validated['custom_domain'])) : null,
+            'portal_enabled' => (bool) ($validated['portal_enabled'] ?? false),
+            'billing_mode' => $billingMode,
+            'matchmaking_scope' => $validated['matchmaking_scope'] ?? 'center_only',
+            'allow_self_registration' => $allowSelfRegistration,
+            'branding' => $validated['branding'] ?? null,
             'commission_rate_bps' => (int) ($validated['commission_rate_bps'] ?? config('monetization.shares.partner_bps', 500)),
             'contract_number' => $validated['contract_number'] ?? null,
             'contract_signed_at' => $validated['contract_signed_at'] ?? null,
@@ -205,10 +236,12 @@ class AdminPartnerController extends Controller
     }
 
     /**
-     * Update partner legal/bank info or operational status.
+     * Update partner legal/bank info, portal settings, or operational status.
      */
     public function updatePartner(Request $request, PartnerOrganization $partner): RedirectResponse
     {
+        $reservedSlugs = ['www', 'beta', 'api', 'admin', 'mail', 'webmail', 'ftp', 'rvs', 'staging'];
+
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'legal_name' => ['sometimes', 'required', 'string', 'max:255'],
@@ -219,15 +252,80 @@ class AdminPartnerController extends Controller
             'bank_name' => ['nullable', 'string', 'max:150'],
             'contact_phone' => ['nullable', 'string', 'max:40'],
             'contact_email' => ['nullable', 'email', 'max:150'],
+            'slug' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn($reservedSlugs), Rule::unique('partner_organizations', 'slug')->ignore($partner->id)],
+            'custom_domain' => ['nullable', 'string', 'max:255', Rule::unique('partner_organizations', 'custom_domain')->ignore($partner->id)],
+            'portal_enabled' => ['sometimes', 'boolean'],
+            'billing_mode' => ['sometimes', 'string', Rule::in(['student_pay', 'b2b_saas'])],
+            'matchmaking_scope' => ['sometimes', 'string', Rule::in(['center_only', 'global'])],
+            'allow_self_registration' => ['sometimes', 'boolean'],
+            'branding' => ['nullable', 'array'],
+            'branding.display_name' => ['nullable', 'string', 'max:120'],
+            'branding.logo_url' => ['nullable', 'string', 'max:500'],
+            'branding.primary_color' => ['nullable', 'string', 'max:20'],
+            'branding.accent_color' => ['nullable', 'string', 'max:20'],
+            'branding.welcome_headline' => ['nullable', 'string', 'max:200'],
+            'branding.support_telegram' => ['nullable', 'string', 'max:80'],
             'contract_number' => ['nullable', 'string', 'max:80'],
             'contract_signed_at' => ['nullable', 'date'],
             'status' => ['sometimes', 'required', 'string', Rule::in(['active', 'paused', 'terminated'])],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        if (array_key_exists('slug', $validated)) {
+            $validated['slug'] = ! empty($validated['slug']) ? strtolower(trim($validated['slug'])) : null;
+        }
+        if (array_key_exists('custom_domain', $validated)) {
+            $validated['custom_domain'] = ! empty($validated['custom_domain']) ? strtolower(trim($validated['custom_domain'])) : null;
+        }
+
         $partner->update($validated);
 
         return back()->with('success', 'Partner organization updated.');
+    }
+
+    /**
+     * Attach a teacher account to a learning center's tenant roster.
+     */
+    public function attachTeacher(Request $request, PartnerOrganization $partner): RedirectResponse
+    {
+        $validated = $request->validate([
+            'teacher_email' => ['required', 'email'],
+        ]);
+
+        $teacher = User::where('email', mb_strtolower(trim($validated['teacher_email'])))
+            ->where('role', 'teacher')
+            ->first();
+
+        if (! $teacher) {
+            return back()->withErrors([
+                'teacher_email' => 'No teacher account found with this email address.',
+            ]);
+        }
+
+        PartnerOrganizationTeacher::updateOrCreate(
+            [
+                'partner_organization_id' => $partner->id,
+                'teacher_id' => $teacher->id,
+            ],
+            [
+                'status' => 'active',
+                'added_by_user_id' => $request->user()->id,
+            ]
+        );
+
+        return back()->with('success', "{$teacher->full_name} added to {$partner->name}.");
+    }
+
+    /**
+     * Remove a teacher from a learning center's tenant roster.
+     */
+    public function detachTeacher(PartnerOrganization $partner, User $teacher): RedirectResponse
+    {
+        PartnerOrganizationTeacher::where('partner_organization_id', $partner->id)
+            ->where('teacher_id', $teacher->id)
+            ->delete();
+
+        return back()->with('success', "{$teacher->full_name} removed from {$partner->name}.");
     }
 
     /**

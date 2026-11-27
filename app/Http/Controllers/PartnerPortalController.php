@@ -2,8 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PartnerInviteCode;
+use App\Models\PartnerOrganizationTeacher;
+use App\Models\User;
 use App\Services\PartnerPortalService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -242,6 +248,237 @@ class PartnerPortalController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * Learning center teacher roster and student/teacher invite codes.
+     */
+    public function teachers(Request $request): Response
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            return $this->renderUnavailable($context);
+        }
+
+        $org = $context['organization'];
+
+        $teachers = PartnerOrganizationTeacher::where('partner_organization_id', $org->id)
+            ->with(['teacher:id,full_name,email,avatar', 'teacher.teacherProfile:id,user_id,is_verified,price,speaking_band,visibility_scope'])
+            ->latest()
+            ->get()
+            ->map(function (PartnerOrganizationTeacher $membership) {
+                return [
+                    'id' => $membership->id,
+                    'teacher_id' => $membership->teacher_id,
+                    'status' => $membership->status,
+                    'created_at' => $membership->created_at?->toIso8601String(),
+                    'full_name' => $membership->teacher?->full_name,
+                    'email' => $membership->teacher?->email,
+                    'avatar' => $membership->teacher?->avatar,
+                    'is_verified' => (bool) ($membership->teacher?->teacherProfile?->is_verified ?? false),
+                    'price' => (int) ($membership->teacher?->teacherProfile?->price ?? 0),
+                    'speaking_band' => $membership->teacher?->teacherProfile?->speaking_band,
+                    'visibility_scope' => $membership->teacher?->teacherProfile?->visibility_scope ?? 'public',
+                ];
+            });
+
+        $inviteCodes = PartnerInviteCode::where('partner_organization_id', $org->id)
+            ->latest()
+            ->get();
+
+        return Inertia::render('partner/teachers', [
+            'organization' => [
+                'id' => $org->id,
+                'name' => $org->name,
+                'slug' => $org->slug,
+                'custom_domain' => $org->custom_domain,
+                'portal_enabled' => (bool) $org->portal_enabled,
+                'billing_mode' => $org->billing_mode ?? 'student_pay',
+                'allow_self_registration' => (bool) $org->allow_self_registration,
+                'partner_code' => $org->partner_code,
+            ],
+            'teachers' => $teachers,
+            'inviteCodes' => $inviteCodes,
+            'staffRole' => $context['staff_role'],
+        ]);
+    }
+
+    /**
+     * Attach an existing teacher account by email to this learning center.
+     */
+    public function attachTeacher(Request $request): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $teacher = User::where('email', mb_strtolower(trim($validated['email'])))
+            ->where('role', 'teacher')
+            ->first();
+
+        if (! $teacher) {
+            return back()->withErrors([
+                'email' => 'No registered teacher account was found with this email address.',
+            ]);
+        }
+
+        PartnerOrganizationTeacher::updateOrCreate(
+            [
+                'partner_organization_id' => $context['organization']->id,
+                'teacher_id' => $teacher->id,
+            ],
+            [
+                'status' => 'active',
+                'added_by_user_id' => $request->user()->id,
+            ]
+        );
+
+        return back()->with('success', "{$teacher->full_name} has been added to your center.");
+    }
+
+    /**
+     * Remove a teacher from this learning center's roster.
+     */
+    public function detachTeacher(Request $request, User $teacher): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        PartnerOrganizationTeacher::where('partner_organization_id', $context['organization']->id)
+            ->where('teacher_id', $teacher->id)
+            ->delete();
+
+        return back()->with('success', "{$teacher->full_name} has been removed from your center.");
+    }
+
+    /**
+     * Create a new invite code for students or teachers to join this center's portal.
+     */
+    public function storeInviteCode(Request $request): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        $validated = $request->validate([
+            'role' => ['required', 'string', Rule::in(['pupil', 'teacher'])],
+            'code' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9_-]+$/', 'unique:partner_invite_codes,code'],
+            'max_uses' => ['nullable', 'integer', 'min:1', 'max:5000'],
+            'expires_at' => ['nullable', 'date', 'after:now'],
+        ]);
+
+        $org = $context['organization'];
+        $prefix = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $org->slug ?: $org->partner_code) ?: 'CTR', 0, 5));
+        $code = ! empty($validated['code'])
+            ? strtoupper(trim($validated['code']))
+            : $prefix.'-'.strtoupper(Str::random(6));
+
+        PartnerInviteCode::create([
+            'partner_organization_id' => $org->id,
+            'code' => $code,
+            'role' => $validated['role'],
+            'max_uses' => $validated['max_uses'] ?? null,
+            'expires_at' => $validated['expires_at'] ?? null,
+            'is_active' => true,
+        ]);
+
+        return back()->with('success', "Invite code {$code} created.");
+    }
+
+    /**
+     * Toggle active status of a center invite code.
+     */
+    public function toggleInviteCode(Request $request, PartnerInviteCode $inviteCode): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        if ($inviteCode->partner_organization_id !== $context['organization']->id) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $inviteCode->update([
+            'is_active' => ! $inviteCode->is_active,
+        ]);
+
+        return back()->with('success', $inviteCode->is_active ? 'Invite code enabled.' : 'Invite code paused.');
+    }
+
+    /**
+     * Learning center portal branding & matchmaking settings.
+     */
+    public function settings(Request $request): Response
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            return $this->renderUnavailable($context);
+        }
+
+        $org = $context['organization'];
+
+        return Inertia::render('partner/settings', [
+            'organization' => [
+                'id' => $org->id,
+                'name' => $org->name,
+                'slug' => $org->slug,
+                'custom_domain' => $org->custom_domain,
+                'portal_enabled' => (bool) $org->portal_enabled,
+                'billing_mode' => $org->billing_mode ?? 'student_pay',
+                'matchmaking_scope' => $org->matchmaking_scope ?? 'center_only',
+                'allow_self_registration' => (bool) $org->allow_self_registration,
+                'branding' => $org->branding ?? [],
+                'partner_code' => $org->partner_code,
+            ],
+            'staffRole' => $context['staff_role'],
+        ]);
+    }
+
+    /**
+     * Update learning center portal branding & matchmaking settings.
+     */
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        $org = $context['organization'];
+
+        $validated = $request->validate([
+            'matchmaking_scope' => ['required', 'string', Rule::in(['center_only', 'global'])],
+            'allow_self_registration' => ['nullable', 'boolean'],
+            'branding' => ['nullable', 'array'],
+            'branding.display_name' => ['nullable', 'string', 'max:120'],
+            'branding.logo_url' => ['nullable', 'string', 'max:500'],
+            'branding.primary_color' => ['nullable', 'string', 'max:20'],
+            'branding.accent_color' => ['nullable', 'string', 'max:20'],
+            'branding.welcome_headline' => ['nullable', 'string', 'max:200'],
+            'branding.support_telegram' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $updates = [
+            'matchmaking_scope' => $validated['matchmaking_scope'],
+            'branding' => array_merge($org->branding ?? [], $validated['branding'] ?? []),
+        ];
+
+        if (! $org->isB2bSaas() && array_key_exists('allow_self_registration', $validated) && $validated['allow_self_registration'] !== null) {
+            $updates['allow_self_registration'] = (bool) $validated['allow_self_registration'];
+        }
+
+        $org->update($updates);
+
+        return back()->with('success', 'Center portal settings updated.');
     }
 
     /**

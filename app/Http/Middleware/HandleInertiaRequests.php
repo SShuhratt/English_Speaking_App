@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\PupilPackage;
 use App\Models\SupportMessage;
 use App\Services\StreakService;
+use App\Services\TenantContext;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -60,9 +61,14 @@ class HandleInertiaRequests extends Middleware
             $userShared = $userArray;
         }
 
+        $tenantContext = app(TenantContext::class);
+        $tenantShared = $tenantContext->toSharedArray();
+        $activeTenant = $tenantContext->get();
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'name' => $tenantShared['branding']['display_name'] ?? config('app.name'),
+            'tenant' => $tenantShared,
             'locale' => app()->getLocale(),
             'auth' => [
                 'user' => $userShared,
@@ -93,7 +99,7 @@ class HandleInertiaRequests extends Middleware
             'payment' => [
                 'card_number' => (string) config('services.humo.card_number'),
                 'card_holder' => (string) config('services.humo.card_holder'),
-                'bot_username' => (string) config('services.telegram.bot_username', 'ConvomateAdminBot'),
+                'bot_username' => (string) ($activeTenant?->telegram_bot_username ?: config('services.telegram.bot_username', 'ConvomateAdminBot')),
                 'qr_svg' => (function () {
                     try {
                         $card = (string) config('services.humo.card_number');

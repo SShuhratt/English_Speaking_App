@@ -28,8 +28,21 @@ class P2pQuotaService
         $usedSeconds = $this->getUsedSecondsToday($user->id);
 
         $activePass = $user->activePartnerPass();
-        $attribution = $user->partnerAttribution()->with('partnerOrganization:id,name,status')->first();
+        $attribution = $user->partnerAttribution()->with('partnerOrganization:id,name,status,billing_mode')->first();
         $hasActivePartner = $attribution && $attribution->partnerOrganization?->isActive();
+
+        if ($hasActivePartner && $attribution->partnerOrganization->isB2bSaas()) {
+            return [
+                'tier' => 'b2b_saas',
+                'unlimited' => true,
+                'daily_limit_minutes' => null,
+                'used_seconds' => $usedSeconds,
+                'remaining_seconds' => null,
+                'remaining_minutes' => null,
+                'partner_pass_expires_at' => null,
+                'partner_name' => $attribution->partnerOrganization->name,
+            ];
+        }
 
         if ($activePass) {
             return [

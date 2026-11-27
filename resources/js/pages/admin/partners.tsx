@@ -62,6 +62,11 @@ interface PartnerOrg {
     contact_phone?: string | null;
     contact_email?: string | null;
     partner_code: string;
+    slug?: string | null;
+    custom_domain?: string | null;
+    portal_enabled?: boolean;
+    billing_mode?: 'student_pay' | 'b2b_saas';
+    matchmaking_scope?: 'center_only' | 'global';
     commission_rate_bps: number;
     contract_number?: string | null;
     status: 'active' | 'paused' | 'terminated';
@@ -304,6 +309,10 @@ export default function AdminPartners({
         contact_phone: '',
         contact_email: '',
         partner_code: '',
+        slug: '',
+        billing_mode: 'student_pay',
+        matchmaking_scope: 'center_only',
+        portal_enabled: false,
         contract_number: '',
     });
 
@@ -359,6 +368,10 @@ export default function AdminPartners({
                     contact_phone: '',
                     contact_email: '',
                     partner_code: '',
+                    slug: '',
+                    billing_mode: 'student_pay',
+                    matchmaking_scope: 'center_only',
+                    portal_enabled: false,
                     contract_number: '',
                 });
             },
@@ -757,6 +770,48 @@ export default function AdminPartners({
                                                 placeholder="+998 90 123 45 67"
                                             />
                                         </div>
+                                        <div>
+                                            <Label>Portal Subdomain Slug</Label>
+                                            <Input
+                                                value={partnerForm.slug}
+                                                onChange={(e) => setPartnerForm({ ...partnerForm, slug: e.target.value.toLowerCase() })}
+                                                placeholder="e.g. cambridge (→ cambridge.convomate.uz)"
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label>Billing Mode</Label>
+                                            <select
+                                                value={partnerForm.billing_mode}
+                                                onChange={(e) => setPartnerForm({ ...partnerForm, billing_mode: e.target.value })}
+                                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                                            >
+                                                <option value="student_pay">Student Pay (5% Partner Share)</option>
+                                                <option value="b2b_saas">B2B SaaS (Lessons Included Free)</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <Label>P2P Matchmaking Scope</Label>
+                                            <select
+                                                value={partnerForm.matchmaking_scope}
+                                                onChange={(e) => setPartnerForm({ ...partnerForm, matchmaking_scope: e.target.value })}
+                                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                                            >
+                                                <option value="center_only">Center Students Only</option>
+                                                <option value="global">Global ConvoMate Pool</option>
+                                            </select>
+                                        </div>
+                                        <div className="flex items-center gap-2 md:col-span-3">
+                                            <input
+                                                id="partner-portal-enabled"
+                                                type="checkbox"
+                                                checked={partnerForm.portal_enabled}
+                                                onChange={(e) => setPartnerForm({ ...partnerForm, portal_enabled: e.target.checked })}
+                                                className="h-4 w-4 rounded border-input"
+                                            />
+                                            <Label htmlFor="partner-portal-enabled" className="text-sm font-normal">
+                                                Enable dedicated learning center portal immediately
+                                            </Label>
+                                        </div>
                                         <div className="flex items-end gap-2 md:col-span-3">
                                             <Button type="submit">Save Partner Center</Button>
                                             <Button type="button" variant="outline" onClick={() => setShowPartnerForm(false)}>
@@ -786,9 +841,19 @@ export default function AdminPartners({
                                                         {partner.inn_stir ? ` · INN ${partner.inn_stir}` : ''}
                                                     </CardDescription>
                                                 </div>
-                                                <Badge variant={partner.status === 'active' ? 'default' : 'secondary'}>
-                                                    {partner.status}
-                                                </Badge>
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <Badge variant={partner.status === 'active' ? 'default' : 'secondary'}>
+                                                        {partner.status}
+                                                    </Badge>
+                                                    <Badge variant="outline">
+                                                        {partner.billing_mode === 'b2b_saas' ? 'B2B SaaS' : 'Student Pay'}
+                                                    </Badge>
+                                                    {partner.portal_enabled && partner.slug && (
+                                                        <Badge variant="secondary">
+                                                            {partner.custom_domain || `${partner.slug}.convomate.uz`}
+                                                        </Badge>
+                                                    )}
+                                                </div>
                                             </div>
                                         </CardHeader>
                                         <CardContent className="space-y-4">

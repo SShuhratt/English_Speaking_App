@@ -15,6 +15,8 @@ class GroupSessionEnrollment extends Model
     protected $fillable = [
         'group_session_id',
         'pupil_id',
+        'partner_organization_id',
+        'billing_mode',
         'status',
         'payment_status',
         'payment_rejection_reason',

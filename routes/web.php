@@ -169,12 +169,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/partners/{partner}/staff', [AdminPartnerController::class, 'storeStaff'])->name('partners.staff.store');
         Route::patch('/partner-staff/{membership}/toggle', [AdminPartnerController::class, 'toggleStaffStatus'])->name('partners.staff.toggle');
         Route::delete('/partner-staff/{membership}', [AdminPartnerController::class, 'destroyStaff'])->name('partners.staff.destroy');
+        Route::post('/partners/{partner}/teachers', [AdminPartnerController::class, 'attachTeacher'])->name('partners.teachers.attach');
+        Route::delete('/partners/{partner}/teachers/{teacher}', [AdminPartnerController::class, 'detachTeacher'])->name('partners.teachers.detach');
     });
 
     // Partner Portal Routes
     Route::prefix('partner')->name('partner.')->middleware('partner')->group(function () {
         Route::get('/dashboard', [PartnerPortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/students', [PartnerPortalController::class, 'students'])->name('students');
+        Route::get('/teachers', [PartnerPortalController::class, 'teachers'])->name('teachers');
+        Route::post('/teachers', [PartnerPortalController::class, 'attachTeacher'])->name('teachers.attach');
+        Route::delete('/teachers/{teacher}', [PartnerPortalController::class, 'detachTeacher'])->name('teachers.detach');
+        Route::post('/invite-codes', [PartnerPortalController::class, 'storeInviteCode'])->name('invite-codes.store');
+        Route::patch('/invite-codes/{inviteCode}/toggle', [PartnerPortalController::class, 'toggleInviteCode'])->name('invite-codes.toggle');
+        Route::get('/settings', [PartnerPortalController::class, 'settings'])->name('settings');
+        Route::put('/settings', [PartnerPortalController::class, 'updateSettings'])->name('settings.update');
         Route::get('/codes', [PartnerPortalController::class, 'codes'])->name('codes');
         Route::get('/payouts', [PartnerPortalController::class, 'payouts'])->name('payouts');
         Route::get('/export/ledger-csv', [PartnerPortalController::class, 'exportLedgerCsv'])->name('export.ledger-csv');
@@ -208,6 +217,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/group-sessions/{groupSession}/start', [TeacherGroupSessionController::class, 'start'])->name('group-sessions.start');
         Route::post('/group-sessions/{groupSession}/cancel', [TeacherGroupSessionController::class, 'cancel'])->name('group-sessions.cancel');
         Route::post('/session-format-preferences', [TeacherGroupSessionController::class, 'updatePreferences'])->name('session-format-preferences.update');
+        Route::post('/visibility-scope', [TeacherGroupSessionController::class, 'updateVisibilityScope'])->name('visibility-scope.update');
 
         Route::get('/sessions', [TeacherAppointmentController::class, 'sessions'])->name('sessions');
         Route::get('/feedback', [TeacherFeedbackController::class, 'index'])->name('feedback');

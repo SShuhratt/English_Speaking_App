@@ -102,12 +102,23 @@ class BookingService
                 $hasPersonalVoucher = false;
             }
 
+            // Check if pupil + teacher are covered by an active B2B SaaS Learning Center
+            $tenantContext = app(TenantContext::class);
+            $b2bSaasOrg = $tenantContext->resolveB2bSaasOrganizationForPair($pupil, $teacher);
+            $isB2bSaasCovered = $b2bSaasOrg !== null;
+            $partnerOrganizationId = $b2bSaasOrg?->id ?? ($tenantContext->isTenantPortal() ? $tenantContext->id() : null);
+            $billingMode = $isB2bSaasCovered ? 'b2b_saas' : 'student_pay';
+
+            if ($isB2bSaasCovered) {
+                $price = 0;
+            }
+
             // Check if pupil has active paid packages for this teacher with enough cumulative remaining minutes
-            // (Skip automatic package deduction when explicitly redeeming a Track B2 institutional voucher)
+            // (Skip automatic package deduction when covered by B2B SaaS or explicitly redeeming a Track B2 institutional voucher)
             $isPackageBooking = false;
             $pupilPackageId = null;
 
-            if (! $isTrial && ! $partnerVoucherCode) {
+            if (! $isB2bSaasCovered && ! $isTrial && ! $partnerVoucherCode) {
                 $activePackages = PupilPackage::where('pupil_id', $pupil->id)
                     ->where('teacher_id', $teacher->id)
                     ->where('status', 'active')
@@ -154,14 +165,17 @@ class BookingService
             $this->ensureNoConflicts($teacher->id, $start, $end);
 
             $calculator = app(MonetizationCalculator::class);
+            $isZeroCashIncluded = $isPackageBooking || $isB2bSaasCovered;
             $breakdown = $calculator->calculateBreakdown(
-                grossAmount: $isPackageBooking ? 0 : (int) $price,
-                gatewayProvider: $isPackageBooking ? 'wholesale_bundle' : 'humo_p2p',
+                grossAmount: $isZeroCashIncluded ? 0 : (int) $price,
+                gatewayProvider: $isB2bSaasCovered ? 'b2b_saas' : ($isPackageBooking ? 'wholesale_bundle' : 'humo_p2p'),
             );
 
             $appointment = Appointment::create([
                 'teacher_id' => $teacher->id,
                 'pupil_id' => $pupil->id,
+                'partner_organization_id' => $partnerOrganizationId,
+                'billing_mode' => $billingMode,
                 'start_at' => $start->copy()->utc(),
                 'end_at' => $end->copy()->utc(),
                 'status' => 'pending',
@@ -171,14 +185,14 @@ class BookingService
                 'duration_minutes' => $duration,
                 'price' => $price,
                 'gross_amount' => $breakdown['gross_amount'],
-                'gateway_provider' => $isPackageBooking ? 'humo_p2p' : 'humo_p2p',
-                'gateway_fee_bps' => $isPackageBooking ? 0 : $breakdown['gateway_fee_bps'],
-                'gateway_fee_amount' => $isPackageBooking ? 0 : $breakdown['gateway_fee_amount'],
-                'net_cash_amount' => $isPackageBooking ? 0 : $breakdown['net_cash_amount'],
+                'gateway_provider' => $isB2bSaasCovered ? 'b2b_saas' : 'humo_p2p',
+                'gateway_fee_bps' => $isZeroCashIncluded ? 0 : $breakdown['gateway_fee_bps'],
+                'gateway_fee_amount' => $isZeroCashIncluded ? 0 : $breakdown['gateway_fee_amount'],
+                'net_cash_amount' => $isZeroCashIncluded ? 0 : $breakdown['net_cash_amount'],
                 'is_promotional_zero_cash' => false,
                 'pupil_package_id' => $pupilPackageId,
                 'is_package_booking' => $isPackageBooking,
-                'payment_status' => $isPackageBooking ? 'paid' : 'pending',
+                'payment_status' => $isZeroCashIncluded ? 'paid' : 'pending',
 
                 // Google fields intentionally empty for now
                 'google_event_id' => null,
@@ -187,7 +201,7 @@ class BookingService
             ]);
 
             // Apply Track B2 institutional wholesale voucher OR personal XP/bounty discount voucher
-            if (! $isPackageBooking && $partnerVoucherCode) {
+            if (! $isZeroCashIncluded && $partnerVoucherCode) {
                 $partnerVoucherService = app(PartnerVoucherService::class);
                 $partnerVoucher = $partnerVoucherService->validateForBooking(
                     code: $partnerVoucherCode,
@@ -212,7 +226,7 @@ class BookingService
                     'discount_amount' => (int) $price,
                     'payment_status' => 'paid',
                 ]);
-            } elseif (! $isPackageBooking && $hasPersonalVoucher) {
+            } elseif (! $isZeroCashIncluded && $hasPersonalVoucher) {
                 $voucherQuery = UserDiscountVoucher::where('user_id', $pupil->id)
                     ->where('is_redeemed', false)
                     ->lockForUpdate();
@@ -390,7 +404,7 @@ class BookingService
                 throw new \Exception('Cannot approve an expired appointment.');
             }
 
-            $isPrepaidSession = ($appointment->is_package_booking || $appointment->partner_voucher_id !== null || ($appointment->discount_voucher_id !== null && (int) $appointment->price === 0))
+            $isPrepaidSession = ($appointment->is_package_booking || $appointment->billing_mode === 'b2b_saas' || $appointment->partner_voucher_id !== null || ($appointment->discount_voucher_id !== null && (int) $appointment->price === 0))
                 && $appointment->payment_status === 'paid';
 
             $appointment->update([

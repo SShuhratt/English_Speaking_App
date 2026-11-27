@@ -12,13 +12,38 @@ class MatchmakingService
     private const QUEUE_KEY = 'speaking_matchmaking_queue';
 
     /**
+     * Resolve Redis queue keys for either the global pool or a center-scoped tenant pool.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function resolveQueueKeys(?string $tenantNamespace = null): array
+    {
+        if ($tenantNamespace !== null && $tenantNamespace !== '') {
+            $base = self::QUEUE_KEY.':tenant:'.$tenantNamespace;
+
+            return [$base, $base.'_low'];
+        }
+
+        return [self::QUEUE_KEY, self::QUEUE_KEY.'_low'];
+    }
+
+    /**
      * Enter the matchmaking queue.
      */
-    public function enterQueue(string $userId, ?string $topicKey = null): array
+    public function enterQueue(string $userId, ?string $topicKey = null, ?string $tenantNamespace = null): array
     {
-        // Prevent duplicate instances of this user in both queues
+        [$primaryQueue, $lowQueue] = $this->resolveQueueKeys($tenantNamespace);
+
+        // Prevent duplicate instances of this user in both global and tenant queues
         Redis::lrem(self::QUEUE_KEY, 0, $userId);
         Redis::lrem(self::QUEUE_KEY.'_low', 0, $userId);
+        if ($primaryQueue !== self::QUEUE_KEY) {
+            Redis::lrem($primaryQueue, 0, $userId);
+            Redis::lrem($lowQueue, 0, $userId);
+            Redis::setex("speaking_queue_tenant:{$userId}", 300, (string) $tenantNamespace);
+        } else {
+            Redis::del("speaking_queue_tenant:{$userId}");
+        }
 
         if ($topicKey) {
             Redis::setex("speaking_queue_topic:{$userId}", 300, $topicKey);
@@ -27,7 +52,7 @@ class MatchmakingService
         }
 
         // Retrieve partner: first from standard/high-priority queue, then from low-priority queue
-        $partnerId = Redis::lpop(self::QUEUE_KEY) ?: Redis::lpop(self::QUEUE_KEY.'_low');
+        $partnerId = Redis::lpop($primaryQueue) ?: Redis::lpop($lowQueue);
 
         if ($partnerId) {
             $partnerId = (string) $partnerId;
@@ -36,9 +61,9 @@ class MatchmakingService
             if ($partnerId === $userId) {
                 $karma = (int) (User::find($userId)?->pupilProfile?->karma_score ?? 100);
                 if ($karma < 70) {
-                    Redis::rpush(self::QUEUE_KEY.'_low', $userId);
+                    Redis::rpush($lowQueue, $userId);
                 } else {
-                    Redis::rpush(self::QUEUE_KEY, $userId);
+                    Redis::rpush($primaryQueue, $userId);
                 }
 
                 return ['status' => 'waiting'];
@@ -48,6 +73,8 @@ class MatchmakingService
             $partnerTopic = Redis::get("speaking_queue_topic:{$partnerId}");
             Redis::del("speaking_queue_topic:{$partnerId}");
             Redis::del("speaking_queue_topic:{$userId}");
+            Redis::del("speaking_queue_tenant:{$partnerId}");
+            Redis::del("speaking_queue_tenant:{$userId}");
 
             $activeTopic = ($topicKey && $topicKey !== 'free_talk') ? $topicKey : ($partnerTopic ?: 'free_talk');
 
@@ -98,9 +125,9 @@ class MatchmakingService
         // Add the current user to queue based on karma score (lower priority if < 70)
         $karma = (int) (User::find($userId)?->pupilProfile?->karma_score ?? 100);
         if ($karma < 70) {
-            Redis::rpush(self::QUEUE_KEY.'_low', $userId);
+            Redis::rpush($lowQueue, $userId);
         } else {
-            Redis::rpush(self::QUEUE_KEY, $userId);
+            Redis::rpush($primaryQueue, $userId);
         }
 
         return ['status' => 'waiting'];
@@ -109,10 +136,20 @@ class MatchmakingService
     /**
      * Leave the matchmaking queue.
      */
-    public function leaveQueue(string $userId): void
+    public function leaveQueue(string $userId, ?string $tenantNamespace = null): void
     {
         Redis::lrem(self::QUEUE_KEY, 0, $userId);
         Redis::lrem(self::QUEUE_KEY.'_low', 0, $userId);
+
+        $storedTenant = Redis::get("speaking_queue_tenant:{$userId}");
+        $effectiveTenant = $tenantNamespace ?: ($storedTenant ? (string) $storedTenant : null);
+        if ($effectiveTenant) {
+            [$primaryQueue, $lowQueue] = $this->resolveQueueKeys($effectiveTenant);
+            Redis::lrem($primaryQueue, 0, $userId);
+            Redis::lrem($lowQueue, 0, $userId);
+        }
+
+        Redis::del("speaking_queue_tenant:{$userId}");
         Redis::del("speaking_queue_topic:{$userId}");
 
         $sessionJson = Redis::get("active_speaking_session:{$userId}");

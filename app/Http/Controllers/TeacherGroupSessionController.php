@@ -174,4 +174,29 @@ class TeacherGroupSessionController extends Controller
 
         return back()->with('success', 'Teaching format preference updated.');
     }
+
+    public function updateVisibilityScope(Request $request)
+    {
+        $validated = $request->validate([
+            'visibility_scope' => ['required', 'string', 'in:public,center_only'],
+        ]);
+
+        $profile = $request->user()->teacherProfile;
+        if (! $profile) {
+            abort(404);
+        }
+
+        $profile->update([
+            'visibility_scope' => $validated['visibility_scope'],
+        ]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Marketplace visibility updated.',
+                'visibility_scope' => $profile->visibility_scope,
+            ]);
+        }
+
+        return back()->with('success', 'Marketplace visibility updated.');
+    }
 }

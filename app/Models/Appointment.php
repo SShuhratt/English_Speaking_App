@@ -44,6 +44,8 @@ class Appointment extends Model
         'reminder_5min_sent_at',
         'reminder_started_sent_at',
         'pupil_package_id',
+        'partner_organization_id',
+        'billing_mode',
         'is_package_booking',
         'discount_voucher_id',
         'partner_voucher_id',

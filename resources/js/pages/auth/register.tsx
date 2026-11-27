@@ -41,7 +41,14 @@ export default function Register({ passwordRules }: Props) {
     });
 
     const { t, locale } = useTranslation();
-    const { google_register, telegram_register } = usePage<any>().props;
+    const { google_register, telegram_register, tenant } = usePage<any>().props;
+    const requiresInviteCode = Boolean(tenant && !tenant.allow_self_registration);
+    const [inviteCode, setInviteCode] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return new URLSearchParams(window.location.search).get('invite') || '';
+        }
+        return '';
+    });
     const [isInsideTelegram, setIsInsideTelegram] = useState(Boolean(telegram_register));
     const [price, setPrice] = useState('');
     const [age, setAge] = useState('');
@@ -468,6 +475,35 @@ export default function Register({ passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-6">
+                            {tenant && (
+                                <div className="rounded-xl border border-amber-500/25 bg-amber-50/70 p-4 text-sm dark:bg-amber-950/20">
+                                    <p className="font-semibold text-foreground">
+                                        {tenant.branding?.display_name || tenant.name}
+                                    </p>
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        {requiresInviteCode
+                                            ? 'Registration on this learning center portal requires an invite code from your administrator.'
+                                            : 'Your account will automatically be linked to this learning center.'}
+                                    </p>
+                                    <div className="mt-3 grid gap-1.5">
+                                        <Label htmlFor="invite_code">
+                                            {requiresInviteCode ? 'Center Invite Code *' : 'Center Invite Code (Optional)'}
+                                        </Label>
+                                        <Input
+                                            id="invite_code"
+                                            name="invite_code"
+                                            type="text"
+                                            required={requiresInviteCode}
+                                            value={inviteCode}
+                                            onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                                            placeholder="e.g. CENTER-AB12CD"
+                                            className="uppercase"
+                                        />
+                                        <InputError message={errors.invite_code} />
+                                    </div>
+                                </div>
+                            )}
+
                             <div className="grid gap-2">
                                 <Label htmlFor="name">{t('auth.name')}</Label>
                                 <Input

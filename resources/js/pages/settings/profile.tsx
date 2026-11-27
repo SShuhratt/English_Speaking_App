@@ -22,6 +22,7 @@ import {
 } from '@/actions/App/Http/Controllers/PartnerPassController';
 import DeleteUser from '@/components/delete-user';
 import GoogleCalendarSettingsCard from '@/components/settings/GoogleCalendarSettingsCard';
+import TeacherVisibilityCard from '@/components/settings/TeacherVisibilityCard';
 import TelegramSettingsCard from '@/components/settings/TelegramSettingsCard';
 import InputError from '@/components/input-error';
 import { edit } from '@/routes/profile';
@@ -2633,7 +2634,12 @@ export default function Profile({
                         <div className="shadow-ambient space-y-6 rounded-[32px] border border-brand-pale-blue/30 bg-white p-8 lg:col-span-8 dark:border-white/10 dark:bg-card">
                             <TelegramSettingsCard user={auth.user} />
                             {auth?.user?.role === 'teacher' && (
-                                <GoogleCalendarSettingsCard user={auth.user} />
+                                <>
+                                    <GoogleCalendarSettingsCard user={auth.user} />
+                                    <TeacherVisibilityCard
+                                        initialScope={(auth.user as any)?.teacher_profile?.visibility_scope}
+                                    />
+                                </>
                             )}
                         </div>
                     </div>

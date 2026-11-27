@@ -225,37 +225,86 @@ class GroupSessionService
                 ]);
             }
 
-            $breakdown = $this->calculator->calculateBreakdown(
-                grossAmount: (int) $locked->price_per_seat,
-                gatewayProvider: 'humo_p2p',
-            );
+            $teacher = User::findOrFail($locked->teacher_id);
+            $tenantContext = app(TenantContext::class);
+            $b2bSaasOrg = $tenantContext->resolveB2bSaasOrganizationForPair($pupil, $teacher);
+            $isB2bSaasCovered = $b2bSaasOrg !== null;
+            $partnerOrganizationId = $b2bSaasOrg?->id ?? ($tenantContext->isTenantPortal() ? $tenantContext->id() : null);
 
-            $attributes = [
-                'status' => 'pending_payment',
-                'payment_status' => 'verifying',
-                'payment_rejection_reason' => null,
-                'price_paid' => (int) $locked->price_per_seat,
-                'gross_amount' => $breakdown['gross_amount'],
-                'gateway_provider' => 'humo_p2p',
-                'gateway_fee_bps' => $breakdown['gateway_fee_bps'],
-                'gateway_fee_amount' => $breakdown['gateway_fee_amount'],
-                'net_cash_amount' => $breakdown['net_cash_amount'],
-                'receipt_path' => null,
-                'receipt_data' => null,
-                'reserved_until' => now()->addMinutes(self::SEAT_HOLD_MINUTES),
-                'completed_at' => null,
-            ];
+            if ($isB2bSaasCovered) {
+                $attributes = [
+                    'partner_organization_id' => $partnerOrganizationId,
+                    'billing_mode' => 'b2b_saas',
+                    'status' => 'enrolled',
+                    'payment_status' => 'paid',
+                    'payment_rejection_reason' => null,
+                    'price_paid' => 0,
+                    'gross_amount' => 0,
+                    'gateway_provider' => 'b2b_saas',
+                    'gateway_fee_bps' => 0,
+                    'gateway_fee_amount' => 0,
+                    'net_cash_amount' => 0,
+                    'receipt_path' => null,
+                    'receipt_data' => null,
+                    'reserved_until' => null,
+                    'completed_at' => null,
+                ];
+            } else {
+                $breakdown = $this->calculator->calculateBreakdown(
+                    grossAmount: (int) $locked->price_per_seat,
+                    gatewayProvider: 'humo_p2p',
+                );
+
+                $attributes = [
+                    'partner_organization_id' => $partnerOrganizationId,
+                    'billing_mode' => 'student_pay',
+                    'status' => 'pending_payment',
+                    'payment_status' => 'verifying',
+                    'payment_rejection_reason' => null,
+                    'price_paid' => (int) $locked->price_per_seat,
+                    'gross_amount' => $breakdown['gross_amount'],
+                    'gateway_provider' => 'humo_p2p',
+                    'gateway_fee_bps' => $breakdown['gateway_fee_bps'],
+                    'gateway_fee_amount' => $breakdown['gateway_fee_amount'],
+                    'net_cash_amount' => $breakdown['net_cash_amount'],
+                    'receipt_path' => null,
+                    'receipt_data' => null,
+                    'reserved_until' => now()->addMinutes(self::SEAT_HOLD_MINUTES),
+                    'completed_at' => null,
+                ];
+            }
 
             if ($existing) {
                 $existing->update($attributes);
-
-                return $existing->fresh();
+                $enrollment = $existing->fresh();
+            } else {
+                $enrollment = GroupSessionEnrollment::create(array_merge($attributes, [
+                    'group_session_id' => $locked->id,
+                    'pupil_id' => $pupil->id,
+                ]));
             }
 
-            return GroupSessionEnrollment::create(array_merge($attributes, [
-                'group_session_id' => $locked->id,
-                'pupil_id' => $pupil->id,
-            ]));
+            if ($isB2bSaasCovered) {
+                $freshEnrollment = $enrollment->fresh(['groupSession.teacher', 'pupil']);
+                DB::afterCommit(function () use ($freshEnrollment) {
+                    $groupSession = $freshEnrollment?->groupSession;
+                    $hostTeacher = $groupSession?->teacher;
+
+                    if ($groupSession && $groupSession->google_event_id && $hostTeacher && $hostTeacher->google_connected) {
+                        $this->syncGoogleEvent($groupSession, $hostTeacher);
+                    }
+
+                    if ($groupSession && $freshEnrollment?->pupil) {
+                        try {
+                            $freshEnrollment->pupil->notify(new GroupSessionNotification($groupSession, 'enrollment_confirmed'));
+                        } catch (Throwable $e) {
+                            Log::warning('Failed to notify pupil on B2B SaaS group seat enrollment: '.$e->getMessage());
+                        }
+                    }
+                });
+            }
+
+            return $enrollment;
         });
     }
 

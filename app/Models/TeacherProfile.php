@@ -30,6 +30,7 @@ class TeacherProfile extends Model
         'accepts_institutional_vouchers',
         'supports_group_sessions',
         'preferred_session_format',
+        'visibility_scope',
         'country_code',
         'city',
     ];

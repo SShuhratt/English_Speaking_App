@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\GamificationService;
 use App\Services\MatchmakingService;
 use App\Services\P2pQuotaService;
+use App\Services\TenantContext;
 use App\Services\TopicService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -59,7 +60,9 @@ class MatchmakingController extends Controller
 
         $userId = (string) auth()->id();
         $topic = (string) $request->input('topic', 'free_talk');
-        $result = $this->matchmakingService->enterQueue($userId, $topic);
+        $tenantContext = app(TenantContext::class);
+        $tenantNamespace = $tenantContext->usesCenterOnlyMatchmaking() ? $tenantContext->id() : null;
+        $result = $this->matchmakingService->enterQueue($userId, $topic, $tenantNamespace);
         $result['quota'] = $allowance;
 
         return response()->json($result);
@@ -71,7 +74,9 @@ class MatchmakingController extends Controller
     public function leave(Request $request): JsonResponse
     {
         $userId = (string) auth()->id();
-        $this->matchmakingService->leaveQueue($userId);
+        $tenantContext = app(TenantContext::class);
+        $tenantNamespace = $tenantContext->usesCenterOnlyMatchmaking() ? $tenantContext->id() : null;
+        $this->matchmakingService->leaveQueue($userId, $tenantNamespace);
         $this->matchmakingService->setPupilOffline($userId);
 
         return response()->json(['status' => 'left']);

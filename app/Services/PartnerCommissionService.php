@@ -69,7 +69,7 @@ class PartnerCommissionService
                 return null;
             }
 
-            if ($locked->partner_voucher_id !== null || $locked->is_promotional_zero_cash) {
+            if ($locked->partner_voucher_id !== null || $locked->is_promotional_zero_cash || $locked->billing_mode === 'b2b_saas') {
                 return null;
             }
 
@@ -170,7 +170,7 @@ class PartnerCommissionService
                 ->findOrFail($enrollment->id);
 
             $session = $locked->groupSession;
-            if (! $session || $locked->status !== 'completed' || $locked->payment_status !== 'paid') {
+            if (! $session || $locked->status !== 'completed' || $locked->payment_status !== 'paid' || $locked->billing_mode === 'b2b_saas') {
                 return null;
             }
 
