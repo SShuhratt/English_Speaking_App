@@ -6,6 +6,7 @@ use App\Models\PartnerInviteCode;
 use App\Models\PartnerOrganizationTeacher;
 use App\Models\User;
 use App\Services\PartnerPortalService;
+use App\Services\PartnerWebhookService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -438,6 +439,11 @@ class PartnerPortalController extends Controller
                 'allow_self_registration' => (bool) $org->allow_self_registration,
                 'branding' => $org->branding ?? [],
                 'partner_code' => $org->partner_code,
+                'webhook_url' => $org->webhook_url,
+                'has_webhook_secret' => ! empty($org->webhook_secret),
+                'api_key_prefix' => $org->api_key_prefix,
+                'has_api_key' => ! empty($org->api_key_hash),
+                'api_base_url' => url('/api/v1/partner'),
             ],
             'staffRole' => $context['staff_role'],
         ]);
@@ -458,6 +464,7 @@ class PartnerPortalController extends Controller
         $validated = $request->validate([
             'matchmaking_scope' => ['required', 'string', Rule::in(['center_only', 'global'])],
             'allow_self_registration' => ['nullable', 'boolean'],
+            'webhook_url' => ['nullable', 'url', 'max:500'],
             'branding' => ['nullable', 'array'],
             'branding.display_name' => ['nullable', 'string', 'max:120'],
             'branding.logo_url' => ['nullable', 'string', 'max:500'],
@@ -472,6 +479,10 @@ class PartnerPortalController extends Controller
             'branding' => array_merge($org->branding ?? [], $validated['branding'] ?? []),
         ];
 
+        if (array_key_exists('webhook_url', $validated)) {
+            $updates['webhook_url'] = ! empty($validated['webhook_url']) ? trim((string) $validated['webhook_url']) : null;
+        }
+
         if (! $org->isB2bSaas() && array_key_exists('allow_self_registration', $validated) && $validated['allow_self_registration'] !== null) {
             $updates['allow_self_registration'] = (bool) $validated['allow_self_registration'];
         }
@@ -479,6 +490,76 @@ class PartnerPortalController extends Controller
         $org->update($updates);
 
         return back()->with('success', 'Center portal settings updated.');
+    }
+
+    /**
+     * Generate or rotate the learning center's CRM API key (shown once in session flash).
+     */
+    public function rotateApiKey(Request $request, PartnerWebhookService $webhookService): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        $generated = $webhookService->rotateApiKey($context['organization']);
+
+        return back()
+            ->with('success', 'New CRM API key generated. Copy it now—it will not be shown again.')
+            ->with('generated_crm_credentials', [
+                'api_key' => $generated['plain_key'],
+                'api_key_prefix' => $generated['prefix'],
+            ]);
+    }
+
+    /**
+     * Generate or rotate the learning center's HMAC webhook signing secret.
+     */
+    public function rotateWebhookSecret(Request $request, PartnerWebhookService $webhookService): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        $secret = $webhookService->rotateWebhookSecret($context['organization']);
+
+        return back()
+            ->with('success', 'New webhook signing secret generated. Copy it now—it will not be shown again.')
+            ->with('generated_crm_credentials', [
+                'webhook_secret' => $secret,
+            ]);
+    }
+
+    /**
+     * Dispatch a signed test webhook event to the configured center CRM endpoint.
+     */
+    public function sendTestWebhook(Request $request, PartnerWebhookService $webhookService): RedirectResponse
+    {
+        $context = $this->portalService->resolvePortalContext($request->user());
+        if (! $context['is_accessible'] || ! $context['organization']) {
+            abort(403, 'Partner organization access is unavailable.');
+        }
+
+        $org = $context['organization'];
+        if (empty($org->webhook_url)) {
+            return back()->withErrors([
+                'webhook_url' => 'Please save a valid Webhook URL first.',
+            ]);
+        }
+
+        $queued = $webhookService->dispatchEvent($org, 'webhook.test', [
+            'message' => 'Test webhook from ConvoMate',
+            'triggered_by' => $request->user()->email,
+        ]);
+
+        if (! $queued) {
+            return back()->withErrors([
+                'webhook_url' => 'Webhook URL is invalid or blocked for outbound delivery.',
+            ]);
+        }
+
+        return back()->with('success', 'Signed test webhook queued for delivery.');
     }
 
     /**

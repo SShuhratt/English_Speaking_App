@@ -291,7 +291,7 @@ class BookingService
             }
 
             // 5. Queue Google sync and dispatch notifications AFTER commit
-            DB::afterCommit(function () use ($appointment, $teacher) {
+            DB::afterCommit(function () use ($appointment, $teacher, $pupil) {
                 SyncAppointmentToGoogleJob::dispatch($appointment->id);
                 try {
                     BookingUpdated::dispatch($appointment);
@@ -303,6 +303,24 @@ class BookingService
                     $teacher->notify(new BookingRequestedNotification($appointment));
                 } catch (\Exception $e) {
                     Log::error('Failed to dispatch BookingRequestedNotification: '.$e->getMessage());
+                }
+                if ($appointment->partner_organization_id) {
+                    app(PartnerWebhookService::class)->dispatchEvent(
+                        $appointment->partner_organization_id,
+                        'session.booked',
+                        [
+                            'appointment_id' => $appointment->id,
+                            'pupil_id' => $pupil->id,
+                            'pupil_email' => $pupil->email,
+                            'teacher_id' => $teacher->id,
+                            'teacher_email' => $teacher->email,
+                            'billing_mode' => $appointment->billing_mode,
+                            'price_uzs' => (int) $appointment->price,
+                            'start_at' => $appointment->start_at?->toIso8601String(),
+                            'end_at' => $appointment->end_at?->toIso8601String(),
+                            'duration_minutes' => (int) $appointment->duration_minutes,
+                        ]
+                    );
                 }
             });
 

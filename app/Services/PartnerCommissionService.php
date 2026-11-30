@@ -31,15 +31,33 @@ class PartnerCommissionService
         return DB::transaction(function () use ($appointment, $completedAt) {
             $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
 
+            $justCompleted = false;
+
             if ($locked->status === 'confirmed') {
                 $locked->update([
                     'status' => 'completed',
                     'completed_at' => $completedAt ?? now(),
                 ]);
+                $justCompleted = true;
             }
 
             if ($locked->status === 'completed' && $locked->completion_voided_at === null) {
                 $this->accrueForCompletedAppointment($locked);
+
+                if ($justCompleted && $locked->partner_organization_id) {
+                    app(PartnerWebhookService::class)->dispatchEvent(
+                        $locked->partner_organization_id,
+                        'session.completed',
+                        [
+                            'appointment_id' => $locked->id,
+                            'pupil_id' => $locked->pupil_id,
+                            'teacher_id' => $locked->teacher_id,
+                            'billing_mode' => $locked->billing_mode,
+                            'duration_minutes' => (int) $locked->duration_minutes,
+                            'completed_at' => $locked->completed_at?->toIso8601String(),
+                        ]
+                    );
+                }
             }
 
             return $locked->fresh();

@@ -301,6 +301,22 @@ class GroupSessionService
                             Log::warning('Failed to notify pupil on B2B SaaS group seat enrollment: '.$e->getMessage());
                         }
                     }
+
+                    if ($groupSession && $freshEnrollment?->partner_organization_id) {
+                        app(PartnerWebhookService::class)->dispatchEvent(
+                            $freshEnrollment->partner_organization_id,
+                            'group_session.enrolled',
+                            [
+                                'group_session_id' => $groupSession->id,
+                                'enrollment_id' => $freshEnrollment->id,
+                                'pupil_id' => $freshEnrollment->pupil_id,
+                                'teacher_id' => $groupSession->teacher_id,
+                                'billing_mode' => $freshEnrollment->billing_mode,
+                                'price_paid_uzs' => (int) $freshEnrollment->price_paid,
+                                'start_at' => $groupSession->start_at?->toIso8601String(),
+                            ]
+                        );
+                    }
                 });
             }
 
@@ -355,6 +371,22 @@ class GroupSessionService
                     } catch (Throwable $e) {
                         Log::warning('Failed to notify pupil on group seat confirmation: '.$e->getMessage());
                     }
+                }
+
+                if ($session && $fresh->partner_organization_id) {
+                    app(PartnerWebhookService::class)->dispatchEvent(
+                        $fresh->partner_organization_id,
+                        'group_session.enrolled',
+                        [
+                            'group_session_id' => $session->id,
+                            'enrollment_id' => $fresh->id,
+                            'pupil_id' => $fresh->pupil_id,
+                            'teacher_id' => $session->teacher_id,
+                            'billing_mode' => $fresh->billing_mode,
+                            'price_paid_uzs' => (int) $fresh->price_paid,
+                            'start_at' => $session->start_at?->toIso8601String(),
+                        ]
+                    );
                 }
             });
 
@@ -566,6 +598,21 @@ class GroupSessionService
                 }
 
                 $this->commissionService->accrueForCompletedGroupEnrollment($enrollment);
+
+                if ($enrollment->partner_organization_id) {
+                    app(PartnerWebhookService::class)->dispatchEvent(
+                        $enrollment->partner_organization_id,
+                        'group_session.completed',
+                        [
+                            'group_session_id' => $locked->id,
+                            'enrollment_id' => $enrollment->id,
+                            'pupil_id' => $enrollment->pupil_id,
+                            'teacher_id' => $locked->teacher_id,
+                            'billing_mode' => $enrollment->billing_mode,
+                            'completed_at' => $timestamp->toIso8601String(),
+                        ]
+                    );
+                }
             }
 
             TeacherProfile::clearConversationStatsCache($locked->teacher_id);

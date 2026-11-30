@@ -93,6 +93,7 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'google_register' => $request->session()->get('google_register'),
             'telegram_register' => $request->session()->get('telegram_register'),
+            'generated_crm_credentials' => $request->session()->get('generated_crm_credentials'),
             'integrations' => [
                 'writing_mentor_enabled' => (bool) config('monetization.writing_mentor.enabled', false),
             ],

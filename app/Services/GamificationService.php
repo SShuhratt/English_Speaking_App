@@ -1134,7 +1134,7 @@ class GamificationService
 
         $overall = round((($fluency + $lexical + $grammar + $pronunciation) / 4) * 2) / 2;
 
-        return AppointmentAssessment::updateOrCreate(
+        $assessment = AppointmentAssessment::updateOrCreate(
             ['appointment_id' => $appointment->id],
             [
                 'teacher_id' => $teacher->id,
@@ -1147,6 +1147,30 @@ class GamificationService
                 'teacher_notes' => ! empty($data['teacher_notes']) ? trim($data['teacher_notes']) : null,
             ]
         );
+
+        $partnerOrgId = $appointment->partner_organization_id
+            ?: $appointment->pupil?->partnerAttribution?->partner_organization_id;
+
+        if ($partnerOrgId) {
+            app(PartnerWebhookService::class)->dispatchEvent(
+                $partnerOrgId,
+                'assessment.submitted',
+                [
+                    'assessment_id' => $assessment->id,
+                    'appointment_id' => $appointment->id,
+                    'pupil_id' => $appointment->pupil_id,
+                    'teacher_id' => $teacher->id,
+                    'fluency_score' => $fluency,
+                    'lexical_score' => $lexical,
+                    'grammar_score' => $grammar,
+                    'pronunciation_score' => $pronunciation,
+                    'overall_score' => $overall,
+                    'teacher_notes' => $assessment->teacher_notes,
+                ]
+            );
+        }
+
+        return $assessment;
     }
 
     /**

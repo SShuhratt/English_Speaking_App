@@ -74,6 +74,7 @@ class PartnerOrganization extends Model
         'allow_self_registration',
         'branding',
         'api_key_hash',
+        'api_key_prefix',
         'webhook_url',
         'webhook_secret',
         'telegram_bot_token',
@@ -170,6 +171,11 @@ class PartnerOrganization extends Model
     public function inviteCodes(): HasMany
     {
         return $this->hasMany(PartnerInviteCode::class, 'partner_organization_id');
+    }
+
+    public function externalUsers(): HasMany
+    {
+        return $this->hasMany(PartnerExternalUser::class, 'partner_organization_id');
     }
 
     public function isActive(): bool

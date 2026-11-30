@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticatePartnerApiKey;
 use App\Http\Middleware\CapturePartnerAttribution;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsurePartner;
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'pupil' => EnsurePupil::class,
             'admin' => EnsureAdmin::class,
             'partner' => EnsurePartner::class,
+            'partner.api' => AuthenticatePartnerApiKey::class,
         ]);
 
         $middleware->web(append: [

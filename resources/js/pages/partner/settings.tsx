@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import {
     Card,
     CardContent,
@@ -11,9 +11,25 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, Globe, Palette, Save, Users } from 'lucide-react';
+import {
+    Building2,
+    Copy,
+    Globe,
+    KeyRound,
+    Palette,
+    RefreshCw,
+    Save,
+    Send,
+    Users,
+    Webhook,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import { updateSettings } from '@/actions/App/Http/Controllers/PartnerPortalController';
+import {
+    rotateApiKey,
+    rotateWebhookSecret,
+    sendTestWebhook,
+    updateSettings,
+} from '@/actions/App/Http/Controllers/PartnerPortalController';
 
 interface Props {
     organization: {
@@ -34,16 +50,31 @@ interface Props {
             support_telegram?: string | null;
         };
         partner_code: string;
+        webhook_url?: string | null;
+        has_webhook_secret?: boolean;
+        api_key_prefix?: string | null;
+        has_api_key?: boolean;
+        api_base_url?: string;
     };
 }
 
 export default function PartnerSettings({ organization }: Props) {
+    const pageProps = usePage<any>().props;
+    const generatedCredentials = pageProps?.generated_crm_credentials as
+        | {
+              api_key?: string;
+              webhook_secret?: string;
+          }
+        | null
+        | undefined;
+
     const [matchmakingScope, setMatchmakingScope] = useState<'center_only' | 'global'>(
         organization.matchmaking_scope || 'center_only',
     );
     const [allowSelfRegistration, setAllowSelfRegistration] = useState<boolean>(
         organization.allow_self_registration,
     );
+    const [webhookUrl, setWebhookUrl] = useState(organization.webhook_url || '');
     const [displayName, setDisplayName] = useState(
         organization.branding?.display_name || organization.name,
     );
@@ -61,6 +92,57 @@ export default function PartnerSettings({ organization }: Props) {
         organization.branding?.support_telegram || '',
     );
     const [saving, setSaving] = useState(false);
+    const [rotatingKey, setRotatingKey] = useState(false);
+    const [rotatingSecret, setRotatingSecret] = useState(false);
+    const [sendingTestWebhook, setSendingTestWebhook] = useState(false);
+
+    const copyValue = (value: string, label: string) => {
+        navigator.clipboard?.writeText(value);
+        toast.success(`${label} copied.`);
+    };
+
+    const handleRotateApiKey = () => {
+        setRotatingKey(true);
+        router.post(
+            rotateApiKey.url(),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success('New CRM API key generated.'),
+                onError: () => toast.error('Could not rotate CRM API key.'),
+                onFinish: () => setRotatingKey(false),
+            },
+        );
+    };
+
+    const handleRotateWebhookSecret = () => {
+        setRotatingSecret(true);
+        router.post(
+            rotateWebhookSecret.url(),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success('New webhook signing secret generated.'),
+                onError: () => toast.error('Could not rotate webhook secret.'),
+                onFinish: () => setRotatingSecret(false),
+            },
+        );
+    };
+
+    const handleSendTestWebhook = () => {
+        setSendingTestWebhook(true);
+        router.post(
+            sendTestWebhook.url(),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success('Signed test webhook queued.'),
+                onError: (errors) =>
+                    toast.error(errors.webhook_url || 'Could not queue test webhook.'),
+                onFinish: () => setSendingTestWebhook(false),
+            },
+        );
+    };
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -71,6 +153,7 @@ export default function PartnerSettings({ organization }: Props) {
             {
                 matchmaking_scope: matchmakingScope,
                 allow_self_registration: allowSelfRegistration,
+                webhook_url: webhookUrl.trim() || null,
                 branding: {
                     display_name: displayName.trim() || null,
                     logo_url: logoUrl.trim() || null,
@@ -271,12 +354,163 @@ export default function PartnerSettings({ organization }: Props) {
                         </CardContent>
                     </Card>
 
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2 text-base">
+                                <Webhook className="h-4 w-4 text-orange-500" />
+                                CRM Integration & Outbound Webhooks
+                            </CardTitle>
+                            <CardDescription>
+                                Connect Modme, EduCRM, AmoCRM, Bitrix24, or your custom LMS using SSO launch links and HMAC-signed session webhooks.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="webhook_url">Webhook Receiver URL (POST)</Label>
+                                <div className="flex flex-col gap-2 sm:flex-row">
+                                    <Input
+                                        id="webhook_url"
+                                        type="url"
+                                        value={webhookUrl}
+                                        onChange={(e) => setWebhookUrl(e.target.value)}
+                                        placeholder="https://crm.yourcenter.uz/webhooks/convomate"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={sendingTestWebhook || !organization.webhook_url}
+                                        onClick={handleSendTestWebhook}
+                                        className="shrink-0"
+                                    >
+                                        <Send className="mr-1.5 h-4 w-4" />
+                                        {sendingTestWebhook ? 'Sending...' : 'Send Test Event'}
+                                    </Button>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                    Save Portal Settings after changing the URL. Events signed with{' '}
+                                    <code>X-ConvoMate-Signature: sha256=...</code>.
+                                </p>
+                            </div>
+
+                            {generatedCredentials?.api_key && (
+                                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
+                                    <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                                        New CRM API Key (copy now — shown once)
+                                    </p>
+                                    <div className="mt-2 flex items-center gap-2">
+                                        <code className="min-w-0 flex-1 truncate rounded bg-background px-2.5 py-1.5 text-xs">
+                                            {generatedCredentials.api_key}
+                                        </code>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                                copyValue(generatedCredentials.api_key!, 'CRM API key')
+                                            }
+                                        >
+                                            <Copy className="mr-1 h-3.5 w-3.5" />
+                                            Copy
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {generatedCredentials?.webhook_secret && (
+                                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
+                                    <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                                        New Webhook Signing Secret (copy now — shown once)
+                                    </p>
+                                    <div className="mt-2 flex items-center gap-2">
+                                        <code className="min-w-0 flex-1 truncate rounded bg-background px-2.5 py-1.5 text-xs">
+                                            {generatedCredentials.webhook_secret}
+                                        </code>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                                copyValue(
+                                                    generatedCredentials.webhook_secret!,
+                                                    'Webhook secret',
+                                                )
+                                            }
+                                        >
+                                            <Copy className="mr-1 h-3.5 w-3.5" />
+                                            Copy
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                                    <div className="min-w-0">
+                                        <p className="flex items-center gap-1.5 text-sm font-medium">
+                                            <KeyRound className="h-3.5 w-3.5 text-orange-500" />
+                                            CRM API Key
+                                        </p>
+                                        <p className="truncate text-xs text-muted-foreground">
+                                            {organization.has_api_key
+                                                ? organization.api_key_prefix || 'Active (hashed)'
+                                                : 'Not generated yet'}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={rotatingKey}
+                                        onClick={handleRotateApiKey}
+                                    >
+                                        <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                                        {organization.has_api_key ? 'Rotate' : 'Generate'}
+                                    </Button>
+                                </div>
+
+                                <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-medium">Webhook Signing Secret</p>
+                                        <p className="truncate text-xs text-muted-foreground">
+                                            {organization.has_webhook_secret
+                                                ? 'Configured (HMAC-SHA256)'
+                                                : 'Not configured yet'}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={rotatingSecret}
+                                        onClick={handleRotateWebhookSecret}
+                                    >
+                                        <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                                        {organization.has_webhook_secret ? 'Rotate' : 'Generate'}
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {organization.api_base_url && (
+                                <div className="rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
+                                    <p className="font-semibold text-foreground">
+                                        Endpoints (header: <code>X-Partner-Api-Key</code>)
+                                    </p>
+                                    <ul className="mt-1 space-y-0.5 font-mono">
+                                        <li>POST {organization.api_base_url}/sso-launch</li>
+                                        <li>POST {organization.api_base_url}/users/sync</li>
+                                        <li>DELETE {organization.api_base_url}/users/&#123;externalId&#125;</li>
+                                    </ul>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+
                     <div className="flex justify-end">
                         <Button type="submit" disabled={saving}>
                             <Save className="mr-1.5 h-4 w-4" />
                             {saving ? 'Saving...' : 'Save Portal Settings'}
                         </Button>
-                    </div >
+                    </div>
                 </form>
             </div>
         </>

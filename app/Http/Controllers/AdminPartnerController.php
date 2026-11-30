@@ -16,6 +16,7 @@ use App\Services\PartnerAttributionService;
 use App\Services\PartnerCommissionService;
 use App\Services\PartnerPassService;
 use App\Services\PartnerVoucherService;
+use App\Services\PartnerWebhookService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -326,6 +327,22 @@ class AdminPartnerController extends Controller
             ->delete();
 
         return back()->with('success', "{$teacher->full_name} removed from {$partner->name}.");
+    }
+
+    /**
+     * Generate or rotate a partner organization's CRM API key from the Admin hub.
+     */
+    public function rotateApiKey(PartnerOrganization $partner, PartnerWebhookService $webhookService): RedirectResponse
+    {
+        $generated = $webhookService->rotateApiKey($partner);
+
+        return back()
+            ->with('success', "CRM API key rotated for {$partner->name}.")
+            ->with('generated_crm_credentials', [
+                'partner_id' => $partner->id,
+                'api_key' => $generated['plain_key'],
+                'api_key_prefix' => $generated['prefix'],
+            ]);
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Http\Controllers\OffPlatformReportController;
 use App\Http\Controllers\PartnerAttributionController;
 use App\Http\Controllers\PartnerPassController;
 use App\Http\Controllers\PartnerPortalController;
+use App\Http\Controllers\PartnerSsoController;
 use App\Http\Controllers\PaymentLinkController;
 use App\Http\Controllers\ProfileViewController;
 use App\Http\Controllers\PupilBookingController;
@@ -171,6 +172,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/partner-staff/{membership}', [AdminPartnerController::class, 'destroyStaff'])->name('partners.staff.destroy');
         Route::post('/partners/{partner}/teachers', [AdminPartnerController::class, 'attachTeacher'])->name('partners.teachers.attach');
         Route::delete('/partners/{partner}/teachers/{teacher}', [AdminPartnerController::class, 'detachTeacher'])->name('partners.teachers.detach');
+        Route::post('/partners/{partner}/rotate-api-key', [AdminPartnerController::class, 'rotateApiKey'])->name('partners.rotate-api-key');
     });
 
     // Partner Portal Routes
@@ -184,6 +186,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/invite-codes/{inviteCode}/toggle', [PartnerPortalController::class, 'toggleInviteCode'])->name('invite-codes.toggle');
         Route::get('/settings', [PartnerPortalController::class, 'settings'])->name('settings');
         Route::put('/settings', [PartnerPortalController::class, 'updateSettings'])->name('settings.update');
+        Route::post('/crm-credentials/rotate-api-key', [PartnerPortalController::class, 'rotateApiKey'])->name('crm-credentials.rotate-api-key');
+        Route::post('/crm-credentials/rotate-webhook-secret', [PartnerPortalController::class, 'rotateWebhookSecret'])->name('crm-credentials.rotate-webhook-secret');
+        Route::post('/crm-credentials/test-webhook', [PartnerPortalController::class, 'sendTestWebhook'])->name('crm-credentials.test-webhook');
         Route::get('/codes', [PartnerPortalController::class, 'codes'])->name('codes');
         Route::get('/payouts', [PartnerPortalController::class, 'payouts'])->name('payouts');
         Route::get('/export/ledger-csv', [PartnerPortalController::class, 'exportLedgerCsv'])->name('export.ledger-csv');
@@ -299,5 +304,8 @@ Route::get('/credential/{id}', [GamificationController::class, 'showCredential']
 
 Route::get('/auth/google', [GoogleOAuthController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleOAuthController::class, 'callback']);
+Route::get('/auth/google/handoff', [GoogleOAuthController::class, 'handoff'])->name('google.handoff');
+Route::get('/sso/{token}', [PartnerSsoController::class, 'consume'])->name('partner.sso.consume');
+Route::get('/auth/google/handoff', [GoogleOAuthController::class, 'handoff'])->name('google.handoff');
 
 require __DIR__.'/settings.php';
