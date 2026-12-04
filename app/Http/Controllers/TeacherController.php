@@ -9,6 +9,7 @@ use App\Models\TeacherPackage;
 use App\Models\TeacherProfile;
 use App\Models\User;
 use App\Models\UserDiscountVoucher;
+use App\Services\PromoCodeService;
 use App\Services\SlotService;
 use App\Services\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
@@ -207,6 +208,10 @@ class TeacherController extends Controller
                 ->get(['id', 'voucher_code', 'discount_percent'])
             : [];
 
+        $sharedPromoCodes = $currentUser
+            ? app(PromoCodeService::class)->getSharedPromosForPupilAndTeacher($currentUser, $teacher)
+            : [];
+
         $upcomingGroupSessions = GroupSession::where('teacher_id', $teacher->id)
             ->whereIn('status', ['scheduled', 'in_progress'])
             ->where('end_at', '>', now())
@@ -238,6 +243,7 @@ class TeacherController extends Controller
             'totalActivePackageMinutes' => $totalActivePackageMinutes,
             'pendingPupilPackage' => $pendingPupilPackage,
             'vouchers' => $vouchers,
+            'sharedPromoCodes' => $sharedPromoCodes,
         ]);
     }
 
@@ -294,9 +300,14 @@ class TeacherController extends Controller
                 ->get()
             : [];
 
+        $sharedPromoCodes = $currentUser
+            ? app(PromoCodeService::class)->getSharedPromosForPupilAndTeacher($currentUser, $teacher)
+            : [];
+
         return Inertia::render('pupil/booking', [
             'teacher' => $teacher,
             'vouchers' => $vouchers,
+            'sharedPromoCodes' => $sharedPromoCodes,
             'isB2bSaasCovered' => $isB2bSaasCovered,
         ]);
     }

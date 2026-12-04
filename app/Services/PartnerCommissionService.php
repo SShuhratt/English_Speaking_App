@@ -130,7 +130,10 @@ class PartnerCommissionService
             }
 
             $useSafeDiscount = $entrySource === 'direct_lesson'
-                && $locked->discount_voucher_id !== null
+                && (
+                    $locked->discount_voucher_id !== null
+                    || ($locked->promo_code_id !== null && ($locked->promo_funding_mode ?? 'platform_funded') === 'platform_funded')
+                )
                 && $locked->original_price !== null
                 && (int) $locked->original_price > $grossValue;
 

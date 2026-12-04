@@ -177,7 +177,7 @@ class GroupSessionService
      */
     public function enroll(User $pupil, GroupSession $session, array $meta = []): GroupSessionEnrollment
     {
-        if (! empty($meta['voucher_code']) || ! empty($meta['discount_voucher_code']) || ! empty($meta['partner_voucher_code']) || ! empty($meta['discount_voucher_id'])) {
+        if (! empty($meta['voucher_code']) || ! empty($meta['promo_code']) || ! empty($meta['discount_voucher_code']) || ! empty($meta['partner_voucher_code']) || ! empty($meta['discount_voucher_id'])) {
             throw ValidationException::withMessages([
                 'voucher_code' => ['Discount vouchers and partner vouchers cannot be applied to group conversation sessions.'],
             ]);

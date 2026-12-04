@@ -150,6 +150,11 @@ export function AppSidebar() {
                 icon: Building2,
             },
             {
+                title: 'Promo Codes',
+                href: '/admin/promo-codes',
+                icon: Ticket,
+            },
+            {
                 title: t('support.title'),
                 href: '/admin/support',
                 icon: HelpCircle,

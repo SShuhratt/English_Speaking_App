@@ -11,6 +11,8 @@ import {
     CalendarDays,
     TrendingUp,
     BookOpen,
+    Ticket,
+    Copy,
 } from 'lucide-react';
 import axios from 'axios';
 import { toast } from 'sonner';
@@ -19,11 +21,26 @@ import GoogleCalendarWarningBanner from '@/components/teachers/GoogleCalendarWar
 
 type TabType = 'pending' | 'upcoming' | 'completed' | 'all';
 
+interface AssignedPromoCode {
+    id: string;
+    code: string;
+    title: string | null;
+    discount_label: string;
+    funding_mode: 'platform_funded' | 'shared_split';
+    pupil_scope: 'all' | 'specific';
+    used_count: number;
+    max_uses: number | null;
+    expires_at: string | null;
+}
+
 export default function Appointments() {
     const [appointments, setAppointments] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<TabType>('pending');
-    const { auth } = usePage<any>().props;
+    const { auth, assignedPromoCodes = [] } = usePage<{
+        auth: any;
+        assignedPromoCodes?: AssignedPromoCode[];
+    }>().props;
     const { t } = useTranslation();
 
     const [modalAction, setModalAction] = useState<{
@@ -183,6 +200,59 @@ export default function Appointments() {
 
                 {/* Google Calendar Reminder Banner */}
                 <GoogleCalendarWarningBanner className="mb-6" />
+
+                {assignedPromoCodes.length > 0 && (
+                    <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-500/25 dark:bg-amber-950/20">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <Ticket className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                                <h2 className="text-sm font-bold text-[#061445] dark:text-white">
+                                    Promo Codes Shared With You
+                                </h2>
+                            </div>
+                            <p className="text-xs text-slate-600 dark:text-slate-300">
+                                Share these codes with your students — valid only for paid 1-on-1 lessons with you (trials excluded).
+                            </p>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            {assignedPromoCodes.map((promo) => (
+                                <div
+                                    key={promo.id}
+                                    className="flex items-center gap-2.5 rounded-xl border border-amber-300/80 bg-white px-3 py-2 text-xs shadow-xs dark:border-amber-500/30 dark:bg-[#0d1b3e]"
+                                >
+                                    <span className="font-mono font-bold text-[#061445] dark:text-amber-300">
+                                        {promo.code}
+                                    </span>
+                                    <span className="rounded-md bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+                                        {promo.discount_label}
+                                    </span>
+                                    <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+                                        {promo.used_count} / {promo.max_uses ?? '∞'} used
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            navigator.clipboard
+                                                .writeText(promo.code)
+                                                .then(() =>
+                                                    toast.success(
+                                                        `Copied ${promo.code} — share it with your students`,
+                                                    ),
+                                                )
+                                                .catch(() =>
+                                                    toast.error('Failed to copy promo code'),
+                                                );
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded-lg bg-[#061445] px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-[#061445]/90 dark:bg-amber-400 dark:text-slate-950"
+                                    >
+                                        <Copy className="h-3 w-3" />
+                                        Copy
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
                     {/* Main content */}

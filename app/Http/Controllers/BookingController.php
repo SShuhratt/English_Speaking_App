@@ -33,6 +33,7 @@ class BookingController extends Controller
             'voucher_id' => ['nullable', 'uuid', 'exists:user_discount_vouchers,id'],
             'voucher_code' => ['nullable', 'string', 'max:64'],
             'partner_voucher_code' => ['nullable', 'string', 'max:64'],
+            'promo_code' => ['nullable', 'string', 'max:64'],
         ]);
 
         try {
@@ -49,6 +50,7 @@ class BookingController extends Controller
                     'discount_voucher_id' => $validated['voucher_id'] ?? null,
                     'discount_voucher_code' => $validated['voucher_code'] ?? null,
                     'partner_voucher_code' => $validated['partner_voucher_code'] ?? null,
+                    'promo_code' => $validated['promo_code'] ?? null,
                 ]
             );
 

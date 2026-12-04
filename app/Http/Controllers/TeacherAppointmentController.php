@@ -9,6 +9,7 @@ use App\Notifications\ConversationStartedNotification;
 use App\Services\BookingService;
 use App\Services\GamificationService;
 use App\Services\GoogleCalendarService;
+use App\Services\PromoCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -37,6 +38,7 @@ class TeacherAppointmentController extends Controller
 
         return Inertia::render('teacher/appointments', [
             'appointments' => $appointments,
+            'assignedPromoCodes' => app(PromoCodeService::class)->getAssignedPromosForTeacher($request->user()),
         ]);
     }
 
