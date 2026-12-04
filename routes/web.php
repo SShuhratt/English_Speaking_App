@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminOffPlatformReportController;
 use App\Http\Controllers\AdminOverviewController;
 use App\Http\Controllers\AdminPartnerController;
+use App\Http\Controllers\AdminPromoCodeController;
 use App\Http\Controllers\AdminSupportController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\BookingController;
@@ -165,6 +166,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/partners/{partner}/staff', [AdminPartnerController::class, 'storeStaff'])->name('partners.staff.store');
         Route::patch('/partner-staff/{membership}/toggle', [AdminPartnerController::class, 'toggleStaffStatus'])->name('partners.staff.toggle');
         Route::delete('/partner-staff/{membership}', [AdminPartnerController::class, 'destroyStaff'])->name('partners.staff.destroy');
+
+        Route::get('/promo-codes', [AdminPromoCodeController::class, 'index'])->name('promo-codes.index');
+        Route::post('/promo-codes', [AdminPromoCodeController::class, 'store'])->name('promo-codes.store');
+        Route::patch('/promo-codes/{promoCode}/toggle', [AdminPromoCodeController::class, 'toggle'])->name('promo-codes.toggle');
+        Route::post('/promo-codes/{promoCode}/share', [AdminPromoCodeController::class, 'share'])->name('promo-codes.share');
+        Route::delete('/promo-codes/{promoCode}', [AdminPromoCodeController::class, 'destroy'])->name('promo-codes.destroy');
     });
 
     // Partner Portal Routes

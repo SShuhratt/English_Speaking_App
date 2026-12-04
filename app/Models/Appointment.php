@@ -47,6 +47,8 @@ class Appointment extends Model
         'is_package_booking',
         'discount_voucher_id',
         'partner_voucher_id',
+        'promo_code_id',
+        'promo_funding_mode',
         'discount_amount',
         'platform_subsidy_amount',
         'receipt_path',
@@ -101,6 +103,11 @@ class Appointment extends Model
     public function pupil()
     {
         return $this->belongsTo(User::class, 'pupil_id');
+    }
+
+    public function promoCode()
+    {
+        return $this->belongsTo(PromoCode::class, 'promo_code_id');
     }
 
     public function cancelledBy()

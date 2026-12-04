@@ -7,6 +7,7 @@ use App\Models\TeacherPackage;
 use App\Models\TeacherProfile;
 use App\Models\User;
 use App\Models\UserDiscountVoucher;
+use App\Services\PromoCodeService;
 use App\Services\SlotService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -139,6 +140,10 @@ class TeacherController extends Controller
                 ->get(['id', 'voucher_code', 'discount_percent'])
             : [];
 
+        $sharedPromoCodes = $currentUser
+            ? app(PromoCodeService::class)->getSharedPromosForPupilAndTeacher($currentUser, $teacher)
+            : [];
+
         return Inertia::render('pupil/teacher-profile', [
             'teacher' => $teacher,
             'hasEligibleTrial' => $hasEligibleTrial,
@@ -150,6 +155,7 @@ class TeacherController extends Controller
             'totalActivePackageMinutes' => $totalActivePackageMinutes,
             'pendingPupilPackage' => $pendingPupilPackage,
             'vouchers' => $vouchers,
+            'sharedPromoCodes' => $sharedPromoCodes,
         ]);
     }
 
@@ -187,9 +193,14 @@ class TeacherController extends Controller
                 ->get()
             : [];
 
+        $sharedPromoCodes = $currentUser
+            ? app(PromoCodeService::class)->getSharedPromosForPupilAndTeacher($currentUser, $teacher)
+            : [];
+
         return Inertia::render('pupil/booking', [
             'teacher' => $teacher,
             'vouchers' => $vouchers,
+            'sharedPromoCodes' => $sharedPromoCodes,
         ]);
     }
 

@@ -21,9 +21,15 @@ import { useTranslation } from '@/hooks/use-translation';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import PromoCodeField, {
+    AppliedPromoState,
+    SharedPromoCodeItem,
+    buildBookingPromoPayload,
+} from '@/components/booking/PromoCodeField';
 
 interface Props {
     teacher: any;
+    sharedPromoCodes?: SharedPromoCodeItem[];
 }
 
 const weeksShortMap = {
@@ -83,7 +89,7 @@ const localeMap = {
     ru: 'ru-RU',
 };
 
-export default function Booking({ teacher }: Props) {
+export default function Booking({ teacher, sharedPromoCodes = [] }: Props) {
     const { auth } = usePage<any>().props;
     const { t, locale } = useTranslation();
 
@@ -108,6 +114,11 @@ export default function Booking({ teacher }: Props) {
     const [otherChecked, setOtherChecked] = useState(false);
     const [customTopic, setCustomTopic] = useState('');
     const [showRequestSentModal, setShowRequestSentModal] = useState(false);
+    const [appliedPromo, setAppliedPromo] = useState<AppliedPromoState | null>(null);
+
+    useEffect(() => {
+        setAppliedPromo(null);
+    }, [confirmingSlot?.start_at]);
 
     const formatTimeToHHMM = (date: Date) => {
         const h = String(date.getHours()).padStart(2, '0');
@@ -417,7 +428,9 @@ export default function Booking({ teacher }: Props) {
                 start_at: slot.start_at,
                 end_at: slot.end_at,
                 topics: slot.topics,
+                ...buildBookingPromoPayload(appliedPromo),
             });
+            setAppliedPromo(null);
             setShowRequestSentModal(true);
             fetchSlots();
         } catch (error: any) {
@@ -1324,14 +1337,34 @@ export default function Booking({ teacher }: Props) {
                                         : 60;
                                     const baseLessonPrice = Math.round((hourlyPrice * slotDurMinutes) / 60);
                                     return (
-                                        <div className="mt-4 rounded-xl border border-[#E6E9F2] bg-[#FAFBFD] p-3 text-xs">
-                                            <div className="flex justify-between items-center">
-                                                <span className="text-[#6B7394] font-medium">{t('packages.pack_price') || 'Total Price'}</span>
-                                                <span className="font-extrabold text-base text-[#1E2A5A]">
-                                                    {baseLessonPrice.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
-                                                </span>
+                                        <>
+                                            {baseLessonPrice > 0 && (
+                                                <PromoCodeField
+                                                    teacherId={teacher.id}
+                                                    durationMinutes={slotDurMinutes}
+                                                    basePrice={baseLessonPrice}
+                                                    isTrial={false}
+                                                    sharedPromoCodes={sharedPromoCodes}
+                                                    appliedPromo={appliedPromo}
+                                                    onApply={setAppliedPromo}
+                                                />
+                                            )}
+                                            <div className="mt-4 rounded-xl border border-[#E6E9F2] bg-[#FAFBFD] p-3 text-xs">
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-[#6B7394] font-medium">{t('packages.pack_price') || 'Total Price'}</span>
+                                                    <div className="flex items-center gap-2">
+                                                        {appliedPromo && (
+                                                            <span className="text-xs text-[#6B7394] line-through tabular-nums">
+                                                                {baseLessonPrice.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
+                                                            </span>
+                                                        )}
+                                                        <span className="font-extrabold text-base text-[#1E2A5A] tabular-nums">
+                                                            {(appliedPromo ? appliedPromo.final_price : baseLessonPrice).toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
+                                        </>
                                     );
                                 })()}
 

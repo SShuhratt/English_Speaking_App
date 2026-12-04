@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PartnerVoucher;
+use App\Models\PromoCode;
 use App\Models\PupilPackage;
 use App\Models\TeacherPackage;
 use App\Models\User;
@@ -10,6 +11,7 @@ use App\Models\UserDiscountVoucher;
 use App\Notifications\PackagePaymentPendingNotification;
 use App\Services\HumoPaymentService;
 use App\Services\MonetizationCalculator;
+use App\Services\PromoCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -35,11 +37,16 @@ class PupilPackageController extends Controller
      */
     public function validateVoucher(Request $request)
     {
+        if (! $request->filled('voucher_code') && $request->filled('code')) {
+            $request->merge(['voucher_code' => $request->input('code')]);
+        }
+
         $validated = $request->validate([
             'voucher_code' => ['required', 'string', 'max:64'],
             'teacher_id' => ['nullable', 'uuid', 'exists:users,id'],
             'duration_minutes' => ['nullable', 'integer', 'min:10', 'max:180'],
-            'context' => ['nullable', 'string', 'in:booking,package'],
+            'is_trial' => ['nullable', 'boolean'],
+            'context' => ['nullable', 'string', 'in:booking,single_lesson,package'],
         ]);
 
         $normalized = strtoupper(trim($validated['voucher_code']));
@@ -48,7 +55,7 @@ class PupilPackageController extends Controller
         if ($context === 'package') {
             return response()->json([
                 'valid' => false,
-                'message' => 'Discount vouchers apply to single 1-on-1 lessons only and cannot be stacked on conversation packs.',
+                'message' => 'Discount and promo codes apply to single 1-on-1 lessons only and cannot be stacked on conversation packs.',
             ], 422);
         }
 
@@ -64,6 +71,57 @@ class PupilPackageController extends Controller
                 'voucher_id' => $voucher->id,
                 'voucher_code' => $voucher->voucher_code,
                 'discount_percent' => $voucher->discount_percent,
+                'discount_label' => "{$voucher->discount_percent}% off",
+            ]);
+        }
+
+        $promoCode = PromoCode::where('code', $normalized)->first();
+        if ($promoCode) {
+            $teacher = ! empty($validated['teacher_id'])
+                ? User::with('teacherProfile')->find($validated['teacher_id'])
+                : null;
+            $duration = (int) ($validated['duration_minutes'] ?? 60);
+            $lessonPrice = 1;
+
+            if ($teacher) {
+                $hourlyRate = (float) ($teacher->teacherProfile?->price ?? 0);
+                $lessonPrice = $hourlyRate > 0 ? (int) (round(($hourlyRate * $duration / 60) / 1000) * 1000) : 0;
+            }
+
+            try {
+                $promoService = app(PromoCodeService::class);
+                $validatedPromo = $promoService->validateForBooking(
+                    code: $normalized,
+                    pupil: $request->user(),
+                    teacher: $teacher,
+                    lessonPrice: $lessonPrice,
+                    isTrial: (bool) ($validated['is_trial'] ?? false),
+                );
+            } catch (ValidationException $e) {
+                $firstError = collect($e->errors())->flatten()->first() ?: 'This promo code cannot be applied.';
+
+                return response()->json([
+                    'valid' => false,
+                    'message' => $firstError,
+                ], 422);
+            }
+
+            $discountCalc = $teacher
+                ? $promoService->calculateDiscount($validatedPromo, $lessonPrice)
+                : ['discount_amount' => 0, 'final_price' => 0];
+
+            return response()->json([
+                'valid' => true,
+                'voucher_type' => 'custom_promo',
+                'promo_code_id' => $validatedPromo->id,
+                'voucher_code' => $validatedPromo->code,
+                'discount_type' => $validatedPromo->discount_type,
+                'discount_value' => $validatedPromo->discount_value,
+                'discount_percent' => $validatedPromo->discount_type === 'percent' ? $validatedPromo->discount_value : null,
+                'discount_amount' => $discountCalc['discount_amount'],
+                'final_price' => $discountCalc['final_price'],
+                'discount_label' => $validatedPromo->formatDiscountLabel(),
+                'funding_mode' => $validatedPromo->funding_mode,
             ]);
         }
 

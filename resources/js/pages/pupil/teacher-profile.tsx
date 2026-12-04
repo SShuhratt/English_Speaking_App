@@ -36,6 +36,11 @@ import { toast } from 'sonner';
 import { CertificatePreviewModal } from '@/components/certificates/CertificatePreviewModal';
 import PaymentModal from '@/components/PaymentModal';
 import ShareProfileDropdown from '@/components/ShareProfileDropdown';
+import PromoCodeField, {
+    AppliedPromoState,
+    SharedPromoCodeItem,
+    buildBookingPromoPayload,
+} from '@/components/booking/PromoCodeField';
 import {
     formatDuration,
     formatHours,
@@ -134,6 +139,7 @@ interface Props {
     activePupilPackages?: PupilPackage[];
     totalActivePackageMinutes?: number;
     pendingPupilPackage?: PupilPackage | null;
+    sharedPromoCodes?: SharedPromoCodeItem[];
 }
 
 export default function TeacherProfile({
@@ -146,6 +152,7 @@ export default function TeacherProfile({
     activePupilPackages = [],
     totalActivePackageMinutes,
     pendingPupilPackage = null,
+    sharedPromoCodes = [],
 }: Props) {
     const { auth } = usePage<any>().props;
     const { t, locale } = useTranslation();
@@ -294,6 +301,11 @@ export default function TeacherProfile({
         null,
     );
     const [booking, setBooking] = React.useState(false);
+    const [appliedPromo, setAppliedPromo] = React.useState<AppliedPromoState | null>(null);
+
+    React.useEffect(() => {
+        setAppliedPromo(null);
+    }, [confirmingSlot?.start_at, selectedDuration, lessonType]);
 
     // Custom time slot inputs
     const [selectedStartStr, setSelectedStartStr] = React.useState('');
@@ -471,10 +483,16 @@ export default function TeacherProfile({
                 is_trial: lessonType === 'trial',
                 duration_minutes:
                     lessonType === 'trial' ? 20 : selectedDuration,
+                ...buildBookingPromoPayload(
+                    lessonType === 'trial' || isCoveredByPackage
+                        ? null
+                        : appliedPromo,
+                ),
             });
             toast.success(
                 t('booking.success') || 'Appointment booked successfully!',
             );
+            setAppliedPromo(null);
             setConfirmingSlot(null);
             fetchSlots();
         } catch (error: any) {
@@ -2690,12 +2708,30 @@ export default function TeacherProfile({
                                     </div>
                                 )}
 
+                                {!isCoveredByPackage && activePrice > 0 && lessonType !== 'trial' && (
+                                    <PromoCodeField
+                                        teacherId={teacher.id}
+                                        durationMinutes={selectedDuration}
+                                        basePrice={activePrice}
+                                        isTrial={false}
+                                        sharedPromoCodes={sharedPromoCodes}
+                                        appliedPromo={appliedPromo}
+                                        onApply={setAppliedPromo}
+                                    />
+                                )}
                                 {!isCoveredByPackage && activePrice > 0 && (
                                     <div className="mt-4 flex items-center justify-between rounded-xl border border-[#D8E5F5] bg-[#EEF4FB]/50 p-3.5 text-xs dark:border-white/10 dark:bg-white/5">
                                         <span className="text-[#6B7394] font-medium dark:text-slate-400">{t('booking.session_price') || 'Session Price'}:</span>
-                                        <span className="font-bold text-[#1E2A5A] dark:text-brand-yellow text-sm">
-                                            {activePrice.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
-                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            {appliedPromo && (
+                                                <span className="text-xs text-[#6B7394] line-through tabular-nums dark:text-slate-400">
+                                                    {activePrice.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
+                                                </span>
+                                            )}
+                                            <span className="font-bold text-[#1E2A5A] dark:text-brand-yellow text-sm tabular-nums">
+                                                {(appliedPromo ? appliedPromo.final_price : activePrice).toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
+                                            </span>
+                                        </div>
                                     </div>
                                 )}
 

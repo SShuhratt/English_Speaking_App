@@ -8,6 +8,7 @@ use App\Events\ConversationBooked;
 use App\Jobs\SyncAppointmentToGoogleJob;
 use App\Models\Appointment;
 use App\Models\PartnerVoucher;
+use App\Models\PromoCode;
 use App\Models\PupilPackage;
 use App\Models\TeacherAvailability;
 use App\Models\User;
@@ -84,29 +85,37 @@ class BookingService
             $explicitPartnerVoucherCode = ! empty($meta['partner_voucher_code'])
                 ? strtoupper(trim((string) $meta['partner_voucher_code']))
                 : null;
+            $explicitPromoCode = ! empty($meta['promo_code'])
+                ? strtoupper(trim((string) $meta['promo_code']))
+                : null;
             $rawVoucherCode = ! empty($meta['discount_voucher_code'])
                 ? strtoupper(trim((string) $meta['discount_voucher_code']))
                 : null;
 
-            if ($explicitPartnerVoucherCode && $hasPersonalVoucher) {
+            if (($explicitPartnerVoucherCode && $hasPersonalVoucher)
+                || ($explicitPromoCode && ($hasPersonalVoucher || $explicitPartnerVoucherCode))) {
                 throw ValidationException::withMessages([
-                    'voucher_code' => ['Multiple vouchers cannot be combined on a single booking.'],
+                    'voucher_code' => ['Multiple vouchers or promo codes cannot be combined on a single booking.'],
                 ]);
             }
 
-            // Detect Track B2 institutional bulk voucher when submitted via generic voucher_code
+            // Detect Track B2 institutional bulk voucher or custom promo code when submitted via generic voucher_code
             $partnerVoucherCode = $explicitPartnerVoucherCode;
-            if (! $partnerVoucherCode && $rawVoucherCode && (str_starts_with($rawVoucherCode, 'B2-') || PartnerVoucher::where('code', $rawVoucherCode)->exists())) {
+            $customPromoCode = $explicitPromoCode;
+            if (! $partnerVoucherCode && ! $customPromoCode && $rawVoucherCode && (str_starts_with($rawVoucherCode, 'B2-') || PartnerVoucher::where('code', $rawVoucherCode)->exists())) {
                 $partnerVoucherCode = $rawVoucherCode;
+                $hasPersonalVoucher = false;
+            } elseif (! $partnerVoucherCode && ! $customPromoCode && $rawVoucherCode && PromoCode::where('code', $rawVoucherCode)->exists()) {
+                $customPromoCode = $rawVoucherCode;
                 $hasPersonalVoucher = false;
             }
 
             // Check if pupil has active paid packages for this teacher with enough cumulative remaining minutes
-            // (Skip automatic package deduction when explicitly redeeming a Track B2 institutional voucher)
+            // (Skip automatic package deduction when explicitly redeeming a Track B2 institutional voucher or custom promo code)
             $isPackageBooking = false;
             $pupilPackageId = null;
 
-            if (! $isTrial && ! $partnerVoucherCode) {
+            if (! $isTrial && ! $partnerVoucherCode && ! $customPromoCode) {
                 $activePackages = PupilPackage::where('pupil_id', $pupil->id)
                     ->where('teacher_id', $teacher->id)
                     ->where('status', 'active')
@@ -262,6 +271,55 @@ class BookingService
                 }
 
                 $appointment->update($appointmentUpdates);
+            } elseif (! $isPackageBooking && $customPromoCode) {
+                $promoService = app(PromoCodeService::class);
+                $promoCode = $promoService->validateForBooking(
+                    code: $customPromoCode,
+                    pupil: $pupil,
+                    teacher: $teacher,
+                    lessonPrice: (int) $price,
+                    isTrial: $isTrial,
+                    lock: true,
+                );
+
+                ['discount_amount' => $discountAmount, 'final_price' => $finalPrice] = $promoService->calculateDiscount(
+                    $promoCode,
+                    (int) $price,
+                );
+
+                $promoService->redeemForAppointment(
+                    promo: $promoCode,
+                    pupil: $pupil,
+                    teacher: $teacher,
+                    appointment: $appointment,
+                    originalPrice: (int) $price,
+                );
+
+                $discountedBreakdown = $calculator->calculateBreakdown(
+                    grossAmount: $finalPrice,
+                    gatewayProvider: $finalPrice === 0 ? 'free_voucher' : 'humo_p2p',
+                );
+
+                $appointmentUpdates = [
+                    'price' => $finalPrice,
+                    'original_price' => (int) $price,
+                    'gross_amount' => $discountedBreakdown['gross_amount'],
+                    'gateway_provider' => $finalPrice === 0 ? 'free_voucher' : 'humo_p2p',
+                    'gateway_fee_bps' => $discountedBreakdown['gateway_fee_bps'],
+                    'gateway_fee_amount' => $discountedBreakdown['gateway_fee_amount'],
+                    'net_cash_amount' => $discountedBreakdown['net_cash_amount'],
+                    'is_promotional_zero_cash' => $finalPrice === 0,
+                    'promo_code_id' => $promoCode->id,
+                    'promo_funding_mode' => $promoCode->funding_mode,
+                    'discount_amount' => $discountAmount,
+                    'platform_subsidy_amount' => $promoCode->funding_mode === 'platform_funded' ? $discountAmount : 0,
+                ];
+
+                if ($finalPrice === 0) {
+                    $appointmentUpdates['payment_status'] = 'paid';
+                }
+
+                $appointment->update($appointmentUpdates);
             }
 
             // 4. Clear slot cache
@@ -389,7 +447,7 @@ class BookingService
                 throw new \Exception('Cannot approve an expired appointment.');
             }
 
-            $isPrepaidSession = ($appointment->is_package_booking || $appointment->partner_voucher_id !== null || ($appointment->discount_voucher_id !== null && (int) $appointment->price === 0))
+            $isPrepaidSession = ($appointment->is_package_booking || $appointment->partner_voucher_id !== null || (($appointment->discount_voucher_id !== null || $appointment->promo_code_id !== null) && (int) $appointment->price === 0))
                 && $appointment->payment_status === 'paid';
 
             $appointment->update([
@@ -723,6 +781,10 @@ class BookingService
                     app(PartnerVoucherService::class)->refundIfEligible($partnerVoucher);
                 }
             }
+        }
+
+        if ($appointment->promo_code_id) {
+            app(PromoCodeService::class)->refundForAppointment($appointment);
         }
     }
 }
