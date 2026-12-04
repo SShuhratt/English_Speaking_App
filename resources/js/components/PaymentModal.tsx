@@ -26,6 +26,8 @@ export interface PaymentModalProps {
     pupilPackageId?: string | number;
     itemTitle?: string;
     amount?: number | string;
+    originalAmount?: number | null;
+    discountAmount?: number | null;
     teacherName?: string;
     pupilId?: string;
     pupilName?: string;
@@ -41,6 +43,8 @@ export default function PaymentModal({
     pupilPackageId,
     itemTitle,
     amount,
+    originalAmount,
+    discountAmount,
     teacherName,
     pupilId,
     pupilName,
@@ -258,9 +262,17 @@ export default function PaymentModal({
         router.post(uploadUrl, formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => {
+            onSuccess: (page) => {
+                const flashError = (page?.props as any)?.flash?.error;
+                if (flashError) {
+                    toast.error(String(flashError));
+                    return;
+                }
+                const flashSuccess = (page?.props as any)?.flash?.success;
                 toast.success(
-                    t('payment.upload_success') || 'Receipt submitted successfully!'
+                    flashSuccess
+                        ? String(flashSuccess)
+                        : t('payment.upload_success') || 'Receipt submitted successfully!'
                 );
                 handleRemoveFile();
                 if (onSuccess) onSuccess();
@@ -344,9 +356,21 @@ export default function PaymentModal({
                                     <span className="text-[10px] font-semibold text-muted-foreground uppercase block">
                                         {t('payment.total_due') || 'Total Due'}
                                     </span>
-                                    <span className="font-mono text-sm font-extrabold text-foreground">
-                                        {formattedAmount}
-                                    </span>
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        {discountAmount && discountAmount > 0 && originalAmount && Number(originalAmount) > Number(amount ?? 0) && (
+                                            <span className="font-mono text-xs text-muted-foreground line-through tabular-nums">
+                                                {Number(originalAmount).toLocaleString('ru-RU').replace(/,/g, ' ')} {currencySuffix}
+                                            </span>
+                                        )}
+                                        <span className="font-mono text-sm font-extrabold text-foreground tabular-nums">
+                                            {formattedAmount}
+                                        </span>
+                                    </div>
+                                    {discountAmount && discountAmount > 0 && (
+                                        <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                            Discount saved: -{Number(discountAmount).toLocaleString('ru-RU').replace(/,/g, ' ')} {currencySuffix}
+                                        </span>
+                                    )}
                                 </div>
                             )}
                         </div>

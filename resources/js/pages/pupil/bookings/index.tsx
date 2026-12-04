@@ -607,7 +607,9 @@ export default function Bookings({ bookings }: Props) {
                 onClose={() => setPaymentBooking(null)}
                 appointmentId={paymentBooking?.id}
                 itemTitle={paymentBooking?.title || t('overview.single_session') || 'Speaking Session'}
-                amount={paymentBooking?.price || paymentBooking?.hourly_rate}
+                amount={paymentBooking?.price ?? paymentBooking?.hourly_rate}
+                originalAmount={paymentBooking?.original_price ?? null}
+                discountAmount={paymentBooking?.discount_amount ?? null}
                 teacherName={paymentBooking?.teacher?.full_name || paymentBooking?.teacher?.name}
                 pupilId={auth.user?.short_id || auth.user?.id?.substring(0, 8).toUpperCase()}
                 pupilName={auth.user?.full_name}

@@ -29,6 +29,8 @@ interface SmartPaymentProps {
         pupil_name?: string;
         pupil_id?: string;
         amount: number | string;
+        original_amount?: number | null;
+        discount_amount?: number | null;
         start_at?: string;
         end_at?: string;
         state: 'pending_payment' | 'already_paid' | 'cancelled';
@@ -145,9 +147,17 @@ export default function SmartPayment({
         router.post(item.upload_url, formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => {
+            onSuccess: (page) => {
+                const flashError = (page?.props as any)?.flash?.error;
+                if (flashError) {
+                    toast.error(String(flashError));
+                    return;
+                }
+                const flashSuccess = (page?.props as any)?.flash?.success;
                 toast.success(
-                    t('payment.upload_success') || 'Receipt submitted successfully!'
+                    flashSuccess
+                        ? String(flashSuccess)
+                        : t('payment.upload_success') || 'Receipt submitted successfully!'
                 );
                 setSelectedFile(null);
                 setFilePreview(null);
@@ -226,9 +236,21 @@ export default function SmartPayment({
                                     <span className="text-[10px] font-semibold text-muted-foreground uppercase block">
                                         {t('payment.total_due') || 'Total Due'}
                                     </span>
-                                    <span className="font-mono text-base font-extrabold text-foreground">
-                                        {formattedAmount}
-                                    </span>
+                                    <div className="flex items-center justify-end gap-1.5">
+                                        {item.discount_amount && item.discount_amount > 0 && item.original_amount && Number(item.original_amount) > Number(item.amount) && (
+                                            <span className="font-mono text-xs text-muted-foreground line-through tabular-nums">
+                                                {Number(item.original_amount).toLocaleString('ru-RU').replace(/,/g, ' ')} {currencySuffix}
+                                            </span>
+                                        )}
+                                        <span className="font-mono text-base font-extrabold text-foreground tabular-nums">
+                                            {formattedAmount}
+                                        </span>
+                                    </div>
+                                    {item.discount_amount && item.discount_amount > 0 && (
+                                        <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                            Discount saved: -{Number(item.discount_amount).toLocaleString('ru-RU').replace(/,/g, ' ')} {currencySuffix}
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                         </div>

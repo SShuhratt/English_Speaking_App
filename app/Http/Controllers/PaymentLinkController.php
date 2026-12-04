@@ -98,6 +98,8 @@ class PaymentLinkController extends Controller
                 'pupil_name' => $appointment->pupil?->full_name,
                 'pupil_id' => $appointment->pupil?->short_id ?: strtoupper(substr($appointment->pupil_id, 0, 8)),
                 'amount' => $appointment->price ?? $appointment->hourly_rate ?? 0,
+                'original_amount' => $appointment->original_price ? (int) $appointment->original_price : null,
+                'discount_amount' => (int) ($appointment->discount_amount ?? 0),
                 'start_at' => $appointment->start_at?->toISOString(),
                 'end_at' => $appointment->end_at?->toISOString(),
                 'state' => $state,
