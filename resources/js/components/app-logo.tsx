@@ -1,5 +1,4 @@
 import React from 'react';
-import { usePage } from '@inertiajs/react';
 import { useOptionalSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import convomateLogo from '../../images/logo-nz.png';
@@ -15,22 +14,22 @@ const sizeConfig = {
     sm: {
         text: 'text-base sm:text-lg',
         icon: 'h-6 w-6 sm:h-7 sm:w-7',
-        margin: 'mx-1.5 sm:mx-2',
+        margin: 'mx-0.5',
     },
     md: {
         text: 'text-xl sm:text-2xl',
         icon: 'h-8 w-8 sm:h-9 sm:w-9',
-        margin: 'mx-2 sm:mx-2.5',
+        margin: 'mx-0.5 sm:mx-1',
     },
     lg: {
         text: 'text-2xl sm:text-3xl',
         icon: 'h-9 w-9 sm:h-11 sm:w-11',
-        margin: 'mx-2.5 sm:mx-3',
+        margin: 'mx-1 sm:mx-1.5',
     },
     xl: {
         text: 'text-3xl sm:text-4xl',
         icon: 'h-11 w-11 sm:h-13 sm:w-13',
-        margin: 'mx-3 sm:mx-3.5',
+        margin: 'mx-1.5 sm:mx-2',
     },
 };
 
@@ -43,95 +42,6 @@ export default function AppLogo({
 }: AppLogoProps) {
     const sidebar = useOptionalSidebar();
     const isCollapsed = sidebar?.state === 'collapsed';
-    const pageProps = usePage<any>().props;
-    const tenant = pageProps?.tenant as
-        | {
-              name: string;
-              slug?: string | null;
-              branding?: {
-                  display_name?: string | null;
-                  logo_url?: string | null;
-                  primary_color?: string | null;
-              };
-          }
-        | null
-        | undefined;
-
-    if (tenant) {
-        const displayName = tenant.branding?.display_name || tenant.name;
-        const logoUrl = tenant.branding?.logo_url;
-        const primaryColor = tenant.branding?.primary_color || '#F97316';
-        const initials = displayName
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-            .map((part) => part[0]?.toUpperCase() ?? '')
-            .join('');
-
-        if (isCollapsed) {
-            return (
-                <div
-                    className={cn(
-                        'flex w-full items-center justify-center py-1',
-                        className,
-                    )}
-                    {...props}
-                >
-                    {logoUrl ? (
-                        <img
-                            src={logoUrl}
-                            alt={displayName}
-                            className="h-7 w-7 rounded-md object-contain"
-                        />
-                    ) : (
-                        <span
-                            className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold text-white"
-                            style={{ backgroundColor: primaryColor }}
-                        >
-                            {initials || 'LC'}
-                        </span>
-                    )}
-                </div>
-            );
-        }
-
-        return (
-            <div
-                className={cn('inline-flex items-center gap-2.5 select-none', className)}
-                {...props}
-            >
-                {logoUrl ? (
-                    <img
-                        src={logoUrl}
-                        alt={displayName}
-                        className="h-8 w-8 shrink-0 rounded-lg object-contain"
-                    />
-                ) : (
-                    <span
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white shadow-xs"
-                        style={{ backgroundColor: primaryColor }}
-                    >
-                        {initials || 'LC'}
-                    </span>
-                )}
-                <div className="flex min-w-0 flex-col leading-tight">
-                    <span
-                        className={cn(
-                            'truncate text-base font-bold tracking-tight',
-                            variant === 'white'
-                                ? 'text-white'
-                                : 'text-[#061445] dark:text-white',
-                        )}
-                    >
-                        {displayName}
-                    </span>
-                    <span className="truncate text-[10px] font-medium text-muted-foreground">
-                        Powered by ConvoMate
-                    </span>
-                </div>
-            </div>
-        );
-    }
 
     // When collapsed in sidebar (icon-only mode), render only the rotating brand icon
     if (isCollapsed) {
