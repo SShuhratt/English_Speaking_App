@@ -1257,8 +1257,36 @@ class GamificationService
                 ];
             }
 
-            $price = $appointment->price ?? 0;
-            $discountAmount = (int) round(($price * $voucher->discount_percent) / 100);
+            if ($appointment->is_trial) {
+                return [
+                    'success' => false,
+                    'message' => 'Discount vouchers cannot be applied to trial lessons.',
+                ];
+            }
+
+            if ($appointment->is_package_booking || $appointment->payment_status === 'paid' || in_array($appointment->status, ['confirmed', 'completed', 'cancelled', 'rejected'], true)) {
+                return [
+                    'success' => false,
+                    'message' => 'Discount vouchers can only be applied to unpaid, active 1-on-1 bookings.',
+                ];
+            }
+
+            if ($appointment->discount_voucher_id || $appointment->partner_voucher_id || $appointment->promo_code_id) {
+                return [
+                    'success' => false,
+                    'message' => 'A voucher or promo code has already been applied to this booking.',
+                ];
+            }
+
+            $originalPrice = (int) ($appointment->original_price ?? $appointment->price ?? 0);
+            $discountAmount = (int) round(($originalPrice * $voucher->discount_percent) / 100);
+            $finalPrice = max(0, $originalPrice - $discountAmount);
+            $gatewayProvider = $finalPrice === 0 ? 'free_voucher' : ($appointment->gateway_provider ?: 'humo_p2p');
+
+            $breakdown = app(MonetizationCalculator::class)->calculateBreakdown(
+                grossAmount: $finalPrice,
+                gatewayProvider: $gatewayProvider,
+            );
 
             $voucher->update([
                 'is_redeemed' => true,
@@ -1266,15 +1294,34 @@ class GamificationService
                 'appointment_id' => $appointment->id,
             ]);
 
-            $appointment->update([
+            $updates = [
+                'price' => $finalPrice,
+                'original_price' => $originalPrice,
                 'discount_voucher_id' => $voucher->id,
                 'discount_amount' => $discountAmount,
-            ]);
+                'platform_subsidy_amount' => $discountAmount,
+                'gross_amount' => $breakdown['gross_amount'],
+                'gateway_provider' => $gatewayProvider,
+                'gateway_fee_bps' => $breakdown['gateway_fee_bps'],
+                'gateway_fee_amount' => $breakdown['gateway_fee_amount'],
+                'net_cash_amount' => $breakdown['net_cash_amount'],
+                'is_promotional_zero_cash' => $finalPrice === 0,
+            ];
+
+            if ($finalPrice === 0) {
+                $updates['payment_status'] = 'paid';
+                if ($appointment->status === 'accepted') {
+                    $updates['status'] = 'confirmed';
+                }
+            }
+
+            $appointment->update($updates);
 
             return [
                 'success' => true,
                 'discount_amount' => $discountAmount,
-                'new_price' => max(0, $price - $discountAmount),
+                'original_price' => $originalPrice,
+                'new_price' => $finalPrice,
                 'voucher' => $voucher,
             ];
         });

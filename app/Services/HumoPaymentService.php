@@ -350,6 +350,24 @@ class HumoPaymentService
                 ];
             }
 
+            $expectedAmount = $appointment
+                ? (int) ($appointment->price ?? 0)
+                : ($package
+                    ? (int) ($package->price_paid ?? 0)
+                    : (int) ($groupEnrollment->price_paid ?? 0));
+
+            if ($expectedAmount > 0 && (int) $receipt['amount'] !== $expectedAmount) {
+                $expectedFormatted = number_format($expectedAmount, 0, '.', ' ');
+                $receivedFormatted = number_format((int) $receipt['amount'], 0, '.', ' ');
+
+                return [
+                    'status' => 'amount_mismatch',
+                    'expected_amount' => $expectedAmount,
+                    'received_amount' => (int) $receipt['amount'],
+                    'message' => "Chek summasi ({$receivedFormatted} so'm) kutilayotgan to'lov summasiga ({$expectedFormatted} so'm) mos kelmadi.",
+                ];
+            }
+
             $model = $appointment ?: ($package ?: $groupEnrollment);
             $model->update([
                 'receipt_data' => $receipt,

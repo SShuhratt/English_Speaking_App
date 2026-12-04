@@ -27,6 +27,8 @@ export interface PaymentModalProps {
     groupEnrollmentId?: string | number;
     itemTitle?: string;
     amount?: number | string;
+    originalAmount?: number | string | null;
+    discountAmount?: number | string | null;
     teacherName?: string;
     pupilId?: string;
     pupilName?: string;
@@ -43,6 +45,8 @@ export default function PaymentModal({
     groupEnrollmentId,
     itemTitle,
     amount,
+    originalAmount,
+    discountAmount,
     teacherName,
     pupilId,
     pupilName,
@@ -174,12 +178,17 @@ export default function PaymentModal({
     };
 
     const currencySuffix = t('payment.currency') || 'UZS';
-    const formattedAmount =
-        typeof amount === 'number'
-            ? `${amount.toLocaleString('ru-RU').replace(/,/g, ' ')} ${currencySuffix}`
-            : amount
-            ? `${amount} ${currencySuffix}`
-            : null;
+    const formatUzsValue = (val?: number | string | null) => {
+        if (val === undefined || val === null || val === '') return null;
+        if (typeof val === 'number') {
+            return `${val.toLocaleString('ru-RU').replace(/,/g, ' ')} ${currencySuffix}`;
+        }
+        return `${val} ${currencySuffix}`;
+    };
+    const formattedAmount = formatUzsValue(amount);
+    const numericDiscount = Number(discountAmount ?? 0);
+    const formattedOriginalAmount = numericDiscount > 0 ? formatUzsValue(originalAmount) : null;
+    const formattedDiscountAmount = numericDiscount > 0 ? formatUzsValue(numericDiscount) : null;
 
     const handleFileSelect = (file: File) => {
         const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
@@ -262,9 +271,16 @@ export default function PaymentModal({
         router.post(uploadUrl, formData, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => {
+            onSuccess: (page: any) => {
+                const flashError = page?.props?.flash?.error;
+                if (flashError) {
+                    toast.error(String(flashError));
+                    return;
+                }
                 toast.success(
-                    t('payment.upload_success') || 'Receipt submitted successfully!'
+                    page?.props?.flash?.success ||
+                        t('payment.upload_success') ||
+                        'Receipt submitted successfully!'
                 );
                 handleRemoveFile();
                 if (onSuccess) onSuccess();
@@ -348,9 +364,19 @@ export default function PaymentModal({
                                     <span className="text-[10px] font-semibold text-muted-foreground uppercase block">
                                         {t('payment.total_due') || 'Total Due'}
                                     </span>
+                                    {formattedOriginalAmount && (
+                                        <span className="block font-mono text-[11px] text-muted-foreground line-through">
+                                            {formattedOriginalAmount}
+                                        </span>
+                                    )}
                                     <span className="font-mono text-sm font-extrabold text-foreground">
                                         {formattedAmount}
                                     </span>
+                                    {formattedDiscountAmount && (
+                                        <span className="block text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                            -{formattedDiscountAmount} {t('payment.discount_saved') || 'discount'}
+                                        </span>
+                                    )}
                                 </div>
                             )}
                         </div>
