@@ -109,6 +109,15 @@ class AdminPromoCodeTest extends TestCase
 
         $response->assertRedirect();
 
+        $this->actingAs($this->admin)
+            ->get(route('admin.promo-codes.index'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('admin/promo-codes')
+                ->has('promoCodes', 1)
+                ->where('promoCodes.0.code', 'ALPHA25')
+            );
+
         $promo = PromoCode::where('code', 'ALPHA25')->first();
         $this->assertNotNull($promo);
         $this->assertTrue($promo->exclude_trials);

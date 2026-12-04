@@ -34,7 +34,7 @@ class AdminPromoCodeController extends Controller
         $promoCodes = PromoCode::query()
             ->with([
                 'teachers:id,full_name,email',
-                'partnerOrganizations:id,name,type',
+                'partnerOrganizations:id,name',
                 'pupils:id,full_name,email',
                 'createdByAdmin:id,full_name',
             ])
@@ -70,7 +70,6 @@ class AdminPromoCodeController extends Controller
                 'partner_organizations' => $promo->partnerOrganizations->map(fn (PartnerOrganization $org) => [
                     'id' => $org->id,
                     'name' => $org->name,
-                    'type' => $org->type,
                 ])->values(),
                 'pupils' => $promo->pupils->map(fn (User $pupil) => [
                     'id' => $pupil->id,
@@ -94,7 +93,7 @@ class AdminPromoCodeController extends Controller
 
         $partnerOrganizations = PartnerOrganization::where('status', 'active')
             ->orderBy('name')
-            ->get(['id', 'name', 'type']);
+            ->get(['id', 'name']);
 
         $pupils = User::where('role', 'pupil')
             ->orderBy('full_name')
@@ -292,4 +291,3 @@ class AdminPromoCodeController extends Controller
         return $total;
     }
 }
-
