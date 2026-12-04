@@ -113,7 +113,7 @@ export default function ShareProfileDropdown({
             <DropdownMenuContent
                 align="end"
                 sideOffset={6}
-                className="w-52 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-gray-700 dark:bg-gray-900"
+                className="w-52 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-xl dark:border-gray-700 dark:bg-gray-900"
             >
                 <div className="mb-1 px-2 py-0.5">
                     <p className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500">

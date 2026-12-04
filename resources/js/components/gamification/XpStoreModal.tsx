@@ -287,7 +287,7 @@ export default function XpStoreModal({ isOpen, onClose, catalog, onRedeemed }: P
                     </h4>
 
                     {vouchers.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-400">
+                        <div className="rounded-2xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-400">
                             {t('gamification.no_vouchers', 'No discount vouchers yet. Redeem your XP above!')}
                         </div>
                     ) : (

@@ -107,12 +107,12 @@ export default function PartnerCodes({ organization, voucherBatches, passBatches
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {passBatches.length === 0 ? (
-                            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                                 No Partner Pass batches allocated to your center yet. Contact ConvoMate Admin to purchase wholesale seats.
                             </p>
                         ) : (
                             passBatches.map((batch) => (
-                                <div key={batch.id} className="space-y-3 rounded-xl border p-4">
+                                <div key={batch.id} className="space-y-3 rounded-2xl border p-4">
                                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                                         <div>
                                             <div className="flex flex-wrap items-center gap-2 font-semibold">
@@ -187,12 +187,12 @@ export default function PartnerCodes({ organization, voucherBatches, passBatches
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {voucherBatches.length === 0 ? (
-                            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                                 No lesson voucher batches assigned to your center yet.
                             </p>
                         ) : (
                             voucherBatches.map((batch) => (
-                                <div key={batch.id} className="space-y-3 rounded-xl border p-4">
+                                <div key={batch.id} className="space-y-3 rounded-2xl border p-4">
                                     <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                                         <div>
                                             <div className="flex flex-wrap items-center gap-2 font-semibold">

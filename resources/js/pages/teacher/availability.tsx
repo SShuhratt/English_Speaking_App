@@ -3242,7 +3242,7 @@ export default function Availability({
 
                             {/* Section when Recurring */}
                             {data.type === 'recurring' && (
-                                <div className="space-y-2.5 rounded-xl border border-muted bg-muted/20 p-3">
+                                <div className="space-y-2.5 rounded-2xl border border-muted bg-muted/20 p-3">
                                     <div className="flex items-center justify-between">
                                         <Label className="text-xs font-semibold">
                                             {t.selectDays}
@@ -3386,7 +3386,7 @@ export default function Availability({
 
                             {/* Section when Custom Dates */}
                             {data.type === 'custom' && (
-                                <div className="space-y-3 rounded-xl border border-muted bg-muted/20 p-3">
+                                <div className="space-y-3 rounded-2xl border border-muted bg-muted/20 p-3">
                                     {/* Sub-selector: Single Date vs Date Range */}
                                     <div className="flex rounded-lg border border-border bg-card p-0.5">
                                         <button
@@ -3848,7 +3848,7 @@ export default function Availability({
                         </div>
 
                         {/* Target Summary Box */}
-                        <div className="mb-5 space-y-2.5 rounded-xl border border-gray-100 bg-gray-50/80 p-3.5 text-sm dark:border-white/10 dark:bg-white/5">
+                        <div className="mb-5 space-y-2.5 rounded-2xl border border-gray-100 bg-gray-50/80 p-3.5 text-sm dark:border-white/10 dark:bg-white/5">
                             {deleteTarget.type === 'slot' && (
                                 <>
                                     <div className="flex items-center justify-between">
@@ -3976,7 +3976,7 @@ export default function Availability({
                                 <div className="space-y-2">
                                     {/* Option 1: Date only (Recommended) */}
                                     <label
-                                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-all ${
+                                        className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-all ${
                                             deleteScope === 'date_only'
                                                 ? 'border-brand-brown/60 bg-brand-lightblue/20 ring-1 ring-brand-brown/50 dark:border-brand-lightblue dark:bg-brand-lightblue/10'
                                                 : 'border-gray-200 bg-white hover:bg-gray-50 dark:border-white/10 dark:bg-white/5'
@@ -4004,7 +4004,7 @@ export default function Availability({
 
                                     {/* Option 2: All weeks */}
                                     <label
-                                        className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-all ${
+                                        className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-all ${
                                             deleteScope === 'all_weeks'
                                                 ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-400 dark:border-rose-800 dark:bg-rose-950/20'
                                                 : 'border-gray-200 bg-white hover:bg-gray-50 dark:border-white/10 dark:bg-white/5'
@@ -4036,7 +4036,7 @@ export default function Availability({
                         {/* Option to keep booked sessions (Safe Clear) */}
                         {deleteTarget.type !== 'slot' ? (
                             <div className="mb-5 space-y-2">
-                                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 transition-colors dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                                <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 transition-colors dark:border-emerald-900/50 dark:bg-emerald-950/20">
                                     <input
                                         type="checkbox"
                                         checked={keepBookedSessions}

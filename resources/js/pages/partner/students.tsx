@@ -139,7 +139,7 @@ export default function PartnerStudents({ organization, students, search }: Prop
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {students.data.length === 0 ? (
-                            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+                            <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
                                 No attributed students found matching your filter.
                             </p>
                         ) : (

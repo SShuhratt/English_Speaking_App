@@ -187,7 +187,7 @@ export default function AdminSupport({
                                                         item.user.id,
                                                     )
                                                 }
-                                                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 transition-all ${
+                                                className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3 transition-all ${
                                                     isSelected
                                                         ? 'border-indigo-300 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950/50'
                                                         : 'border-transparent hover:bg-gray-50 dark:hover:bg-gray-800/50'
@@ -312,7 +312,7 @@ export default function AdminSupport({
                                             return (
                                                 <div
                                                     key={msg.id}
-                                                    className={`max-w-xl rounded-xl border p-4 ${
+                                                    className={`max-w-xl rounded-2xl border p-4 ${
                                                         isAdmin
                                                             ? 'ml-auto border-indigo-700 bg-indigo-600 text-white'
                                                             : 'mr-auto border-gray-200 bg-gray-100 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100'

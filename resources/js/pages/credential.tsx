@@ -174,25 +174,25 @@ export default function CredentialPage({ credential }: Props) {
                             </div>
 
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                                <div className="bg-white/5 p-3 rounded-xl text-center border border-white/5">
+                                <div className="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
                                     <div className="text-[10px] text-slate-400 mb-0.5">Fluency</div>
                                     <div className="text-base font-black text-amber-300">
                                         {latest_assessment.fluency_score.toFixed(1)}
                                     </div>
                                 </div>
-                                <div className="bg-white/5 p-3 rounded-xl text-center border border-white/5">
+                                <div className="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
                                     <div className="text-[10px] text-slate-400 mb-0.5">Lexical</div>
                                     <div className="text-base font-black text-amber-300">
                                         {latest_assessment.lexical_score.toFixed(1)}
                                     </div>
                                 </div>
-                                <div className="bg-white/5 p-3 rounded-xl text-center border border-white/5">
+                                <div className="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
                                     <div className="text-[10px] text-slate-400 mb-0.5">Grammar</div>
                                     <div className="text-base font-black text-amber-300">
                                         {latest_assessment.grammar_score.toFixed(1)}
                                     </div>
                                 </div>
-                                <div className="bg-white/5 p-3 rounded-xl text-center border border-white/5">
+                                <div className="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
                                     <div className="text-[10px] text-slate-400 mb-0.5">Pronunciation</div>
                                     <div className="text-base font-black text-amber-300">
                                         {latest_assessment.pronunciation_score.toFixed(1)}

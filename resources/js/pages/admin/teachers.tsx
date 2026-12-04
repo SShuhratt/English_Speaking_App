@@ -853,7 +853,7 @@ export default function AdminTeachers({
                                                             colSpan={5}
                                                             className="bg-indigo-50/40 p-4 dark:bg-indigo-950/20"
                                                         >
-                                                            <div className="space-y-4 rounded-xl border border-indigo-200 bg-white p-5 shadow-inner dark:border-indigo-900 dark:bg-gray-900">
+                                                            <div className="space-y-4 rounded-2xl border border-indigo-200 bg-white p-5 shadow-inner dark:border-indigo-900 dark:bg-gray-900">
                                                                 <div className="flex items-center justify-between border-b pb-3">
                                                                     <h3 className="flex items-center gap-2 font-bold text-indigo-950 dark:text-indigo-200">
                                                                         <FileText className="h-4 w-4 text-indigo-600" />
@@ -954,7 +954,7 @@ export default function AdminTeachers({
                                                                                     key={
                                                                                         cIdx
                                                                                     }
-                                                                                    className="space-y-3 rounded-xl border bg-gray-50 p-4 dark:bg-gray-800"
+                                                                                    className="space-y-3 rounded-2xl border bg-gray-50 p-4 dark:bg-gray-800"
                                                                                 >
                                                                                     <div className="flex items-center justify-between">
                                                                                         <div className="flex items-center gap-2">
@@ -1325,7 +1325,7 @@ export default function AdminTeachers({
                             {/* 1. Intro Video & Conversation Topics */}
                             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                                 {/* Intro Video Card */}
-                                <div className="flex flex-col rounded-xl border bg-gray-50/50 p-4 dark:bg-gray-800/50 lg:col-span-7">
+                                <div className="flex flex-col rounded-2xl border bg-gray-50/50 p-4 dark:bg-gray-800/50 lg:col-span-7">
                                     <div className="mb-3 flex items-center justify-between">
                                         <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100">
                                             <Video className="h-4 w-4 text-indigo-600" />
@@ -1346,7 +1346,7 @@ export default function AdminTeachers({
 
                                     {activeInspectingTeacher.teacher_profile
                                         ?.intro_video_url ? (
-                                        <div className="overflow-hidden rounded-lg bg-black shadow-inner">
+                                        <div className="overflow-hidden rounded-2xl bg-black shadow-inner">
                                             <video
                                                 controls
                                                 preload="metadata"
@@ -1361,7 +1361,7 @@ export default function AdminTeachers({
                                             </video>
                                         </div>
                                     ) : (
-                                        <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 py-10 text-center text-gray-400 dark:border-gray-700">
+                                        <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 py-10 text-center text-gray-400 dark:border-gray-700">
                                             <VideoOff className="mb-2 h-8 w-8 text-gray-300" />
                                             <p className="text-xs font-medium">
                                                 {t('admin.no_intro_video')}
@@ -1371,7 +1371,7 @@ export default function AdminTeachers({
                                 </div>
 
                                 {/* Conversation Topics & Contact Info */}
-                                <div className="flex flex-col rounded-xl border bg-gray-50/50 p-4 dark:bg-gray-800/50 lg:col-span-5">
+                                <div className="flex flex-col rounded-2xl border bg-gray-50/50 p-4 dark:bg-gray-800/50 lg:col-span-5">
                                     <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100">
                                         <BookOpen className="h-4 w-4 text-purple-600" />
                                         {t('admin.section_conversation_topics')}
@@ -1395,7 +1395,7 @@ export default function AdminTeachers({
                                             ))}
                                         </div>
                                     ) : (
-                                        <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-gray-300 py-8 text-center text-xs text-gray-400 dark:border-gray-700">
+                                        <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-gray-300 py-8 text-center text-xs text-gray-400 dark:border-gray-700">
                                             {t('admin.no_conversation_topics')}
                                         </div>
                                     )}
@@ -1469,7 +1469,7 @@ export default function AdminTeachers({
                             </div>
 
                             {/* 2. Professional Credentials & Bio */}
-                            <div className="space-y-4 rounded-xl border bg-gray-50/50 p-4 dark:bg-gray-800/50">
+                            <div className="space-y-4 rounded-2xl border bg-gray-50/50 p-4 dark:bg-gray-800/50">
                                 <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100">
                                     <Briefcase className="h-4 w-4 text-indigo-600" />
                                     {t('admin.section_credentials')}
@@ -1477,7 +1477,7 @@ export default function AdminTeachers({
 
                                 {/* Quick Stats Grid */}
                                 <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-                                    <div className="rounded-lg border bg-white p-3 shadow-sm dark:bg-gray-900">
+                                    <div className="rounded-2xl border bg-white p-3 shadow-sm dark:bg-gray-900">
                                         <span className="block text-[11px] font-medium text-gray-500">
                                             {t('admin.experience_years')}
                                         </span>
@@ -1495,7 +1495,7 @@ export default function AdminTeachers({
                                                 : t('admin.not_set')}
                                         </span>
                                     </div>
-                                    <div className="rounded-lg border bg-white p-3 shadow-sm dark:bg-gray-900">
+                                    <div className="rounded-2xl border bg-white p-3 shadow-sm dark:bg-gray-900">
                                         <span className="block text-[11px] font-medium text-gray-500">
                                             {t('admin.workplace')}
                                         </span>
@@ -1505,7 +1505,7 @@ export default function AdminTeachers({
                                                 t('admin.not_set')}
                                         </span>
                                     </div>
-                                    <div className="rounded-lg border bg-white p-3 shadow-sm dark:bg-gray-900">
+                                    <div className="rounded-2xl border bg-white p-3 shadow-sm dark:bg-gray-900">
                                         <span className="block text-[11px] font-medium text-gray-500">
                                             {t('admin.hourly_rate')}
                                         </span>
@@ -1516,7 +1516,7 @@ export default function AdminTeachers({
                                                 : '0 UZS'}
                                         </span>
                                     </div>
-                                    <div className="rounded-lg border bg-white p-3 shadow-sm dark:bg-gray-900">
+                                    <div className="rounded-2xl border bg-white p-3 shadow-sm dark:bg-gray-900">
                                         <span className="block text-[11px] font-medium text-gray-500">
                                             {t('admin.location_label')} &{' '}
                                             {t('admin.age_label')}
@@ -1547,7 +1547,7 @@ export default function AdminTeachers({
                                         <span className="mb-1 block text-xs font-bold tracking-wider text-gray-500 uppercase">
                                             {t('admin.headline_label')}
                                         </span>
-                                        <p className="rounded-lg border bg-white px-3 py-2 text-xs font-semibold text-gray-800 shadow-sm dark:bg-gray-900 dark:text-gray-200">
+                                        <p className="rounded-2xl border bg-white px-3 py-2 text-xs font-semibold text-gray-800 shadow-sm dark:bg-gray-900 dark:text-gray-200">
                                             {
                                                 activeInspectingTeacher
                                                     .teacher_profile.headline
@@ -1561,7 +1561,7 @@ export default function AdminTeachers({
                                     <span className="mb-1 block text-xs font-bold tracking-wider text-gray-500 uppercase">
                                         {t('admin.bio_label')}
                                     </span>
-                                    <div className="rounded-lg border bg-white p-3 text-xs leading-relaxed text-gray-700 shadow-sm dark:bg-gray-900 dark:text-gray-300">
+                                    <div className="rounded-2xl border bg-white p-3 text-xs leading-relaxed text-gray-700 shadow-sm dark:bg-gray-900 dark:text-gray-300">
                                         {activeInspectingTeacher.teacher_profile
                                             ?.bio || (
                                             <span className="text-gray-400 italic">
@@ -1573,7 +1573,7 @@ export default function AdminTeachers({
                             </div>
 
                             {/* 3. Uploaded Certificates Review */}
-                            <div className="space-y-4 rounded-xl border bg-gray-50/50 p-4 dark:bg-gray-800/50">
+                            <div className="space-y-4 rounded-2xl border bg-gray-50/50 p-4 dark:bg-gray-800/50">
                                 <h3 className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100">
                                     <FileText className="h-4 w-4 text-indigo-600" />
                                     {t('admin.certs_and_files')}
@@ -1583,7 +1583,7 @@ export default function AdminTeachers({
                                     activeInspectingTeacher.teacher_profile
                                         ?.certificates,
                                 ).length === 0 ? (
-                                    <div className="rounded-lg border border-dashed border-gray-300 py-8 text-center text-xs text-gray-400 dark:border-gray-700">
+                                    <div className="rounded-2xl border border-dashed border-gray-300 py-8 text-center text-xs text-gray-400 dark:border-gray-700">
                                         {t('admin.no_certs_submitted')}
                                     </div>
                                 ) : (
@@ -1594,7 +1594,7 @@ export default function AdminTeachers({
                                         ).map((cert, cIdx) => (
                                             <div
                                                 key={cIdx}
-                                                className="flex flex-col justify-between gap-4 rounded-xl border bg-white p-4 shadow-sm md:flex-row md:items-center dark:bg-gray-900"
+                                                className="flex flex-col justify-between gap-4 rounded-2xl border bg-white p-4 shadow-sm md:flex-row md:items-center dark:bg-gray-900"
                                             >
                                                 <div className="space-y-2">
                                                     <div className="flex flex-wrap items-center gap-2">

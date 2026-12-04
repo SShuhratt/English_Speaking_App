@@ -371,7 +371,7 @@ export default function Appointments() {
                                                         apt.status ===
                                                             'rejected') &&
                                                         apt.cancellation_reason && (
-                                                            <div className="mt-2 max-w-md rounded-xl border border-red-100 bg-red-50/30 p-3 text-xs">
+                                                            <div className="mt-2 max-w-md rounded-2xl border border-red-100 bg-red-50/30 p-3 text-xs">
                                                                 <p className="font-bold text-red-700">
                                                                     {apt.status ===
                                                                     'rejected'
@@ -605,7 +605,7 @@ export default function Appointments() {
                         >
                             <div>
                                 <textarea
-                                    className="min-h-[100px] w-full rounded-xl border border-slate-200 bg-[#f8f9fc] px-3 py-2 text-sm focus:border-[#061445] focus:ring-2 focus:ring-[#061445]/10 focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500"
+                                    className="min-h-[100px] w-full rounded-2xl border border-slate-200 bg-[#f8f9fc] px-3 py-2 text-sm focus:border-[#061445] focus:ring-2 focus:ring-[#061445]/10 focus:outline-none dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-500"
                                     placeholder={
                                         t('teacher.reason_placeholder') ||
                                         'Enter your reason here...'

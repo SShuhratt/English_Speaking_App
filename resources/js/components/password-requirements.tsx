@@ -67,7 +67,7 @@ export function PasswordRequirements({
             id={id}
             aria-live="polite"
             className={cn(
-                'rounded-xl border border-border/80 bg-muted/40 px-3.5 py-3 text-xs transition-colors dark:bg-muted/20',
+                'rounded-2xl border border-border/80 bg-muted/40 px-3.5 py-3 text-xs transition-colors dark:bg-muted/20',
                 className,
             )}
         >

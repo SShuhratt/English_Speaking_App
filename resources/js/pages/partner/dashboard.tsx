@@ -311,7 +311,7 @@ export default function PartnerDashboard({
                             <CardDescription>Wholesale vouchers & Partner Pass seats</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3 text-sm">
-                            <div className="flex items-center justify-between rounded-lg border p-2.5">
+                            <div className="flex items-center justify-between rounded-2xl border p-2.5">
                                 <div>
                                     <div className="font-medium">Lesson Vouchers</div>
                                     <div className="text-xs text-muted-foreground">
@@ -320,7 +320,7 @@ export default function PartnerDashboard({
                                 </div>
                                 <Badge variant="secondary">{vouchers_summary.total}</Badge>
                             </div>
-                            <div className="flex items-center justify-between rounded-lg border p-2.5">
+                            <div className="flex items-center justify-between rounded-2xl border p-2.5">
                                 <div>
                                     <div className="font-medium">Partner Pass Seats</div>
                                     <div className="text-xs text-muted-foreground">
@@ -350,7 +350,7 @@ export default function PartnerDashboard({
                         </CardHeader>
                         <CardContent>
                             {recent_entries.length === 0 ? (
-                                <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                                <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                                     No commission events recorded yet. Share your referral link to onboard students.
                                 </p>
                             ) : (

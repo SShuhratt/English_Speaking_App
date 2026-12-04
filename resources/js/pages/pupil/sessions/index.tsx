@@ -20,7 +20,7 @@ export default function PupilSessions({ sessions }: PupilSessionsProps) {
             )}
 
             {sessions.map((s) => (
-                <div key={s.id} className="rounded-xl border p-4">
+                <div key={s.id} className="rounded-2xl border p-4">
                     <p className="font-semibold">{s.teacher?.full_name}</p>
 
                     <p className="text-sm text-gray-500">
