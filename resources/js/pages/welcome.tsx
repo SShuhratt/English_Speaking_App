@@ -234,7 +234,7 @@ return '/admin/dashboard';
                                 >
                                     <DropdownMenuItem
                                         onClick={() => setLanguage('en')}
-                                        className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-xs font-bold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
+                                        className="flex cursor-pointer items-center justify-between rounded-sm px-3 py-1.5 text-xs font-bold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
                                     >
                                         <span>English (EN)</span>
                                         {locale === 'en' && (
@@ -243,7 +243,7 @@ return '/admin/dashboard';
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         onClick={() => setLanguage('uz')}
-                                        className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-xs font-bold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
+                                        className="flex cursor-pointer items-center justify-between rounded-sm px-3 py-1.5 text-xs font-bold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
                                     >
                                         <span>O'zbek (UZ)</span>
                                         {locale === 'uz' && (
@@ -252,7 +252,7 @@ return '/admin/dashboard';
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         onClick={() => setLanguage('ru')}
-                                        className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-1.5 text-xs font-bold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
+                                        className="flex cursor-pointer items-center justify-between rounded-sm px-3 py-1.5 text-xs font-bold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
                                     >
                                         <span>Русский (RU)</span>
                                         {locale === 'ru' && (
