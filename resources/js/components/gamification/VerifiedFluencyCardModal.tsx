@@ -158,17 +158,17 @@ export default function VerifiedFluencyCardModal({ isOpen, onClose, credential }
 
                     {/* Stats Metrics Grid */}
                     <div className="grid grid-cols-3 gap-2.5 my-5 relative z-10">
-                        <div className="rounded-xl bg-white/5 p-3 border border-white/5 text-center">
+                        <div className="rounded-2xl bg-white/5 p-3 border border-white/5 text-center">
                             <Clock className="h-4 w-4 mx-auto mb-1 text-indigo-300" />
                             <div className="text-base font-black text-white">{fluency.total_minutes}m</div>
                             <div className="text-[10px] text-slate-400">Spoken Time</div>
                         </div>
-                        <div className="rounded-xl bg-white/5 p-3 border border-white/5 text-center">
+                        <div className="rounded-2xl bg-white/5 p-3 border border-white/5 text-center">
                             <Sparkles className="h-4 w-4 mx-auto mb-1 text-amber-300" />
                             <div className="text-base font-black text-white">{fluency.total_sessions}</div>
                             <div className="text-[10px] text-slate-400">Sessions Done</div>
                         </div>
-                        <div className="rounded-xl bg-white/5 p-3 border border-white/5 text-center">
+                        <div className="rounded-2xl bg-white/5 p-3 border border-white/5 text-center">
                             <Globe className="h-4 w-4 mx-auto mb-1 text-emerald-300" />
                             <div className="text-base font-black text-white">{passport.countries_count}</div>
                             <div className="text-[10px] text-slate-400">Countries</div>
@@ -177,7 +177,7 @@ export default function VerifiedFluencyCardModal({ isOpen, onClose, credential }
 
                     {/* Teacher Assessment Rubric Section */}
                     {latest_assessment ? (
-                        <div className="rounded-xl bg-black/30 p-4 border border-white/10 relative z-10">
+                        <div className="rounded-2xl bg-black/30 p-4 border border-white/10 relative z-10">
                             <div className="flex items-center justify-between mb-3">
                                 <div>
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">

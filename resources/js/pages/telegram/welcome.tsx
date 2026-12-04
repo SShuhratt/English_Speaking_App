@@ -239,7 +239,7 @@ export default function TelegramWelcome() {
                 {/* Main Card */}
                 <div className="w-full max-w-md bg-card/90 backdrop-blur-sm border border-border/80 rounded-2xl shadow-lg p-5">
                     {!isTelegramEnv && (
-                        <div className="mb-4 rounded-xl border border-sky-500/20 bg-sky-50 dark:bg-sky-950/30 p-3 text-xs text-sky-900 dark:text-sky-200 flex flex-col gap-1">
+                        <div className="mb-4 rounded-2xl border border-sky-500/20 bg-sky-50 dark:bg-sky-950/30 p-3 text-xs text-sky-900 dark:text-sky-200 flex flex-col gap-1">
                             <span className="font-semibold">Visiting outside Telegram?</span>
                             <span>
                                 This page is designed for the Telegram Mini App. Open it via{' '}
@@ -293,7 +293,7 @@ export default function TelegramWelcome() {
                     {/* Tab 1: Quick Sign-Up (New User) */}
                     {activeTab === 'register' && (
                         <form onSubmit={handleQuickRegister} className="space-y-4">
-                            <div className="text-xs text-muted-foreground bg-brand-cream/50 dark:bg-muted/40 p-3 rounded-xl border border-brand-brown/10">
+                            <div className="text-xs text-muted-foreground bg-brand-cream/50 dark:bg-muted/40 p-3 rounded-2xl border border-brand-brown/10">
                                 Start practicing in 30 seconds. No password needed — Telegram is your secure sign-in key!
                             </div>
 
@@ -440,7 +440,7 @@ export default function TelegramWelcome() {
                     {/* Tab 2: Link Existing Account (For Email & Google Users) */}
                     {activeTab === 'link' && (
                         <div className="space-y-4">
-                            <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-xl border border-border">
+                            <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-2xl border border-border">
                                 Already registered on ConvoMate or signed in with Google? Enter your email to verify with a fast 6-digit code.
                             </div>
 

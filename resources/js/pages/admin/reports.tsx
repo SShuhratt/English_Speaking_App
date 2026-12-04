@@ -380,7 +380,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                                                     Student Statement & Description
                                                 </span>
-                                                <p className="mt-1.5 text-sm text-foreground bg-muted/30 rounded-xl p-3">
+                                                <p className="mt-1.5 text-sm text-foreground bg-muted/30 rounded-2xl p-3">
                                                     "{report.description}"
                                                 </p>
                                             </div>
@@ -388,7 +388,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                     </div>
 
                                     {report.admin_notes && (
-                                        <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+                                        <div className="rounded-2xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
                                             <span className="font-bold text-foreground">Admin Notes: </span>
                                             {report.admin_notes}
                                             {report.reviewer && ` (Reviewed by ${report.reviewer.full_name})`}
@@ -477,7 +477,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                 value={actionNote}
                                 onChange={(e) => setActionNote(e.target.value)}
                                 placeholder="Explain resolution or notes for audit trail..."
-                                className="min-h-[80px] w-full rounded-xl border border-border bg-background p-2.5 text-xs focus:ring-2 focus:ring-brand-navy focus:outline-none"
+                                className="min-h-[80px] w-full rounded-2xl border border-border bg-background p-2.5 text-xs focus:ring-2 focus:ring-brand-navy focus:outline-none"
                             />
                         </div>
 

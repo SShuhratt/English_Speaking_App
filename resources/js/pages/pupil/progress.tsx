@@ -535,7 +535,7 @@ export default function Progress({ progress, assessments = [] }: Props) {
 
                                 {/* 4 Criteria Comparative Score Cards */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
-                                    <div className="rounded-xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
+                                    <div className="rounded-2xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
                                         <span className="text-[11px] font-medium text-slate-500 block mb-1 dark:text-slate-400">
                                             {t('assessment.fluency', 'Fluency & Coherence')}
                                         </span>
@@ -545,7 +545,7 @@ export default function Progress({ progress, assessments = [] }: Props) {
                                         <span className="text-[10px] text-slate-400 font-mono">/ 9.0</span>
                                     </div>
 
-                                    <div className="rounded-xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
+                                    <div className="rounded-2xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
                                         <span className="text-[11px] font-medium text-slate-500 block mb-1 dark:text-slate-400">
                                             {t('assessment.lexical', 'Lexical Resource')}
                                         </span>
@@ -555,7 +555,7 @@ export default function Progress({ progress, assessments = [] }: Props) {
                                         <span className="text-[10px] text-slate-400 font-mono">/ 9.0</span>
                                     </div>
 
-                                    <div className="rounded-xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
+                                    <div className="rounded-2xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
                                         <span className="text-[11px] font-medium text-slate-500 block mb-1 dark:text-slate-400">
                                             {t('assessment.grammar', 'Grammatical Accuracy')}
                                         </span>
@@ -565,7 +565,7 @@ export default function Progress({ progress, assessments = [] }: Props) {
                                         <span className="text-[10px] text-slate-400 font-mono">/ 9.0</span>
                                     </div>
 
-                                    <div className="rounded-xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
+                                    <div className="rounded-2xl bg-white p-3.5 border border-slate-100 shadow-xs text-center dark:border-white/10 dark:bg-card">
                                         <span className="text-[11px] font-medium text-slate-500 block mb-1 dark:text-slate-400">
                                             {t('assessment.pronunciation', 'Pronunciation')}
                                         </span>
@@ -577,7 +577,7 @@ export default function Progress({ progress, assessments = [] }: Props) {
                                 </div>
 
                                 {latestAssessment.teacher_notes && (
-                                    <div className="rounded-xl bg-white/80 p-3.5 border border-indigo-100/80 text-xs text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                                    <div className="rounded-2xl bg-white/80 p-3.5 border border-indigo-100/80 text-xs text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
                                         <span className="font-bold text-indigo-950 block mb-1 dark:text-indigo-300">
                                             {t('progress.teacher_notes_label', 'Teacher Recommendation')}:
                                         </span>
@@ -629,19 +629,19 @@ export default function Progress({ progress, assessments = [] }: Props) {
                                                 </div>
 
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs mt-3">
-                                                    <div className="bg-white rounded-lg p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
+                                                    <div className="bg-white rounded-2xl p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
                                                         <span className="text-[10px] text-slate-400 block">{t('assessment.fluency_short', 'Fluency')}</span>
                                                         <span className="font-bold text-indigo-900 dark:text-white">{record.fluency_score.toFixed(1)}</span>
                                                     </div>
-                                                    <div className="bg-white rounded-lg p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
+                                                    <div className="bg-white rounded-2xl p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
                                                         <span className="text-[10px] text-slate-400 block">{t('assessment.lexical_short', 'Lexical')}</span>
                                                         <span className="font-bold text-indigo-900 dark:text-white">{record.lexical_score.toFixed(1)}</span>
                                                     </div>
-                                                    <div className="bg-white rounded-lg p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
+                                                    <div className="bg-white rounded-2xl p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
                                                         <span className="text-[10px] text-slate-400 block">{t('assessment.grammar_short', 'Grammar')}</span>
                                                         <span className="font-bold text-indigo-900 dark:text-white">{record.grammar_score.toFixed(1)}</span>
                                                     </div>
-                                                    <div className="bg-white rounded-lg p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
+                                                    <div className="bg-white rounded-2xl p-1.5 border border-slate-100 dark:border-white/10 dark:bg-card">
                                                         <span className="text-[10px] text-slate-400 block">{t('assessment.pronunciation_short', 'Pronunciation')}</span>
                                                         <span className="font-bold text-indigo-900 dark:text-white">{record.pronunciation_score.toFixed(1)}</span>
                                                     </div>

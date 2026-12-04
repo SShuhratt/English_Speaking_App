@@ -552,7 +552,7 @@ export default function Bookings({ bookings }: Props) {
                         >
                             <div>
                                 <textarea
-                                    className="min-h-[100px] w-full rounded-xl border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-brand-button/20 focus:outline-none"
+                                    className="min-h-[100px] w-full rounded-2xl border bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-brand-button/20 focus:outline-none"
                                     placeholder={
                                         t(
                                             'bookings.cancel_reason_placeholder',

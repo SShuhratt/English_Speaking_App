@@ -1709,7 +1709,7 @@ export default function TeacherProfile({
                                                 })() : (
                                                     <div className="mt-3">
                                                         {auth?.user?.id === teacher.id ? (
-                                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 rounded-xl border border-dashed border-amber-300 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+                                                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 rounded-2xl border border-dashed border-amber-300 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
                                                                 <div className="flex items-center gap-2">
                                                                     <FileText className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
                                                                     <span>
@@ -1820,7 +1820,7 @@ export default function TeacherProfile({
                                                     return (
                                                         <div
                                                             key={pack.id}
-                                                            className="flex flex-col gap-1.5 rounded-xl border border-emerald-200/60 bg-white/80 p-2.5 shadow-2xs dark:border-emerald-500/20 dark:bg-emerald-950/40"
+                                                            className="flex flex-col gap-1.5 rounded-2xl border border-emerald-200/60 bg-white/80 p-2.5 shadow-2xs dark:border-emerald-500/20 dark:bg-emerald-950/40"
                                                         >
                                                             <div className="flex items-center justify-between text-[11px]">
                                                                 <span className="font-bold text-emerald-950 dark:text-emerald-100">

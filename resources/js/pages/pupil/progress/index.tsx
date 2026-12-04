@@ -11,14 +11,14 @@ export default function PupilProgress({ stats }: PupilProgressProps) {
             <h1 className="text-xl font-bold">My Progress</h1>
 
             <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-xl border p-4">
+                <div className="rounded-2xl border p-4">
                     <p className="text-sm text-gray-500">Completed Sessions</p>
                     <p className="text-2xl font-bold">
                         {stats.sessions_completed}
                     </p>
                 </div>
 
-                <div className="rounded-xl border p-4">
+                <div className="rounded-2xl border p-4">
                     <p className="text-sm text-gray-500">Upcoming Sessions</p>
                     <p className="text-2xl font-bold">
                         {stats.upcoming_sessions}

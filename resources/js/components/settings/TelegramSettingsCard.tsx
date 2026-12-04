@@ -259,7 +259,7 @@ export default function TelegramSettingsCard({ user: propUser }: Props) {
                             </p>
                         </div>
 
-                        <div className="space-y-2 rounded-xl bg-gray-50 p-4 text-xs text-gray-600 dark:bg-white/5 dark:text-gray-300">
+                        <div className="space-y-2 rounded-2xl bg-gray-50 p-4 text-xs text-gray-600 dark:bg-white/5 dark:text-gray-300">
                             <p className="font-semibold text-gray-800 dark:text-gray-200">Instructions:</p>
                             <ol className="list-decimal space-y-1.5 pl-4">
                                 <li>

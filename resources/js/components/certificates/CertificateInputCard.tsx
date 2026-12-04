@@ -437,7 +437,7 @@ export const CertificateInputCard: React.FC<CertificateInputCardProps> = ({
                 />
 
                 {hasFile ? (
-                    <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 dark:border-gray-800 dark:bg-gray-800/40">
+                    <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-3 dark:border-gray-800 dark:bg-gray-800/40">
                         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
                             {effectiveUrl ? (
                                 <div
@@ -450,7 +450,7 @@ export const CertificateInputCard: React.FC<CertificateInputCardProps> = ({
                                             handleTriggerPreview();
                                         }
                                     }}
-                                    className="group relative h-28 w-full sm:w-44 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-indigo-100 bg-white shadow-2xs transition-all hover:border-indigo-400 hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+                                    className="group relative h-28 w-full sm:w-44 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-2xs transition-all hover:border-indigo-400 hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
                                     title={t('teacher.click_to_expand', 'Click to expand')}
                                 >
                                     {isPdf ? (
@@ -480,7 +480,7 @@ export const CertificateInputCard: React.FC<CertificateInputCardProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <div className="flex h-24 w-full sm:w-36 shrink-0 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-100 text-gray-400 dark:border-gray-700 dark:bg-gray-800">
+                                <div className="flex h-24 w-full sm:w-36 shrink-0 items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-gray-100 text-gray-400 dark:border-gray-700 dark:bg-gray-800">
                                     <FileText className="h-6 w-6" />
                                 </div>
                             )}

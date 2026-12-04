@@ -792,7 +792,7 @@ export default function AdminPartners({
                                             </div>
                                         </CardHeader>
                                         <CardContent className="space-y-4">
-                                            <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/50 p-3 text-sm">
+                                            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-muted/50 p-3 text-sm">
                                                 <div>
                                                     <div className="text-xs text-muted-foreground">Students</div>
                                                     <div className="font-semibold">{partner.attributions_count}</div>
@@ -890,7 +890,7 @@ export default function AdminPartners({
                                     {unstartedReviewAppointments.map((apt) => (
                                         <div
                                             key={apt.id}
-                                            className="flex flex-col justify-between gap-2 rounded-xl border bg-background p-3 sm:flex-row sm:items-center"
+                                            className="flex flex-col justify-between gap-2 rounded-2xl border bg-background p-3 sm:flex-row sm:items-center"
                                         >
                                             <div className="text-sm">
                                                 <div className="font-medium">
@@ -1058,7 +1058,7 @@ export default function AdminPartners({
                                 {payouts.data.map((payout) => (
                                     <div
                                         key={payout.id}
-                                        className="flex flex-col justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center"
+                                        className="flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center"
                                     >
                                         <div>
                                             <div className="flex items-center gap-2 font-semibold">
@@ -1378,7 +1378,7 @@ export default function AdminPartners({
                                     {pendingRetailPasses.map((item) => (
                                         <div
                                             key={item.id}
-                                            className="flex flex-col justify-between gap-3 rounded-xl border p-3 sm:flex-row sm:items-center"
+                                            className="flex flex-col justify-between gap-3 rounded-2xl border p-3 sm:flex-row sm:items-center"
                                         >
                                             <div className="space-y-1 text-sm">
                                                 <div className="font-semibold">
@@ -1657,7 +1657,7 @@ export default function AdminPartners({
                             <div className="space-y-2">
                                 <h4 className="text-sm font-medium">Current Staff Access</h4>
                                 {!staffTargetPartner.staff_memberships?.length ? (
-                                    <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+                                    <p className="rounded-2xl border border-dashed p-3 text-sm text-muted-foreground">
                                         No staff logins assigned yet. Add a director or coordinator below.
                                     </p>
                                 ) : (
@@ -1665,7 +1665,7 @@ export default function AdminPartners({
                                         {staffTargetPartner.staff_memberships.map((member) => (
                                             <div
                                                 key={member.id}
-                                                className="flex flex-col justify-between gap-2 rounded-lg border p-3 sm:flex-row sm:items-center"
+                                                className="flex flex-col justify-between gap-2 rounded-2xl border p-3 sm:flex-row sm:items-center"
                                             >
                                                 <div className="text-sm">
                                                     <div className="flex items-center gap-2 font-medium">

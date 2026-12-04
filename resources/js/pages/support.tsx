@@ -186,7 +186,7 @@ export default function Support({ messages = [] }: Props) {
                                             return (
                                                 <div
                                                     key={msg.id}
-                                                    className={`rounded-xl border p-4 transition-all ${
+                                                    className={`rounded-2xl border p-4 transition-all ${
                                                         isBroadcast
                                                             ? 'border-purple-200 bg-purple-50/50 dark:border-purple-900/40 dark:bg-purple-950/20'
                                                             : 'border-border/60 bg-card'

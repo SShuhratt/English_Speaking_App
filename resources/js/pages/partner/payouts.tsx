@@ -171,7 +171,7 @@ export default function PartnerPayouts({
                     </CardHeader>
                     <CardContent className="space-y-3">
                         {payouts.data.length === 0 ? (
-                            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                                 No monthly corporate payout batches generated yet.
                             </p>
                         ) : (
@@ -261,7 +261,7 @@ export default function PartnerPayouts({
                         </form>
 
                         {commissionEntries.data.length === 0 ? (
-                            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+                            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                                 No commission entries match your selected filters.
                             </p>
                         ) : (

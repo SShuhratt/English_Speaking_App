@@ -582,7 +582,7 @@ export default function AdminPromoCodes({
                                                         funding_mode: 'platform_funded',
                                                     }))
                                                 }
-                                                className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                                                className={`rounded-2xl border px-3 py-2 text-left text-xs transition ${
                                                     form.funding_mode === 'platform_funded'
                                                         ? 'border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-950/40 dark:text-emerald-100'
                                                         : 'border-border bg-background hover:bg-muted'
@@ -603,7 +603,7 @@ export default function AdminPromoCodes({
                                                         funding_mode: 'shared_split',
                                                     }))
                                                 }
-                                                className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
+                                                className={`rounded-2xl border px-3 py-2 text-left text-xs transition ${
                                                     form.funding_mode === 'shared_split'
                                                         ? 'border-brand-navy bg-brand-navy/5 text-foreground dark:border-amber-400 dark:bg-amber-400/10'
                                                         : 'border-border bg-background hover:bg-muted'
@@ -666,7 +666,7 @@ export default function AdminPromoCodes({
                                                         className="pl-9"
                                                     />
                                                 </div>
-                                                <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border p-2">
+                                                <div className="max-h-48 space-y-1 overflow-y-auto rounded-2xl border p-2">
                                                     {filteredTeachers.length === 0 ? (
                                                         <p className="p-2 text-xs text-muted-foreground">
                                                             No verified teachers found.
@@ -677,7 +677,7 @@ export default function AdminPromoCodes({
                                                             return (
                                                                 <label
                                                                     key={teacher.id}
-                                                                    className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition ${
+                                                                    className={`flex cursor-pointer items-center justify-between rounded-sm px-2.5 py-1.5 text-xs transition ${
                                                                         checked
                                                                             ? 'bg-amber-50 dark:bg-amber-500/10'
                                                                             : 'hover:bg-muted/60'
@@ -820,7 +820,7 @@ export default function AdminPromoCodes({
                                                         className="pl-9"
                                                     />
                                                 </div>
-                                                <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border p-2">
+                                                <div className="max-h-48 space-y-1 overflow-y-auto rounded-2xl border p-2">
                                                     {filteredPupils.length === 0 ? (
                                                         <p className="p-2 text-xs text-muted-foreground">
                                                             No students match your search.
@@ -831,7 +831,7 @@ export default function AdminPromoCodes({
                                                             return (
                                                                 <label
                                                                     key={pupil.id}
-                                                                    className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-xs transition ${
+                                                                    className={`flex cursor-pointer items-center justify-between rounded-sm px-2.5 py-1.5 text-xs transition ${
                                                                         checked
                                                                             ? 'bg-amber-50 dark:bg-amber-500/10'
                                                                             : 'hover:bg-muted/60'
@@ -869,7 +869,7 @@ export default function AdminPromoCodes({
                                                 </p>
                                             </div>
                                         ) : (
-                                            <div className="rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">
+                                            <div className="rounded-2xl bg-muted/50 p-3 text-xs text-muted-foreground">
                                                 Assigned teachers will receive this promo code on their dashboard and Telegram so they can share it with their own students. It will still work only when booking the assigned teacher(s).
                                             </div>
                                         )}

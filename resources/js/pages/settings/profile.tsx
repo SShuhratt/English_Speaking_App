@@ -1380,7 +1380,7 @@ export default function Profile({
                                                 </div>
                                             )}
                                             {progress && typeof progress.percentage === 'number' && (
-                                                <div className="space-y-2 rounded-xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-500/30 dark:bg-blue-500/10">
+                                                <div className="space-y-2 rounded-2xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-500/30 dark:bg-blue-500/10">
                                                     <div className="flex items-center justify-between text-xs font-bold text-[#1E2A5A] dark:text-white">
                                                         <span className="flex items-center gap-2">
                                                             <span className="relative flex h-2 w-2">
@@ -1419,7 +1419,7 @@ export default function Profile({
                                                             Remove video
                                                         </button>
                                                     </div>
-                                                    <div className="relative mt-1 aspect-video max-w-sm overflow-hidden rounded-xl border border-[#E6E9F2] bg-neutral-900 shadow-sm dark:border-white/10">
+                                                    <div className="relative mt-1 aspect-video max-w-sm overflow-hidden rounded-2xl border border-[#E6E9F2] bg-neutral-900 shadow-sm dark:border-white/10">
                                                         <video
                                                             src={videoPreview}
                                                             controls
@@ -1668,7 +1668,7 @@ export default function Profile({
                                             </div>
                                         </div>
 
-                                        <div className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+                                        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
                                             <input
                                                 type="hidden"
                                                 name="accepts_institutional_vouchers"
