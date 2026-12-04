@@ -14,22 +14,22 @@ const sizeConfig = {
     sm: {
         text: 'text-base sm:text-lg',
         icon: 'h-6 w-6 sm:h-7 sm:w-7',
-        margin: 'mx-1.5 sm:mx-2',
+        margin: 'mx-0.5',
     },
     md: {
         text: 'text-xl sm:text-2xl',
         icon: 'h-8 w-8 sm:h-9 sm:w-9',
-        margin: 'mx-2 sm:mx-2.5',
+        margin: 'mx-0.5 sm:mx-1',
     },
     lg: {
         text: 'text-2xl sm:text-3xl',
         icon: 'h-9 w-9 sm:h-11 sm:w-11',
-        margin: 'mx-2.5 sm:mx-3',
+        margin: 'mx-1 sm:mx-1.5',
     },
     xl: {
         text: 'text-3xl sm:text-4xl',
         icon: 'h-11 w-11 sm:h-13 sm:w-13',
-        margin: 'mx-3 sm:mx-3.5',
+        margin: 'mx-1.5 sm:mx-2',
     },
 };
 
