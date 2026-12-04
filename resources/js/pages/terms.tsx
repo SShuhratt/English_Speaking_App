@@ -79,22 +79,22 @@ export default function TermsOfService() {
                                     <Globe className="h-3.5 w-3.5 text-[#061445]" />
                                     <span>{currentLangLabel}</span>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="rounded-xl border-[#EAE4D2] bg-white p-1 text-[#061445] shadow-lg">
+                                <DropdownMenuContent align="end" className="rounded-2xl border-[#EAE4D2] bg-white p-1.5 text-[#061445] shadow-lg">
                                     <DropdownMenuItem
                                         onClick={() => setLanguage('en')}
-                                        className="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
+                                        className="cursor-pointer rounded-sm px-3 py-2 text-xs font-semibold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
                                     >
                                         English
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         onClick={() => setLanguage('uz')}
-                                        className="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
+                                        className="cursor-pointer rounded-sm px-3 py-2 text-xs font-semibold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
                                     >
                                         O'zbekcha
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         onClick={() => setLanguage('ru')}
-                                        className="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
+                                        className="cursor-pointer rounded-sm px-3 py-2 text-xs font-semibold text-[#061445] hover:bg-[#FDF7E4] hover:text-[#061445] focus:bg-[#FDF7E4] focus:text-[#061445]"
                                     >
                                         Русский
                                     </DropdownMenuItem>
