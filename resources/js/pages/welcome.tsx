@@ -147,17 +147,6 @@ export default function Welcome({ certifiedTeachers = [] }: WelcomeProps) {
                   background: linear-gradient(transparent 66%, var(--butter) 66%);
                 }
 
-                .tile {
-                  border-radius: var(--radius);
-                  aspect-ratio: 4/5;
-                  position: relative;
-                  box-shadow: 0 20px 50px rgba(30, 42, 90, .14);
-                  display: flex;
-                  align-items: flex-end;
-                  padding: 16px;
-                  overflow: hidden;
-                }
-
                 html { scroll-behavior: smooth; }
             `,
                 }}
@@ -440,70 +429,85 @@ export default function Welcome({ certifiedTeachers = [] }: WelcomeProps) {
                             </p>
                         </div>
 
-                        {/* Exact Hero Illustration Matchingconvomate_home_v3.html & Uploaded Image */}
-                        <div
-                            className="naqsh relative p-2"
-                            data-purpose="hero-illustration"
-                        >
-                            {/* Live lesson badge */}
-                            <span className="absolute top-[-14px] left-[10px] z-[30] flex items-center gap-2 rounded-full bg-[#1E2A5A] px-4 py-2 text-sm font-bold text-white shadow-md">
-                                <span className="h-2 w-2 animate-pulse rounded-full bg-[#7BD98E]"></span>{' '}
-                                {t('welcome.live_lesson')}
-                            </span>
-
-                            {/* Dialogue Callout 1 (Teacher - Top Right) */}
-                            <div className="absolute top-[-6px] right-[-4px] z-[30] max-w-[230px] rotate-[2deg] rounded-2xl bg-white p-3 text-[14.5px] font-semibold text-[#1E2A5A] shadow-xl md:p-4">
-                                {t('welcome.hero_dialogue_teacher')}
-                                <small className="mt-1 block text-xs font-medium text-[#5C6480]">
-                                    {t('welcome.teacher_label')}
-                                </small>
-                            </div>
-
-                            {/* Dialogue Callout 2 (Student - Bottom Left) */}
-                            <div className="absolute bottom-[-28px] left-[-10px] z-[30] max-w-[230px] -rotate-[2deg] rounded-2xl bg-white p-3 text-[14.5px] font-semibold text-[#1E2A5A] shadow-xl md:p-4">
-                                {t('welcome.hero_dialogue_student')}
-                                <small className="mt-1 block text-xs font-medium text-[#5C6480]">
-                                    {t('welcome.hero_student_callout_label')}
-                                </small>
-                            </div>
-
-                            {/* Teacher & Student Video Tiles */}
-                            <div className="grid grid-cols-2 gap-4">
-                                {/* Student tile (Left) */}
-                                <div className="tile relative bg-gradient-to-br from-[#A9C6E8] to-[#C9DCF2]">
-                                    <img
-                                        alt="Student portrait"
-                                        className="absolute bottom-12 left-1/2 aspect-square w-[76%] max-w-[170px] -translate-x-1/2 rounded-full object-cover shadow-lg"
-                                        src="/hero_avatar_1.jpg"
-                                    />
-                                    <span className="relative z-[2] rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#1E2A5A]">
-                                        {t('welcome.student_label')}
-                                    </span>
+                        {/* Container-Query Responsive Live Lesson Hero Widget */}
+                        <div className="hero-widget-container" data-purpose="hero-illustration-wrapper">
+                            <div
+                                className="naqsh hero-stage"
+                                data-purpose="hero-illustration"
+                            >
+                                {/* Live lesson badge */}
+                                <div className="hero-live-badge">
+                                    <div className="hero-live-badge-pill">
+                                        <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#7BD98E]" />
+                                        <span>{t('welcome.live_lesson')}</span>
+                                    </div>
                                 </div>
 
-                                {/* Teacher tile (Right) */}
-                                <div className="tile relative translate-y-[26px] bg-gradient-to-br from-[#F7DE8B] to-[#FBEDBC]">
-                                    <img
-                                        alt="Teacher portrait"
-                                        className="absolute bottom-12 left-1/2 aspect-square w-[76%] max-w-[170px] -translate-x-1/2 rounded-full object-cover shadow-lg"
-                                        src="/hero_avatar_2.jpg"
-                                    />
-                                    <span className="relative z-[2] rounded-full bg-[#1E2A5A] px-3 py-1.5 text-xs font-bold text-white">
-                                        {t('welcome.teacher_label')}
-                                    </span>
-                                </div>
-                            </div>
+                                {/* Teacher & Student Video Tiles */}
+                                <div className="hero-tiles-shell">
+                                    <div className="hero-tiles-grid">
+                                        {/* Student tile (Left) */}
+                                        <div className="hero-tile bg-gradient-to-br from-[#A9C6E8] to-[#C9DCF2]">
+                                            <div className="hero-avatar-safe hero-avatar-safe--student">
+                                                <img
+                                                    alt="Student portrait"
+                                                    className="hero-avatar-img"
+                                                    src="/hero_avatar_1.jpg"
+                                                />
+                                            </div>
+                                            <span className="hero-tile-badge bg-white/90 text-[#1E2A5A]">
+                                                {t('welcome.student_label')}
+                                            </span>
+                                        </div>
 
-                            {/* Call Control Buttons (Floating Bottom Center) */}
-                            <div className="absolute bottom-[-36px] left-1/2 z-[30] flex -translate-x-1/2 items-center gap-3">
-                                <div className="flex h-[42px] w-[42px] items-center justify-center rounded-full bg-white text-[#1E2A5A] shadow-lg">
-                                    <Mic className="h-5 w-5 fill-[#1E2A5A]" />
+                                        {/* Teacher tile (Right) */}
+                                        <div className="hero-tile hero-tile--teacher bg-gradient-to-br from-[#F7DE8B] to-[#FBEDBC]">
+                                            <div className="hero-avatar-safe hero-avatar-safe--teacher">
+                                                <img
+                                                    alt="Teacher portrait"
+                                                    className="hero-avatar-img"
+                                                    src="/hero_avatar_2.jpg"
+                                                />
+                                            </div>
+                                            <span className="hero-tile-badge bg-[#1E2A5A] text-white">
+                                                {t('welcome.teacher_label')}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="flex h-[42px] w-[42px] items-center justify-center rounded-full bg-white text-[#1E2A5A] shadow-lg">
-                                    <Video className="h-5 w-5 fill-[#1E2A5A]" />
+
+                                {/* Dialogue Callout 1 (Teacher - Top Right) */}
+                                <div className="hero-bubble hero-teacher-bubble">
+                                    {t('welcome.hero_dialogue_teacher')}
+                                    <small className="hero-bubble-meta">
+                                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9B437]" />
+                                        <span>{t('welcome.teacher_label')}</span>
+                                    </small>
                                 </div>
-                                <div className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-[#E5484D] text-white shadow-lg">
-                                    <PhoneOff className="h-5 w-5 fill-white" />
+
+                                {/* Shared Bottom-Left Flex Column: Student Bubble + Call Controls */}
+                                <div className="hero-bottom-stack">
+                                    {/* Dialogue Callout 2 (Student - Bottom Left) */}
+                                    <div className="hero-bubble hero-student-bubble">
+                                        {t('welcome.hero_dialogue_student')}
+                                        <small className="hero-bubble-meta">
+                                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#A9C6E8]" />
+                                            <span>{t('welcome.hero_student_callout_label')}</span>
+                                        </small>
+                                    </div>
+
+                                    {/* Call Control Buttons */}
+                                    <div className="hero-call-controls">
+                                        <div className="hero-call-btn border border-[#1E2A5A]/10 bg-white text-[#1E2A5A] shadow-lg">
+                                            <Mic className="fill-[#1E2A5A]" />
+                                        </div>
+                                        <div className="hero-call-btn border border-[#1E2A5A]/10 bg-white text-[#1E2A5A] shadow-lg">
+                                            <Video className="fill-[#1E2A5A]" />
+                                        </div>
+                                        <div className="hero-call-btn bg-[#E5484D] text-white shadow-lg">
+                                            <PhoneOff className="fill-white" />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
