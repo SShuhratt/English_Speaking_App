@@ -153,17 +153,6 @@ return '/admin/dashboard';
                   background: linear-gradient(transparent 66%, var(--butter) 66%);
                 }
 
-                .tile {
-                  border-radius: var(--radius);
-                  aspect-ratio: 4/5;
-                  position: relative;
-                  box-shadow: 0 20px 50px rgba(30, 42, 90, .14);
-                  display: flex;
-                  align-items: flex-end;
-                  padding: 16px;
-                  overflow: hidden;
-                }
-
                 @keyframes audio-wave {
                   0% { transform: scale(1); opacity: 0.65; }
                   60%, 100% { transform: scale(1.65); opacity: 0; }
