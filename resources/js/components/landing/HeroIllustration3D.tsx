@@ -117,11 +117,11 @@ export function HeroIllustration3D({
             ).toFixed(1)}px 36px rgba(30, 42, 90, 0.16)`;
         }
 
-        // 4. Call Controls: Subtle float
+        // 4. Call Controls: Subtle float (offset-free since controls sit in bottom-left flex stack)
         if (callControlsRef.current) {
-            callControlsRef.current.style.transform = `translate3d(calc(-50% + ${(
-                x * 8
-            ).toFixed(1)}px), ${(y * 8).toFixed(1)}px, 0)`;
+            callControlsRef.current.style.transform = `translate3d(${(
+                x * 6
+            ).toFixed(1)}px, ${(y * 6).toFixed(1)}px, 0)`;
         }
 
         // 5. Interactive Spotlight Glare
@@ -165,7 +165,7 @@ export function HeroIllustration3D({
             }
 
             if (callControlsRef.current) {
-                callControlsRef.current.style.transform = 'translateX(-50%)';
+                callControlsRef.current.style.transform = 'none';
             }
 
             if (glareRef.current) {
@@ -186,6 +186,10 @@ export function HeroIllustration3D({
         }
 
         const rect = containerRef.current.getBoundingClientRect();
+        if (rect.width <= 400) {
+            return;
+        }
+
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
 
@@ -238,127 +242,121 @@ export function HeroIllustration3D({
     }, []);
 
     return (
-        <div
-            ref={containerRef}
-            onMouseMove={handleMouseMove}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            className="naqsh group relative p-3 select-none"
-            data-purpose="hero-illustration-3d"
-        >
-            {/* Spotlight Glare Layer */}
+        <div className="hero-widget-container" data-purpose="hero-illustration-wrapper">
             <div
-                ref={glareRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-30 rounded-3xl transition-opacity duration-200"
-                style={{ opacity: 0 }}
-            />
-
-            {/* Live Lesson Pill Badge: 100% native vector font, ZERO transform on hover, perfectly crisp */}
-            <div className="absolute top-[-14px] left-[10px] z-[40]">
-                <div className="flex items-center gap-2 rounded-full border border-white/20 bg-[#1E2A5A] px-4 py-2 text-sm font-bold text-white shadow-lg shadow-[#1E2A5A]/25">
-                    <span className="relative flex h-2.5 w-2.5">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7BD98E] opacity-75"></span>
-                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#7BD98E]"></span>
-                    </span>{' '}
-                    <span>{liveLessonText}</span>
-                </div>
-            </div>
-
-            {/* Dialogue Callout 1 (Teacher - Top Right: Dynamic 3D lighting shadow with zero text transform) */}
-            <div
-                ref={teacherBubbleRef}
-                className="absolute top-[-6px] right-[-4px] z-[40] max-w-[230px] rounded-2xl border border-[#EAE4D2] bg-white p-3.5 text-[14.5px] font-semibold text-[#1E2A5A] shadow-xl md:p-4"
+                ref={containerRef}
+                onMouseMove={handleMouseMove}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+                className="naqsh hero-stage group"
+                data-purpose="hero-illustration-3d"
             >
-                {teacherDialogueText}
-                <small className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#5C6480]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#D9B437]" />
-                    {teacherLabelText}
-                </small>
-            </div>
+                {/* Spotlight Glare Layer */}
+                <div
+                    ref={glareRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-30 rounded-3xl transition-opacity duration-200"
+                    style={{ opacity: 0 }}
+                />
 
-            {/* Dialogue Callout 2 (Student - Bottom Left: Dynamic 3D lighting shadow with zero text transform) */}
-            <div
-                ref={studentBubbleRef}
-                className="absolute bottom-[-28px] left-[-10px] z-[40] max-w-[230px] rounded-2xl border border-[#EAE4D2] bg-white p-3.5 text-[14.5px] font-semibold text-[#1E2A5A] shadow-xl md:p-4"
-            >
-                {studentDialogueText}
-                <small className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#5C6480]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#A9C6E8]" />
-                    {studentCalloutLabelText}
-                </small>
-            </div>
-
-            {/* Teacher & Student Video Tiles (Subtle 3D Perspective Tilt on the cards) */}
-            <div
-                ref={tilesRef}
-                className="grid grid-cols-2 gap-4 transition-transform duration-75"
-            >
-                {/* Student Tile (Left) */}
-                <div className="tile relative bg-gradient-to-br from-[#A9C6E8] to-[#C9DCF2] shadow-xl shadow-[#1E2A5A]/10">
-                    <div className="pointer-events-none absolute inset-x-0 bottom-11 flex justify-center">
-                        <img
-                            ref={studentAvatarRef}
-                            alt="Student portrait"
-                            className="aspect-square w-[76%] max-w-[170px] rounded-full object-cover shadow-lg select-none"
-                            loading="eager"
-                            decoding="async"
-                            src="/hero_avatar_1.jpg"
-                        />
+                {/* Live Lesson Pill Badge */}
+                <div className="hero-live-badge">
+                    <div className="hero-live-badge-pill">
+                        <span className="relative flex h-2.5 w-2.5 shrink-0">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7BD98E] opacity-75"></span>
+                            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#7BD98E]"></span>
+                        </span>
+                        <span>{liveLessonText}</span>
                     </div>
-                    <span className="relative z-[2] rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#1E2A5A] shadow-sm">
-                        {studentLabelText}
-                    </span>
                 </div>
 
-                {/* Teacher Tile (Right, Vertical Stagger) */}
-                <div className="tile relative translate-y-[26px] bg-gradient-to-br from-[#F7DE8B] to-[#FBEDBC] shadow-xl shadow-[#1E2A5A]/10">
-                    <div className="pointer-events-none absolute inset-x-0 bottom-11 flex justify-center">
-                        <img
-                            ref={teacherAvatarRef}
-                            alt="Teacher portrait"
-                            className="aspect-square w-[76%] max-w-[170px] rounded-full object-cover shadow-lg select-none"
-                            loading="eager"
-                            decoding="async"
-                            src="/hero_avatar_2.jpg"
-                        />
+                {/* Teacher & Student Video Tiles */}
+                <div className="hero-tiles-shell">
+                    <div ref={tilesRef} className="hero-tiles-grid">
+                        {/* Student Tile (Left) */}
+                        <div className="hero-tile bg-gradient-to-br from-[#A9C6E8] to-[#C9DCF2]">
+                            <div className="hero-avatar-safe hero-avatar-safe--student">
+                                <img
+                                    ref={studentAvatarRef}
+                                    alt="Student portrait"
+                                    className="hero-avatar-img"
+                                    loading="eager"
+                                    decoding="async"
+                                    src="/hero_avatar_1.jpg"
+                                />
+                            </div>
+                            <span className="hero-tile-badge bg-white/95 text-[#1E2A5A]">
+                                {studentLabelText}
+                            </span>
+                        </div>
+
+                        {/* Teacher Tile (Right, Vertical Stagger on Desktop) */}
+                        <div className="hero-tile hero-tile--teacher bg-gradient-to-br from-[#F7DE8B] to-[#FBEDBC]">
+                            <div className="hero-avatar-safe hero-avatar-safe--teacher">
+                                <img
+                                    ref={teacherAvatarRef}
+                                    alt="Teacher portrait"
+                                    className="hero-avatar-img"
+                                    loading="eager"
+                                    decoding="async"
+                                    src="/hero_avatar_2.jpg"
+                                />
+                            </div>
+                            <span className="hero-tile-badge bg-[#1E2A5A] text-white">
+                                {teacherLabelText}
+                            </span>
+                        </div>
                     </div>
-                    <span className="relative z-[2] rounded-full bg-[#1E2A5A] px-3 py-1.5 text-xs font-bold text-white shadow-sm">
-                        {teacherLabelText}
-                    </span>
-                </div>
-            </div>
-
-            {/* Call Control Buttons (Floating Bottom Bar with Audio Waves) */}
-            <div
-                ref={callControlsRef}
-                className="absolute bottom-[-36px] left-1/2 z-[40] flex -translate-x-1/2 items-center gap-3.5 transition-transform duration-75"
-            >
-                {/* Active Mic Button with Concentric 3D Speaking Pulse Rings */}
-                <div
-                    className="relative flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#1E2A5A]/10 bg-white text-[#1E2A5A] shadow-xl shadow-[#1E2A5A]/20 transition-all hover:scale-110"
-                    title="Live Audio Stream Active"
-                >
-                    {/* Concentric Audio Pulse Waves */}
-                    <span className="pointer-events-none absolute inset-0 -z-10 animate-[audio-wave_2.5s_cubic-bezier(0,0,0.2,1)_infinite] rounded-full bg-[#1E2A5A]/20" />
-                    <span className="pointer-events-none absolute inset-0 -z-10 animate-[audio-wave_2.5s_cubic-bezier(0,0,0.2,1)_infinite_0.8s] rounded-full bg-[#1E2A5A]/15" />
-                    <Mic className="h-5 w-5 fill-[#1E2A5A]" />
                 </div>
 
-                {/* Video Control */}
-                <div
-                    className="flex h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-[#1E2A5A]/10 bg-white text-[#1E2A5A] shadow-xl shadow-[#1E2A5A]/20 transition-all hover:scale-110"
-                    title="Camera Connected"
-                >
-                    <Video className="h-5 w-5 fill-[#1E2A5A]" />
+                {/* Dialogue Callout 1 (Teacher - Top Right on Desktop, Stacked 1st Bubble on Mobile) */}
+                <div ref={teacherBubbleRef} className="hero-bubble hero-teacher-bubble">
+                    {teacherDialogueText}
+                    <small className="hero-bubble-meta">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9B437]" />
+                        <span>{teacherLabelText}</span>
+                    </small>
                 </div>
 
-                {/* End Call / Action Control */}
-                <div
-                    className="flex h-[46px] w-[46px] cursor-pointer items-center justify-center rounded-full bg-[#E5484D] text-white shadow-xl shadow-[#E5484D]/30 transition-all hover:scale-110"
-                    title="Disconnect Call"
-                >
-                    <PhoneOff className="h-5 w-5 fill-white" />
+                {/* Shared Bottom-Left Flex Column (Desktop): Student Bubble + Call Controls */}
+                <div className="hero-bottom-stack">
+                    {/* Dialogue Callout 2 (Student - Bottom Left on Desktop, Stacked 2nd Bubble on Mobile) */}
+                    <div ref={studentBubbleRef} className="hero-bubble hero-student-bubble">
+                        {studentDialogueText}
+                        <small className="hero-bubble-meta">
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#A9C6E8]" />
+                            <span>{studentCalloutLabelText}</span>
+                        </small>
+                    </div>
+
+                    {/* Call Control Buttons (Flow-safe below Student Bubble on Desktop, Centered Middle Row on Mobile) */}
+                    <div ref={callControlsRef} className="hero-call-controls">
+                        {/* Active Mic Button with Concentric Speaking Pulse Rings */}
+                        <div
+                            className="hero-call-btn border border-[#1E2A5A]/10 bg-white text-[#1E2A5A] shadow-xl shadow-[#1E2A5A]/20"
+                            title="Live Audio Stream Active"
+                        >
+                            <span className="pointer-events-none absolute inset-0 -z-10 animate-[audio-wave_2.5s_cubic-bezier(0,0,0.2,1)_infinite] rounded-full bg-[#1E2A5A]/20" />
+                            <span className="pointer-events-none absolute inset-0 -z-10 animate-[audio-wave_2.5s_cubic-bezier(0,0,0.2,1)_infinite_0.8s] rounded-full bg-[#1E2A5A]/15" />
+                            <Mic className="fill-[#1E2A5A]" />
+                        </div>
+
+                        {/* Video Control */}
+                        <div
+                            className="hero-call-btn border border-[#1E2A5A]/10 bg-white text-[#1E2A5A] shadow-xl shadow-[#1E2A5A]/20"
+                            title="Camera Connected"
+                        >
+                            <Video className="fill-[#1E2A5A]" />
+                        </div>
+
+                        {/* End Call / Action Control */}
+                        <div
+                            className="hero-call-btn bg-[#E5484D] text-white shadow-xl shadow-[#E5484D]/30"
+                            title="Disconnect Call"
+                        >
+                            <PhoneOff className="fill-white" />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
