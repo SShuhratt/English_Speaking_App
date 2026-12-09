@@ -81,6 +81,15 @@ interface TeacherStats {
     verified_reports_count: number;
 }
 
+interface TeacherEarnings {
+    total_earnings_uzs: number;
+    total_gross_uzs: number;
+    completed_paid_sessions_count: number;
+    promo_sessions_count: number;
+    promo_earnings_uzs: number;
+    regular_earnings_uzs: number;
+}
+
 interface Teacher {
     id: string;
     full_name: string;
@@ -94,6 +103,7 @@ interface Teacher {
     unread_messages_count?: number;
     is_new?: boolean;
     stats?: TeacherStats;
+    earnings?: TeacherEarnings;
 }
 
 interface FilterCounts {
@@ -611,6 +621,16 @@ export default function AdminTeachers({
                                                                                 </Link>
                                                                             )}
                                                                         </>
+                                                                    )}
+                                                                    {teacher.earnings && (
+                                                                        <span
+                                                                            title="Admin-only total net teacher earnings from completed paid sessions"
+                                                                            className="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold text-indigo-700 tabular-nums dark:border-indigo-400/30 dark:bg-indigo-950/40 dark:text-indigo-300"
+                                                                        >
+                                                                            Earned:{' '}
+                                                                            {teacher.earnings.total_earnings_uzs.toLocaleString('en-US')}{' '}
+                                                                            UZS ({teacher.earnings.completed_paid_sessions_count})
+                                                                        </span>
                                                                     )}
                                                                 </div>
                                                                 <p className="text-xs text-gray-500">
@@ -1322,6 +1342,64 @@ export default function AdminTeachers({
                         </div>
 
                         <div className="space-y-6 p-6">
+                            {/* Admin-Only Private Teacher Earnings Summary */}
+                            {activeInspectingTeacher.earnings && (
+                                <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+                                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                        <h3 className="text-sm font-bold text-indigo-950 dark:text-indigo-100">
+                                            Teacher Earnings (Admin Only)
+                                        </h3>
+                                        <span className="text-[11px] font-medium text-indigo-700/80 dark:text-indigo-300/80">
+                                            Hidden from public teacher profiles
+                                        </span>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                        <div className="rounded-xl border border-indigo-200/60 bg-white/90 p-3 dark:border-indigo-900/40 dark:bg-gray-900/60">
+                                            <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                                                Total Net Earnings
+                                            </div>
+                                            <div className="mt-1 text-base font-extrabold text-indigo-950 tabular-nums dark:text-white">
+                                                {activeInspectingTeacher.earnings.total_earnings_uzs.toLocaleString('en-US')}{' '}
+                                                <span className="text-xs font-semibold">UZS</span>
+                                            </div>
+                                            <div className="mt-0.5 text-[11px] text-gray-500 tabular-nums dark:text-gray-400">
+                                                {activeInspectingTeacher.earnings.completed_paid_sessions_count} completed paid session(s)
+                                            </div>
+                                        </div>
+                                        <div className="rounded-xl border border-indigo-200/60 bg-white/90 p-3 dark:border-indigo-900/40 dark:bg-gray-900/60">
+                                            <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                                                Gross Lesson Volume
+                                            </div>
+                                            <div className="mt-1 text-base font-bold text-gray-900 tabular-nums dark:text-gray-100">
+                                                {activeInspectingTeacher.earnings.total_gross_uzs.toLocaleString('en-US')}{' '}
+                                                <span className="text-xs font-semibold">UZS</span>
+                                            </div>
+                                        </div>
+                                        <div className="rounded-xl border border-indigo-200/60 bg-white/90 p-3 dark:border-indigo-900/40 dark:bg-gray-900/60">
+                                            <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                                                Promo-Tracked Sessions
+                                            </div>
+                                            <div className="mt-1 text-base font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                {activeInspectingTeacher.earnings.promo_earnings_uzs.toLocaleString('en-US')}{' '}
+                                                <span className="text-xs font-semibold">UZS</span>
+                                            </div>
+                                            <div className="mt-0.5 text-[11px] text-gray-500 tabular-nums dark:text-gray-400">
+                                                {activeInspectingTeacher.earnings.promo_sessions_count} session(s)
+                                            </div>
+                                        </div>
+                                        <div className="rounded-xl border border-indigo-200/60 bg-white/90 p-3 dark:border-indigo-900/40 dark:bg-gray-900/60">
+                                            <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                                                Regular Sessions
+                                            </div>
+                                            <div className="mt-1 text-base font-bold text-gray-900 tabular-nums dark:text-gray-100">
+                                                {activeInspectingTeacher.earnings.regular_earnings_uzs.toLocaleString('en-US')}{' '}
+                                                <span className="text-xs font-semibold">UZS</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* 1. Intro Video & Conversation Topics */}
                             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                                 {/* Intro Video Card */}

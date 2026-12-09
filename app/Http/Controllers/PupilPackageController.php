@@ -115,12 +115,16 @@ class PupilPackageController extends Controller
                 'voucher_type' => 'custom_promo',
                 'promo_code_id' => $validatedPromo->id,
                 'voucher_code' => $validatedPromo->code,
+                'title' => $validatedPromo->title,
+                'has_discount' => $validatedPromo->hasDiscount(),
                 'discount_type' => $validatedPromo->discount_type,
                 'discount_value' => $validatedPromo->discount_value,
                 'discount_percent' => $validatedPromo->discount_type === 'percent' ? $validatedPromo->discount_value : null,
                 'discount_amount' => $discountCalc['discount_amount'],
                 'final_price' => $discountCalc['final_price'],
-                'discount_label' => $validatedPromo->formatDiscountLabel(),
+                'discount_label' => $validatedPromo->hasDiscount()
+                    ? $validatedPromo->formatDiscountLabel()
+                    : ($validatedPromo->title ?: 'Code applied'),
                 'funding_mode' => $validatedPromo->funding_mode,
             ]);
         }

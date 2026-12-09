@@ -64,13 +64,15 @@ class PromoCodeService
             $this->fail('This promo code has reached its total redemption limit.');
         }
 
-        $pupilUsedCount = PromoCodeRedemption::where('promo_code_id', $promo->id)
-            ->where('pupil_id', $pupil->id)
-            ->where('status', 'redeemed')
-            ->count();
+        if ($promo->max_uses_per_pupil !== null) {
+            $pupilUsedCount = PromoCodeRedemption::where('promo_code_id', $promo->id)
+                ->where('pupil_id', $pupil->id)
+                ->where('status', 'redeemed')
+                ->count();
 
-        if ($pupilUsedCount >= (int) $promo->max_uses_per_pupil) {
-            $this->fail('You have already used this promo code the maximum allowed number of times.');
+            if ($pupilUsedCount >= (int) $promo->max_uses_per_pupil) {
+                $this->fail('You have already used this promo code the maximum allowed number of times.');
+            }
         }
 
         if ($promo->pupil_scope === 'specific') {

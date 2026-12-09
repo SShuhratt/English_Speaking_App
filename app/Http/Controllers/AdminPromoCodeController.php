@@ -47,6 +47,7 @@ class AdminPromoCodeController extends Controller
                 'description' => $promo->description,
                 'discount_type' => $promo->discount_type,
                 'discount_value' => $promo->discount_value,
+                'has_discount' => $promo->hasDiscount(),
                 'discount_label' => $promo->formatDiscountLabel(),
                 'funding_mode' => $promo->funding_mode,
                 'teacher_scope' => $promo->teacher_scope,
@@ -94,10 +95,20 @@ class AdminPromoCodeController extends Controller
             ->orderBy('full_name')
             ->get(['id', 'full_name', 'email']);
 
+        $partnerOrganizations = PartnerOrganization::query()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name', 'partner_code'])
+            ->map(fn (PartnerOrganization $org) => [
+                'id' => $org->id,
+                'name' => $org->name,
+                'partner_code' => $org->partner_code,
+            ]);
+
         return Inertia::render('admin/promo-codes', [
             'promoCodes' => $promoCodes,
             'teachers' => $teachers,
-            'partnerOrganizations' => [],
+            'partnerOrganizations' => $partnerOrganizations,
             'pupils' => $pupils,
         ]);
     }
@@ -114,24 +125,33 @@ class AdminPromoCodeController extends Controller
 
         $request->merge(['code' => $normalizedCode]);
 
-        $discountType = (string) $request->input('discount_type', 'percent');
+        $applyDiscount = $request->has('apply_discount')
+            ? $request->boolean('apply_discount')
+            : (int) $request->input('discount_value', 0) > 0;
+
+        $discountType = $applyDiscount
+            ? (string) $request->input('discount_type', 'percent')
+            : 'percent';
         $maxDiscount = $discountType === 'percent' ? 100 : 10_000_000;
 
         $validated = $request->validate([
             'code' => ['required', 'string', 'min:3', 'max:32', 'regex:/^[A-Z0-9_-]+$/', 'unique:promo_codes,code'],
             'title' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
-            'discount_type' => ['required', Rule::in(['percent', 'fixed_uzs'])],
-            'discount_value' => ['required', 'integer', 'min:1', "max:{$maxDiscount}"],
-            'funding_mode' => ['required', Rule::in(['platform_funded', 'shared_split'])],
+            'apply_discount' => ['nullable', 'boolean'],
+            'discount_type' => $applyDiscount ? ['required', Rule::in(['percent', 'fixed_uzs'])] : ['nullable', Rule::in(['percent', 'fixed_uzs'])],
+            'discount_value' => $applyDiscount ? ['required', 'integer', 'min:1', "max:{$maxDiscount}"] : ['nullable', 'integer', 'min:0'],
+            'funding_mode' => $applyDiscount ? ['required', Rule::in(['platform_funded', 'shared_split'])] : ['nullable', Rule::in(['platform_funded', 'shared_split'])],
             'teacher_scope' => ['required', Rule::in(['all', 'specific'])],
             'teacher_ids' => ['nullable', 'array', Rule::requiredIf(fn () => $request->input('teacher_scope') === 'specific')],
             'teacher_ids.*' => ['uuid', Rule::exists('users', 'id')->where('role', 'teacher')],
+            'partner_organization_ids' => ['nullable', 'array'],
+            'partner_organization_ids.*' => ['uuid', Rule::exists('partner_organizations', 'id')],
             'pupil_scope' => ['required', Rule::in(['all', 'specific'])],
             'pupil_ids' => ['nullable', 'array', Rule::requiredIf(fn () => $request->input('pupil_scope') === 'specific')],
             'pupil_ids.*' => ['uuid', Rule::exists('users', 'id')->where('role', 'pupil')],
             'max_uses' => ['nullable', 'integer', 'min:1', 'max:100000'],
-            'max_uses_per_pupil' => ['required', 'integer', 'min:1', 'max:100'],
+            'max_uses_per_pupil' => ['nullable', 'integer', 'min:1', 'max:100'],
             'starts_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date'],
             'send_notification' => ['nullable', 'boolean'],
@@ -154,19 +174,19 @@ class AdminPromoCodeController extends Controller
             }
         }
 
-        $promo = DB::transaction(function () use ($validated, $request) {
+        $promo = DB::transaction(function () use ($validated, $request, $applyDiscount, $discountType) {
             $promo = PromoCode::create([
                 'code' => $validated['code'],
                 'title' => ! empty($validated['title']) ? trim($validated['title']) : null,
                 'description' => ! empty($validated['description']) ? trim($validated['description']) : null,
-                'discount_type' => $validated['discount_type'],
-                'discount_value' => (int) $validated['discount_value'],
-                'funding_mode' => $validated['funding_mode'],
+                'discount_type' => $discountType,
+                'discount_value' => $applyDiscount ? (int) ($validated['discount_value'] ?? 0) : 0,
+                'funding_mode' => $applyDiscount ? ($validated['funding_mode'] ?? 'platform_funded') : 'platform_funded',
                 'teacher_scope' => $validated['teacher_scope'],
                 'pupil_scope' => $validated['pupil_scope'],
                 'exclude_trials' => true,
                 'max_uses' => isset($validated['max_uses']) ? (int) $validated['max_uses'] : null,
-                'max_uses_per_pupil' => (int) $validated['max_uses_per_pupil'],
+                'max_uses_per_pupil' => isset($validated['max_uses_per_pupil']) ? (int) $validated['max_uses_per_pupil'] : null,
                 'used_count' => 0,
                 'starts_at' => ! empty($validated['starts_at']) ? Carbon::parse($validated['starts_at']) : null,
                 'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
@@ -176,8 +196,10 @@ class AdminPromoCodeController extends Controller
 
             if ($validated['teacher_scope'] === 'specific') {
                 $promo->teachers()->sync(array_values(array_unique($validated['teacher_ids'] ?? [])));
-            } elseif ($validated['teacher_scope'] === 'centers') {
-                $promo->partnerOrganizations()->sync(array_values(array_unique($validated['partner_organization_ids'] ?? [])));
+            }
+
+            if (! empty($validated['partner_organization_ids'])) {
+                $promo->partnerOrganizations()->sync(array_values(array_unique($validated['partner_organization_ids'])));
             }
 
             if ($validated['pupil_scope'] === 'specific') {

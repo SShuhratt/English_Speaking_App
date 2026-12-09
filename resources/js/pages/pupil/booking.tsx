@@ -1353,7 +1353,7 @@ export default function Booking({ teacher, sharedPromoCodes = [] }: Props) {
                                                 <div className="flex justify-between items-center">
                                                     <span className="text-[#6B7394] font-medium">{t('packages.pack_price') || 'Total Price'}</span>
                                                     <div className="flex items-center gap-2">
-                                                        {appliedPromo && (
+                                                        {appliedPromo && appliedPromo.discount_amount > 0 && (
                                                             <span className="text-xs text-[#6B7394] line-through tabular-nums">
                                                                 {baseLessonPrice.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
                                                             </span>

@@ -2723,7 +2723,7 @@ export default function TeacherProfile({
                                     <div className="mt-4 flex items-center justify-between rounded-xl border border-[#D8E5F5] bg-[#EEF4FB]/50 p-3.5 text-xs dark:border-white/10 dark:bg-white/5">
                                         <span className="text-[#6B7394] font-medium dark:text-slate-400">{t('booking.session_price') || 'Session Price'}:</span>
                                         <div className="flex items-center gap-2">
-                                            {appliedPromo && (
+                                            {appliedPromo && appliedPromo.discount_amount > 0 && (
                                                 <span className="text-xs text-[#6B7394] line-through tabular-nums dark:text-slate-400">
                                                     {activePrice.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm
                                                 </span>

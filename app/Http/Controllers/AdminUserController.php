@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
 use App\Models\OffPlatformReport;
 use App\Models\SupportMessage;
 use App\Models\User;
 use App\Services\CertificateValidationService;
 use App\Services\FileStorageService;
+use App\Services\MonetizationCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -91,7 +93,36 @@ class AdminUserController extends Controller
             ->get()
             ->keyBy('teacher_id');
 
-        $teachers->getCollection()->transform(function ($teacher) use ($pupilSessionCounts, $reportsCountByTeacher) {
+        $calculator = app(MonetizationCalculator::class);
+        $completedPaidAppointments = Appointment::query()
+            ->with('pupilPackage:id,price_paid,total_minutes,gateway_provider,gateway_fee_bps')
+            ->whereIn('teacher_id', $teacherIds)
+            ->where('status', 'completed')
+            ->where(function ($q) {
+                $q->where('payment_status', 'paid')
+                    ->orWhere(function ($q2) {
+                        $q2->where('is_package_booking', true)
+                            ->whereHas('pupilPackage', fn ($pkg) => $pkg->where('payment_status', 'paid'));
+                    });
+            })
+            ->get([
+                'id',
+                'teacher_id',
+                'price',
+                'original_price',
+                'gross_amount',
+                'gateway_provider',
+                'gateway_fee_bps',
+                'discount_voucher_id',
+                'promo_code_id',
+                'promo_funding_mode',
+                'is_package_booking',
+                'pupil_package_id',
+                'duration_minutes',
+            ])
+            ->groupBy('teacher_id');
+
+        $teachers->getCollection()->transform(function ($teacher) use ($pupilSessionCounts, $reportsCountByTeacher, $completedPaidAppointments, $calculator) {
             $teacher->unread_messages_count = SupportMessage::where('user_id', $teacher->id)
                 ->where('is_read_by_admin', false)
                 ->count();
@@ -116,6 +147,72 @@ class AdminUserController extends Controller
                 'poaching_risk' => $isHighRisk ? 'high' : ($distinctPupils >= 3 && $repeatRate < 25.0 ? 'monitor' : 'normal'),
                 'pending_reports_count' => $pendingReports,
                 'verified_reports_count' => $verifiedReports,
+            ];
+
+            $totalEarningsUzs = 0;
+            $totalGrossUzs = 0;
+            $completedPaidCount = 0;
+            $promoSessionsCount = 0;
+            $promoEarningsUzs = 0;
+            $regularEarningsUzs = 0;
+
+            foreach ($completedPaidAppointments->get($teacher->id, collect()) as $appt) {
+                $gross = 0;
+                $gatewayProvider = $appt->gateway_provider ?: 'humo_p2p';
+                $gatewayFeeBps = $appt->gateway_fee_bps;
+
+                if ($appt->is_package_booking && $appt->pupilPackage) {
+                    $gross = $calculator->calculatePackageLessonGross($appt->pupilPackage, $appt);
+                    $gatewayProvider = $appt->pupilPackage->gateway_provider ?: 'humo_p2p';
+                    $gatewayFeeBps = $appt->pupilPackage->gateway_fee_bps;
+                } else {
+                    $gross = (int) ($appt->gross_amount ?? $appt->price ?? 0);
+                }
+
+                if ($gross <= 0) {
+                    continue;
+                }
+
+                $useSafeDiscount = ! $appt->is_package_booking
+                    && (
+                        $appt->discount_voucher_id !== null
+                        || ($appt->promo_code_id !== null && ($appt->promo_funding_mode ?? 'platform_funded') === 'platform_funded')
+                    )
+                    && (int) ($appt->original_price ?? 0) > $gross;
+
+                $breakdown = $useSafeDiscount
+                    ? $calculator->calculateDiscountedBreakdown(
+                        originalGrossAmount: (int) $appt->original_price,
+                        paidGrossAmount: $gross,
+                        gatewayProvider: $gatewayProvider,
+                        gatewayFeeBps: $gatewayFeeBps,
+                    )
+                    : $calculator->calculateBreakdown(
+                        grossAmount: $gross,
+                        gatewayProvider: $gatewayProvider,
+                        gatewayFeeBps: $gatewayFeeBps,
+                    );
+
+                $teacherEarn = (int) $breakdown['teacher_amount'];
+                $totalEarningsUzs += $teacherEarn;
+                $totalGrossUzs += (int) $breakdown['gross_amount'];
+                $completedPaidCount++;
+
+                if ($appt->promo_code_id !== null) {
+                    $promoSessionsCount++;
+                    $promoEarningsUzs += $teacherEarn;
+                } else {
+                    $regularEarningsUzs += $teacherEarn;
+                }
+            }
+
+            $teacher->earnings = [
+                'total_earnings_uzs' => $totalEarningsUzs,
+                'total_gross_uzs' => $totalGrossUzs,
+                'completed_paid_sessions_count' => $completedPaidCount,
+                'promo_sessions_count' => $promoSessionsCount,
+                'promo_earnings_uzs' => $promoEarningsUzs,
+                'regular_earnings_uzs' => $regularEarningsUzs,
             ];
 
             return $teacher;

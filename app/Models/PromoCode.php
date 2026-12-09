@@ -100,8 +100,17 @@ class PromoCode extends Model
         return true;
     }
 
+    public function hasDiscount(): bool
+    {
+        return (int) $this->discount_value > 0;
+    }
+
     public function formatDiscountLabel(): string
     {
+        if (! $this->hasDiscount()) {
+            return 'Tracking only';
+        }
+
         if ($this->discount_type === 'fixed_uzs') {
             return number_format((int) $this->discount_value, 0, '.', ' ').' UZS off';
         }

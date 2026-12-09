@@ -513,4 +513,154 @@ class AdminPromoCodeTest extends TestCase
         $this->assertEquals(13230, $entryShared->platform_amount);
         $this->assertEquals(4410, $entryShared->partner_amount);
     }
+
+    public function test_admin_can_create_tracking_only_no_discount_partner_promo_code_with_unlimited_student_uses(): void
+    {
+        $partner = PartnerOrganization::create([
+            'name' => 'Registon Center',
+            'legal_name' => 'Registon LLC',
+            'legal_type' => 'mchj',
+            'inn_stir' => '301999111',
+            'bank_account' => '20208000100000000009',
+            'bank_mfo' => '00424',
+            'bank_name' => 'Kapitalbank',
+            'partner_code' => 'REGISTON_TRK',
+            'commission_rate_bps' => 500,
+            'status' => 'active',
+        ]);
+
+        // Create tracking-only promo code (apply_discount = false, unlimited per student, linked to partner + teacherA)
+        $this->actingAs($this->admin)->post(route('admin.promo-codes.store'), [
+            'code' => 'REGISTON_ID',
+            'title' => 'Registon Center',
+            'apply_discount' => false,
+            'teacher_scope' => 'specific',
+            'teacher_ids' => [$this->teacherA->id],
+            'partner_organization_ids' => [$partner->id],
+            'pupil_scope' => 'all',
+            'max_uses_per_pupil' => null,
+            'send_notification' => false,
+        ])->assertRedirect();
+
+        $promo = PromoCode::where('code', 'REGISTON_ID')->firstOrFail();
+        $this->assertSame(0, $promo->discount_value);
+        $this->assertFalse($promo->hasDiscount());
+        $this->assertSame('Tracking only', $promo->formatDiscountLabel());
+        $this->assertNull($promo->max_uses_per_pupil);
+        $this->assertTrue($promo->partnerOrganizations()->where('partner_organizations.id', $partner->id)->exists());
+        $this->assertTrue($promo->teachers()->where('users.id', $this->teacherA->id)->exists());
+
+        // Student validates code -> discount_amount = 0, exact final_price = 100000, has_discount = false
+        $this->actingAs($this->pupilA)->postJson(route('voucher.validate'), [
+            'voucher_code' => 'REGISTON_ID',
+            'context' => 'booking',
+            'teacher_id' => $this->teacherA->id,
+            'duration_minutes' => 60,
+            'is_trial' => false,
+        ])->assertOk()->assertJson([
+            'valid' => true,
+            'voucher_type' => 'custom_promo',
+            'voucher_code' => 'REGISTON_ID',
+            'has_discount' => false,
+            'discount_amount' => 0,
+            'final_price' => 100000,
+            'discount_label' => 'Registon Center',
+        ]);
+
+        // Student can book multiple sessions with the same unlimited tracking code
+        $slot1 = Carbon::parse('next monday 10:00:00', 'Asia/Tashkent');
+        $res1 = $this->actingAs($this->pupilA)->postJson(route('bookings.store'), [
+            'teacher_id' => $this->teacherA->id,
+            'pupil_id' => $this->pupilA->id,
+            'start_at' => $slot1->toIso8601String(),
+            'end_at' => $slot1->copy()->addMinutes(60)->toIso8601String(),
+            'topics' => ['speaking'],
+            'duration_minutes' => 60,
+            'promo_code' => 'REGISTON_ID',
+        ])->assertCreated();
+
+        $slot2 = Carbon::parse('next monday 14:00:00', 'Asia/Tashkent');
+        $res2 = $this->actingAs($this->pupilA)->postJson(route('bookings.store'), [
+            'teacher_id' => $this->teacherA->id,
+            'pupil_id' => $this->pupilA->id,
+            'start_at' => $slot2->toIso8601String(),
+            'end_at' => $slot2->copy()->addMinutes(60)->toIso8601String(),
+            'topics' => ['speaking'],
+            'duration_minutes' => 60,
+            'promo_code' => 'REGISTON_ID',
+        ])->assertCreated();
+
+        $apt1 = Appointment::findOrFail($res1->json('data.id'));
+        $apt2 = Appointment::findOrFail($res2->json('data.id'));
+
+        $this->assertSame($promo->id, $apt1->promo_code_id);
+        $this->assertSame(100000, (int) $apt1->price);
+        $this->assertSame(100000, (int) $apt1->original_price);
+        $this->assertSame(0, (int) $apt1->discount_amount);
+        $this->assertSame($promo->id, $apt2->promo_code_id);
+        $this->assertSame(2, $promo->fresh()->used_count);
+    }
+
+    public function test_admin_teachers_page_displays_private_teacher_earnings_breakdown(): void
+    {
+        $promo = PromoCode::create([
+            'code' => 'CENTER_TRACK',
+            'title' => 'Center Track',
+            'discount_type' => 'percent',
+            'discount_value' => 0,
+            'funding_mode' => 'platform_funded',
+            'teacher_scope' => 'all',
+            'pupil_scope' => 'all',
+            'max_uses_per_pupil' => null,
+            'is_active' => true,
+        ]);
+
+        // 1 promo-tracked completed paid session (100,000 gross -> 98,000 net -> 78,400 teacher)
+        Appointment::create([
+            'teacher_id' => $this->teacherA->id,
+            'pupil_id' => $this->pupilA->id,
+            'start_at' => now()->subDays(2),
+            'end_at' => now()->subDays(2)->addHour(),
+            'duration_minutes' => 60,
+            'status' => 'completed',
+            'payment_status' => 'paid',
+            'price' => 100000,
+            'gross_amount' => 100000,
+            'gateway_provider' => 'humo_p2p',
+            'gateway_fee_bps' => 200,
+            'promo_code_id' => $promo->id,
+            'promo_funding_mode' => 'platform_funded',
+            'meeting_started' => true,
+        ]);
+
+        // 1 regular completed paid session (50,000 gross -> 49,000 net -> 39,200 teacher)
+        Appointment::create([
+            'teacher_id' => $this->teacherA->id,
+            'pupil_id' => $this->pupilB->id,
+            'start_at' => now()->subDay(),
+            'end_at' => now()->subDay()->addHour(),
+            'duration_minutes' => 60,
+            'status' => 'completed',
+            'payment_status' => 'paid',
+            'price' => 50000,
+            'gross_amount' => 50000,
+            'gateway_provider' => 'humo_p2p',
+            'gateway_fee_bps' => 200,
+            'meeting_started' => true,
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.teachers'));
+        $response->assertOk();
+
+        $teachersProp = $response->original->getData()['page']['props']['teachers']['data'];
+        $teacherRow = collect($teachersProp)->firstWhere('id', $this->teacherA->id);
+
+        $this->assertNotNull($teacherRow);
+        $this->assertSame(150000, $teacherRow['earnings']['total_gross_uzs']);
+        $this->assertSame(117600, $teacherRow['earnings']['total_earnings_uzs']);
+        $this->assertSame(2, $teacherRow['earnings']['completed_paid_sessions_count']);
+        $this->assertSame(1, $teacherRow['earnings']['promo_sessions_count']);
+        $this->assertSame(78400, $teacherRow['earnings']['promo_earnings_uzs']);
+        $this->assertSame(39200, $teacherRow['earnings']['regular_earnings_uzs']);
+    }
 }

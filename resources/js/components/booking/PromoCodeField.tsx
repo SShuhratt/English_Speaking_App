@@ -106,8 +106,10 @@ export default function PromoCodeField({
                     ? Number(data.final_price)
                     : Math.max(0, basePrice - discountAmount);
             const discountLabel =
-                data.discount_label ||
-                (data.discount_percent ? `${data.discount_percent}% OFF` : 'Discount applied');
+                discountAmount > 0
+                    ? data.discount_label ||
+                      (data.discount_percent ? `${data.discount_percent}% OFF` : 'Discount applied')
+                    : data.title || data.discount_label || 'Code applied';
 
             onApply({
                 voucher_type: data.voucher_type || 'custom_promo',
@@ -161,7 +163,9 @@ export default function PromoCodeField({
                             className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
                         >
                             <span className="font-mono">{promo.code}</span>
-                            <span className="opacity-75">• {promo.discount_label}</span>
+                            <span className="opacity-75">
+                                • {promo.discount_value > 0 ? promo.discount_label : promo.title || 'Partner code'}
+                            </span>
                         </button>
                     ))}
                 </div>

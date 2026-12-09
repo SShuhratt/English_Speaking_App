@@ -46,6 +46,7 @@ interface TargetUser {
 interface TargetOrg {
     id: string;
     name: string;
+    partner_code?: string;
     type?: string;
 }
 
@@ -56,13 +57,14 @@ interface PromoCodeItem {
     description: string | null;
     discount_type: 'percent' | 'fixed_uzs';
     discount_value: number;
+    has_discount?: boolean;
     discount_label: string;
     funding_mode: 'platform_funded' | 'shared_split';
     teacher_scope: 'all' | 'centers' | 'specific';
     pupil_scope: 'all' | 'specific';
     exclude_trials: boolean;
     max_uses: number | null;
-    max_uses_per_pupil: number;
+    max_uses_per_pupil: number | null;
     used_count: number;
     starts_at: string | null;
     expires_at: string | null;
@@ -130,6 +132,7 @@ export default function AdminPromoCodes({
         code: '',
         title: '',
         description: '',
+        apply_discount: true,
         discount_type: 'percent' as 'percent' | 'fixed_uzs',
         discount_value: '20',
         funding_mode: 'platform_funded' as 'platform_funded' | 'shared_split',
@@ -139,7 +142,7 @@ export default function AdminPromoCodes({
         pupil_scope: 'all' as 'all' | 'specific',
         pupil_ids: [] as string[],
         max_uses: '',
-        max_uses_per_pupil: '1',
+        max_uses_per_pupil: '',
         starts_at: '',
         expires_at: '',
         send_notification: true,
@@ -257,17 +260,19 @@ export default function AdminPromoCodes({
                 code: form.code.trim().toUpperCase(),
                 title: form.title.trim() || null,
                 description: form.description.trim() || null,
+                apply_discount: form.apply_discount,
                 discount_type: form.discount_type,
-                discount_value: Number(form.discount_value || 0),
+                discount_value: form.apply_discount ? Number(form.discount_value || 0) : 0,
                 funding_mode: form.funding_mode,
                 teacher_scope: form.teacher_scope,
                 teacher_ids: form.teacher_scope === 'specific' ? form.teacher_ids : [],
-                partner_organization_ids:
-                    form.teacher_scope === 'centers' ? form.partner_organization_ids : [],
+                partner_organization_ids: form.partner_organization_ids,
                 pupil_scope: form.pupil_scope,
                 pupil_ids: form.pupil_scope === 'specific' ? form.pupil_ids : [],
                 max_uses: form.max_uses.trim() ? Number(form.max_uses) : null,
-                max_uses_per_pupil: Number(form.max_uses_per_pupil || 1),
+                max_uses_per_pupil: form.max_uses_per_pupil.trim()
+                    ? Number(form.max_uses_per_pupil)
+                    : null,
                 starts_at: form.starts_at || null,
                 expires_at: form.expires_at || null,
                 send_notification: form.send_notification,
@@ -280,6 +285,7 @@ export default function AdminPromoCodes({
                         code: '',
                         title: '',
                         description: '',
+                        apply_discount: true,
                         discount_type: 'percent',
                         discount_value: '20',
                         funding_mode: 'platform_funded',
@@ -289,7 +295,7 @@ export default function AdminPromoCodes({
                         pupil_scope: 'all',
                         pupil_ids: [],
                         max_uses: '',
-                        max_uses_per_pupil: '1',
+                        max_uses_per_pupil: '',
                         starts_at: '',
                         expires_at: '',
                         send_notification: true,
@@ -502,11 +508,62 @@ export default function AdminPromoCodes({
                                     </div>
                                 </div>
 
-                                {/* Row 2: Discount Type, Value, Funding Mode */}
-                                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                                    <div className="space-y-2">
-                                        <Label>Discount Format</Label>
-                                        <div className="grid grid-cols-2 gap-2">
+                                {/* Row 2: Optional Discount Toggle + Discount Type, Value, Funding Mode */}
+                                <div className="space-y-4 rounded-2xl border p-4">
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <div>
+                                            <Label className="text-sm font-semibold">Promo Code Mode</Label>
+                                            <p className="text-xs text-muted-foreground">
+                                                Choose whether this code reduces the lesson price or only identifies partner center sessions.
+                                            </p>
+                                        </div>
+                                        <div
+                                            role="group"
+                                            aria-label="Promo Code Mode"
+                                            className="inline-grid grid-cols-2 rounded-xl border bg-muted/40 p-1"
+                                        >
+                                            <button
+                                                type="button"
+                                                aria-pressed={form.apply_discount}
+                                                onClick={() =>
+                                                    setForm((prev) => ({
+                                                        ...prev,
+                                                        apply_discount: true,
+                                                    }))
+                                                }
+                                                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                                    form.apply_discount
+                                                        ? 'bg-brand-navy text-white shadow-sm dark:bg-amber-400 dark:text-slate-950'
+                                                        : 'text-muted-foreground hover:text-foreground'
+                                                }`}
+                                            >
+                                                With Discount
+                                            </button>
+                                            <button
+                                                type="button"
+                                                aria-pressed={!form.apply_discount}
+                                                onClick={() =>
+                                                    setForm((prev) => ({
+                                                        ...prev,
+                                                        apply_discount: false,
+                                                    }))
+                                                }
+                                                className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                                    !form.apply_discount
+                                                        ? 'bg-brand-navy text-white shadow-sm dark:bg-amber-400 dark:text-slate-950'
+                                                        : 'text-muted-foreground hover:text-foreground'
+                                                }`}
+                                            >
+                                                No Discount
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {form.apply_discount ? (
+                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                            <div className="space-y-2">
+                                                <Label>Discount Format</Label>
+                                                <div className="grid grid-cols-2 gap-2">
                                             <button
                                                 type="button"
                                                 onClick={() =>
@@ -612,13 +669,77 @@ export default function AdminPromoCodes({
                                                 <div className="font-semibold">
                                                     Agreed Shared Split (After Discount)
                                                 </div>
-                                                <div className="text-[11px] opacity-80">
-                                                    80/15/5 split computed on net cash actually paid after discount.
-                                                </div>
-                                            </button>
+                                                    <div className="text-[11px] opacity-80">
+                                                        80/15/5 split computed on net cash actually paid after discount.
+                                                    </div>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
+                                    ) : (
+                                        <p className="rounded-xl bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                                            Students will see the exact teacher price with no strikethrough discount. The code still records every booking for partner center reporting.
+                                        </p>
+                                    )}
                                 </div>
+
+                                {/* Optional Partner Learning Center Link */}
+                                {partnerOrganizations.length > 0 && (
+                                    <div className="space-y-3 rounded-2xl border p-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <Label className="text-sm font-semibold">Partner Learning Center (optional)</Label>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Tag this promo code with its partner learning center to identify sessions booked between that center&apos;s students and teachers.
+                                                </p>
+                                            </div>
+                                            {form.partner_organization_ids.length > 0 && (
+                                                <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                                                    {form.partner_organization_ids.length} center(s) linked
+                                                </span>
+                                            )}
+                                        </div>
+                                        {partnerOrganizations.length > 5 && (
+                                            <div className="relative">
+                                                <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
+                                                <Input
+                                                    placeholder="Filter partner centers..."
+                                                    value={centerSearch}
+                                                    onChange={(e) => setCenterSearch(e.target.value)}
+                                                    className="pl-9"
+                                                />
+                                            </div>
+                                        )}
+                                        <div className="flex flex-wrap gap-2">
+                                            {filteredCenters.map((center) => {
+                                                const selected = form.partner_organization_ids.includes(center.id);
+                                                return (
+                                                    <button
+                                                        key={center.id}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setForm((prev) => ({
+                                                                ...prev,
+                                                                partner_organization_ids: toggleIdInList(
+                                                                    prev.partner_organization_ids,
+                                                                    center.id,
+                                                                ),
+                                                            }))
+                                                        }
+                                                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                                                            selected
+                                                                ? 'border-brand-navy bg-brand-navy text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950'
+                                                                : 'border-border bg-background hover:bg-muted'
+                                                        }`}
+                                                    >
+                                                        <Building2 className="h-3.5 w-3.5" />
+                                                        <span>{center.name}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Row 3: Teacher Scope & Pupil Scope */}
                                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -893,13 +1014,13 @@ export default function AdminPromoCodes({
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="max-uses-pupil-input">Max Uses Per Student</Label>
+                                        <Label htmlFor="max-uses-pupil-input">Max Uses Per Student (optional)</Label>
                                         <Input
                                             id="max-uses-pupil-input"
                                             type="number"
                                             min={1}
                                             max={100}
-                                            required
+                                            placeholder="Unlimited"
                                             value={form.max_uses_per_pupil}
                                             onChange={(e) =>
                                                 setForm((prev) => ({
@@ -1060,18 +1181,20 @@ export default function AdminPromoCodes({
                                                     {promo.discount_label}
                                                 </Badge>
 
-                                                <Badge
-                                                    variant="outline"
-                                                    className={
-                                                        promo.funding_mode === 'platform_funded'
-                                                            ? 'border-emerald-300 text-emerald-700 dark:border-emerald-700 dark:text-emerald-300'
-                                                            : 'border-amber-300 text-amber-800 dark:border-amber-700 dark:text-amber-300'
-                                                    }
-                                                >
-                                                    {promo.funding_mode === 'platform_funded'
-                                                        ? 'Platform-funded'
-                                                        : 'Shared split'}
-                                                </Badge>
+                                                {(promo.has_discount ?? promo.discount_value > 0) && (
+                                                    <Badge
+                                                        variant="outline"
+                                                        className={
+                                                            promo.funding_mode === 'platform_funded'
+                                                                ? 'border-emerald-300 text-emerald-700 dark:border-emerald-700 dark:text-emerald-300'
+                                                                : 'border-amber-300 text-amber-800 dark:border-amber-700 dark:text-amber-300'
+                                                        }
+                                                    >
+                                                        {promo.funding_mode === 'platform_funded'
+                                                            ? 'Platform-funded'
+                                                            : 'Shared split'}
+                                                    </Badge>
+                                                )}
 
                                                 {promo.is_currently_available ? (
                                                     <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">
@@ -1107,6 +1230,13 @@ export default function AdminPromoCodes({
                                                         `Centers: ${promo.partner_organizations.map((o) => o.name).join(', ')}`}
                                                 </span>
 
+                                                {promo.partner_organizations.length > 0 && promo.teacher_scope !== 'centers' && (
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <Building2 className="h-3.5 w-3.5" />
+                                                        Partner: {promo.partner_organizations.map((o) => o.name).join(', ')}
+                                                    </span>
+                                                )}
+
                                                 <span>
                                                     Students:{' '}
                                                     {promo.pupil_scope === 'all'
@@ -1115,7 +1245,7 @@ export default function AdminPromoCodes({
                                                 </span>
 
                                                 <span className="tabular-nums">
-                                                    Uses: {promo.used_count} / {promo.max_uses ?? '∞'} ({promo.max_uses_per_pupil}/student)
+                                                    Uses: {promo.used_count} / {promo.max_uses ?? '∞'} ({promo.max_uses_per_pupil ?? '∞'}/student)
                                                 </span>
 
                                                 {promo.expires_at && (
