@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Jobs\TranscodeIntroVideoJob;
+use App\Models\PartnerOrganization;
 use App\Models\PupilPackage;
 use App\Services\CertificateValidationService;
 use App\Services\FileStorageService;
@@ -18,6 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,6 +37,8 @@ class ProfileController extends Controller
         $pendingPartnerPass = null;
         $p2pQuota = null;
         $partnerPassPricing = app(PartnerPassService::class)->getPricingConfig();
+
+        $user->load('learningCenter:id,name,partner_code');
 
         if ($user->role === 'teacher') {
             $user->load('teacherProfile');
@@ -65,7 +69,65 @@ class ProfileController extends Controller
             'pendingPartnerPass' => $pendingPartnerPass,
             'p2pQuota' => $p2pQuota,
             'partnerPassPricing' => $partnerPassPricing,
+            'learningCenters' => PartnerOrganization::where('status', 'active')
+                ->orderBy('name')
+                ->get(['id', 'name', 'partner_code']),
         ]);
+    }
+
+    /**
+     * Save or update a pupil/teacher's learning center selection (used by post-login onboarding gate & profile).
+     */
+    public function updateLearningCenter(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! in_array($user->role, ['pupil', 'teacher'], true)) {
+            return back();
+        }
+
+        if ($user->isLearningCenterLocked()) {
+            throw ValidationException::withMessages([
+                'learning_center_choice' => ['Your learning center is verified and locked. Please contact admin to change it.'],
+            ]);
+        }
+
+        $validated = $request->validate([
+            'learning_center_choice' => ['required', 'string', 'in:partner,other,none'],
+            'learning_center_id' => [
+                'nullable',
+                'required_if:learning_center_choice,partner',
+                'uuid',
+                Rule::exists('partner_organizations', 'id')->where(fn ($q) => $q->where('status', 'active')),
+            ],
+            'other_learning_center_name' => [
+                'nullable',
+                'required_if:learning_center_choice,other',
+                'string',
+                'min:2',
+                'max:150',
+            ],
+        ], [
+            'learning_center_choice.required' => 'Please select your learning center status.',
+            'learning_center_id.required_if' => 'Please select your learning center from the list.',
+            'other_learning_center_name.required_if' => 'Please enter your learning center name.',
+        ]);
+
+        $choice = $validated['learning_center_choice'];
+
+        $user->update([
+            'learning_center_id' => $choice === 'partner' ? $validated['learning_center_id'] : null,
+            'learning_center_status' => match ($choice) {
+                'partner' => 'self_reported',
+                'other' => 'other',
+                default => 'none',
+            },
+            'other_learning_center_name' => $choice === 'other'
+                ? trim((string) $validated['other_learning_center_name'])
+                : null,
+        ]);
+
+        return back()->with('success', 'Learning center information saved.');
     }
 
     /**
@@ -87,6 +149,39 @@ class ProfileController extends Controller
 
         // Update user basics
         $user->fill($request->only(['name', 'email', 'gender']));
+
+        // Handle learning center update for pupils & teachers when submitted
+        if (in_array($user->role, ['pupil', 'teacher'], true) && $request->has('learning_center_choice')) {
+            if (! $user->isLearningCenterLocked()) {
+                $lcValidated = $request->validate([
+                    'learning_center_choice' => ['required', 'string', 'in:partner,other,none'],
+                    'learning_center_id' => [
+                        'nullable',
+                        'required_if:learning_center_choice,partner',
+                        'uuid',
+                        Rule::exists('partner_organizations', 'id')->where(fn ($q) => $q->where('status', 'active')),
+                    ],
+                    'other_learning_center_name' => [
+                        'nullable',
+                        'required_if:learning_center_choice,other',
+                        'string',
+                        'min:2',
+                        'max:150',
+                    ],
+                ]);
+
+                $choice = $lcValidated['learning_center_choice'];
+                $user->learning_center_id = $choice === 'partner' ? $lcValidated['learning_center_id'] : null;
+                $user->learning_center_status = match ($choice) {
+                    'partner' => 'self_reported',
+                    'other' => 'other',
+                    default => 'none',
+                };
+                $user->other_learning_center_name = $choice === 'other'
+                    ? trim((string) $lcValidated['other_learning_center_name'])
+                    : null;
+            }
+        }
 
         // Handle phone number formatting & update
         if ($request->has('phone_number')) {
@@ -124,6 +219,8 @@ class ProfileController extends Controller
         }
 
         $user->save();
+
+        $user->load('learningCenter:id,name,partner_code');
 
         if ($user->role === 'teacher') {
             $teacherProfile = $user->teacherProfile ?? $user->teacherProfile()->first();

@@ -53,6 +53,7 @@ class AuthPageLocalizationTest extends TestCase
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
             'role' => 'teacher',
+            'learning_center_choice' => 'none',
             'age' => 29,
             'phone_number' => '+998901234567',
             'price' => 50000,

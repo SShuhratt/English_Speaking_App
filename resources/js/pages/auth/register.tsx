@@ -22,13 +22,18 @@ import {
     CertificateInputCard,
     CertificateData,
 } from '@/components/certificates/CertificateInputCard';
+import LearningCenterField, {
+    type LearningCenterChoice,
+    type LearningCenterOption,
+} from '@/components/settings/LearningCenterField';
 import { validateCertificateScores } from '@/config/certificates';
 
 type Props = {
     passwordRules: string;
+    learningCenters?: LearningCenterOption[];
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, learningCenters = [] }: Props) {
     const [role, setRole] = useState<'teacher' | 'pupil'>(() => {
         if (typeof window !== 'undefined') {
             const searchParams = new URLSearchParams(window.location.search);
@@ -53,6 +58,10 @@ export default function Register({ passwordRules }: Props) {
     const [passwordError, setPasswordError] = useState<string | null>(null);
     const [passwordConfirmationError, setPasswordConfirmationError] = useState<string | null>(null);
     const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+    const [lcChoice, setLcChoice] = useState<LearningCenterChoice>('');
+    const [lcId, setLcId] = useState('');
+    const [lcOtherName, setLcOtherName] = useState('');
+    const [lcError, setLcError] = useState<string | null>(null);
 
     const minAge = role === 'teacher' ? 18 : 8;
 
@@ -237,6 +246,33 @@ export default function Register({ passwordRules }: Props) {
                 return false;
             }
         }
+
+        // 4. Required Learning Center Selection
+        if (!lcChoice) {
+            setLcError('Please indicate whether you attend or work at a learning center (or select No).');
+            document.getElementById('learning-center-section')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+            return false;
+        }
+        if (lcChoice === 'partner' && !lcId) {
+            setLcError('Please select your learning center from the list.');
+            document.getElementById('learning-center-section')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+            return false;
+        }
+        if (lcChoice === 'other' && lcOtherName.trim().length < 2) {
+            setLcError('Please enter the name of your learning center.');
+            document.getElementById('learning-center-section')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+            return false;
+        }
+        setLcError(null);
 
         return true;
     };
@@ -782,6 +818,35 @@ export default function Register({ passwordRules }: Props) {
                                     </div>
                                 </>
                             )}
+
+                            <div id="learning-center-section">
+                                <LearningCenterField
+                                    role={role}
+                                    centers={learningCenters}
+                                    choice={lcChoice}
+                                    centerId={lcId}
+                                    otherName={lcOtherName}
+                                    onChoiceChange={(val) => {
+                                        setLcChoice(val);
+                                        setLcError(null);
+                                    }}
+                                    onCenterIdChange={(val) => {
+                                        setLcId(val);
+                                        setLcError(null);
+                                    }}
+                                    onOtherNameChange={(val) => {
+                                        setLcOtherName(val);
+                                        setLcError(null);
+                                    }}
+                                    errors={{
+                                        learning_center_choice:
+                                            lcError || errors.learning_center_choice,
+                                        learning_center_id: errors.learning_center_id,
+                                        other_learning_center_name:
+                                            errors.other_learning_center_name,
+                                    }}
+                                />
+                            </div>
 
                             {/* 3. Direct Submit Button onClick Guard */}
                             <Button

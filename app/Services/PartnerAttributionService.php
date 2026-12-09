@@ -135,12 +135,22 @@ class PartnerAttributionService
             return null;
         }
 
-        return PartnerAttribution::create([
+        $attribution = PartnerAttribution::create([
             'partner_organization_id' => $partner->id,
             'pupil_id' => $pupil->id,
             'attribution_source' => $source,
             'partner_code_used' => $partner->partner_code,
             'attributed_at' => now(),
         ]);
+
+        // Unify Track A referral attribution with verified learning center affiliation
+        $pupil->update([
+            'learning_center_id' => $partner->id,
+            'learning_center_status' => 'verified',
+            'other_learning_center_name' => null,
+            'learning_center_verified_at' => $attribution->attributed_at ?? now(),
+        ]);
+
+        return $attribution;
     }
 }

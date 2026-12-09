@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\PartnerOrganization;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -75,6 +76,9 @@ class FortifyServiceProvider extends ServiceProvider
             return Inertia::render('auth/register', [
                 'passwordRules' => Password::defaults()->toPasswordRulesString(),
                 'referralCode' => $request->query('ref') ?? $request->session()->get('referral_code'),
+                'learningCenters' => PartnerOrganization::where('status', 'active')
+                    ->orderBy('name')
+                    ->get(['id', 'name', 'partner_code']),
             ]);
         });
 

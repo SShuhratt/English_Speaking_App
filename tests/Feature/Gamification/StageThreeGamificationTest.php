@@ -38,6 +38,7 @@ class StageThreeGamificationTest extends TestCase
             'password' => 'SecurePass123!@#',
             'password_confirmation' => 'SecurePass123!@#',
             'role' => 'pupil',
+            'learning_center_choice' => 'none',
             'age' => 22,
             'phone_number' => '+998909876543',
             'level' => 'pre-intermediate',

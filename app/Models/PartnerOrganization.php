@@ -13,6 +13,19 @@ class PartnerOrganization extends Model
 {
     use HasFactory, HasUuids;
 
+    public const SCOPE_ALL_CENTER_PUPILS = 'all_center_pupils';
+
+    public const SCOPE_ALL_CENTER_TEACHERS = 'all_center_teachers';
+
+    public const SCOPE_SAME_CENTER_ONLY = 'same_center_only';
+
+    /** @var array<int, string> */
+    public const COMMISSION_SCOPES = [
+        self::SCOPE_ALL_CENTER_PUPILS,
+        self::SCOPE_ALL_CENTER_TEACHERS,
+        self::SCOPE_SAME_CENTER_ONLY,
+    ];
+
     protected $fillable = [
         'name',
         'legal_name',
@@ -26,6 +39,7 @@ class PartnerOrganization extends Model
         'director_user_id',
         'partner_code',
         'commission_rate_bps',
+        'commission_scope',
         'contract_number',
         'contract_signed_at',
         'status',
@@ -90,6 +104,21 @@ class PartnerOrganization extends Model
     public function passes(): HasMany
     {
         return $this->hasMany(PartnerPass::class, 'partner_organization_id');
+    }
+
+    public function affiliatedUsers(): HasMany
+    {
+        return $this->hasMany(User::class, 'learning_center_id');
+    }
+
+    public function affiliatedTeachers(): HasMany
+    {
+        return $this->hasMany(User::class, 'learning_center_id')->where('role', 'teacher');
+    }
+
+    public function affiliatedPupils(): HasMany
+    {
+        return $this->hasMany(User::class, 'learning_center_id')->where('role', 'pupil');
     }
 
     public function isActive(): bool

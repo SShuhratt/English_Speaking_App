@@ -43,6 +43,11 @@ class User extends Authenticatable implements PasskeyUser
         'telegram_locale',
         'referral_code',
         'referred_by_id',
+        'learning_center_id',
+        'learning_center_status',
+        'other_learning_center_name',
+        'learning_center_verified_at',
+        'learning_center_verified_by',
 
         // Google OAuth
         'google_connected',
@@ -63,6 +68,7 @@ class User extends Authenticatable implements PasskeyUser
         'google_connected' => 'boolean',
         'google_scopes' => 'array',
         'google_token_expires_at' => 'datetime',
+        'learning_center_verified_at' => 'datetime',
     ];
 
     /**
@@ -313,5 +319,31 @@ class User extends Authenticatable implements PasskeyUser
         }
 
         return $this->directedPartnerOrganizations()->first();
+    }
+
+    public function learningCenter()
+    {
+        return $this->belongsTo(PartnerOrganization::class, 'learning_center_id');
+    }
+
+    public function learningCenterVerifier()
+    {
+        return $this->belongsTo(User::class, 'learning_center_verified_by');
+    }
+
+    public function hasVerifiedLearningCenter(): bool
+    {
+        return $this->learning_center_status === 'verified' && $this->learning_center_id !== null;
+    }
+
+    public function isLearningCenterLocked(): bool
+    {
+        return $this->hasVerifiedLearningCenter();
+    }
+
+    public function needsLearningCenterSelection(): bool
+    {
+        return in_array($this->role, ['pupil', 'teacher'], true)
+            && ($this->learning_center_status === 'pending' || $this->learning_center_status === null);
     }
 }

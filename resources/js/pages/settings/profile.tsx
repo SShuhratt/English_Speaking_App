@@ -22,6 +22,10 @@ import {
 } from '@/actions/App/Http/Controllers/PartnerPassController';
 import DeleteUser from '@/components/delete-user';
 import GoogleCalendarSettingsCard from '@/components/settings/GoogleCalendarSettingsCard';
+import LearningCenterField, {
+    type LearningCenterChoice,
+    type LearningCenterOption,
+} from '@/components/settings/LearningCenterField';
 import TelegramSettingsCard from '@/components/settings/TelegramSettingsCard';
 import InputError from '@/components/input-error';
 import { edit } from '@/routes/profile';
@@ -78,6 +82,15 @@ type PageProps = {
             role: 'teacher' | 'pupil';
             avatar?: string;
             gender?: string;
+            learning_center_id?: string | null;
+            learning_center_status?: string | null;
+            other_learning_center_name?: string | null;
+            is_learning_center_locked?: boolean;
+            learning_center?: {
+                id: string;
+                name: string;
+                partner_code?: string;
+            } | null;
             teacher_profile?: {
                 is_verified?: boolean;
                 age?: number;
@@ -139,6 +152,7 @@ export default function Profile({
     pendingPartnerPass,
     p2pQuota,
     partnerPassPricing,
+    learningCenters = [],
 }: {
     mustVerifyEmail: boolean;
     status?: string;
@@ -155,9 +169,22 @@ export default function Profile({
         partner_pass_b2c_price_uzs: number;
         partner_pass_default_days: number;
     };
+    learningCenters?: LearningCenterOption[];
 }) {
     const pageProps = usePage<PageProps & { integrations?: { writing_mentor_enabled?: boolean }; payment?: { card_number?: string } }>().props;
     const { auth } = pageProps;
+
+    const initialLcChoice: LearningCenterChoice =
+        auth.user.learning_center_status === 'verified' || auth.user.learning_center_status === 'self_reported'
+            ? 'partner'
+            : auth.user.learning_center_status === 'other'
+              ? 'other'
+              : auth.user.learning_center_status === 'none'
+                ? 'none'
+                : '';
+    const [lcChoice, setLcChoice] = React.useState<LearningCenterChoice>(initialLcChoice);
+    const [lcId, setLcId] = React.useState<string>(auth.user.learning_center_id || '');
+    const [lcOtherName, setLcOtherName] = React.useState<string>(auth.user.other_learning_center_name || '');
     const { t, locale } = useTranslation();
     const [selectedCertForPreview, setSelectedCertForPreview] = React.useState<CertificateData | null>(null);
     const [partnerCodeInput, setPartnerCodeInput] = React.useState('');
@@ -1231,6 +1258,25 @@ export default function Profile({
                                                 </div>
                                             </div>
 
+                                            <LearningCenterField
+                                                role="teacher"
+                                                centers={learningCenters}
+                                                choice={lcChoice}
+                                                centerId={lcId}
+                                                otherName={lcOtherName}
+                                                status={auth.user.learning_center_status}
+                                                verifiedCenterName={auth.user.learning_center?.name}
+                                                locked={Boolean(auth.user.is_learning_center_locked)}
+                                                onChoiceChange={setLcChoice}
+                                                onCenterIdChange={setLcId}
+                                                onOtherNameChange={setLcOtherName}
+                                                errors={{
+                                                    learning_center_choice: errors.learning_center_choice,
+                                                    learning_center_id: errors.learning_center_id,
+                                                    other_learning_center_name: errors.other_learning_center_name,
+                                                }}
+                                            />
+
                                             {/* Language Certificates & Scores Section */}
                                             <div className="space-y-4 pt-2">
                                                 <div className="flex items-center justify-between">
@@ -2024,6 +2070,26 @@ export default function Profile({
                                                         className="mt-1"
                                                     />
                                                 </div>
+                                            </div>
+                                            <div className="mt-4">
+                                                <LearningCenterField
+                                                    role="pupil"
+                                                    centers={learningCenters}
+                                                    choice={lcChoice}
+                                                    centerId={lcId}
+                                                    otherName={lcOtherName}
+                                                    status={auth.user.learning_center_status}
+                                                    verifiedCenterName={auth.user.learning_center?.name}
+                                                    locked={Boolean(auth.user.is_learning_center_locked)}
+                                                    onChoiceChange={setLcChoice}
+                                                    onCenterIdChange={setLcId}
+                                                    onOtherNameChange={setLcOtherName}
+                                                    errors={{
+                                                        learning_center_choice: errors.learning_center_choice,
+                                                        learning_center_id: errors.learning_center_id,
+                                                        other_learning_center_name: errors.other_learning_center_name,
+                                                    }}
+                                                />
                                             </div>
                                         </div>
                                     </div>

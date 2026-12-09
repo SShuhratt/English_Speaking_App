@@ -81,6 +81,17 @@ interface TeacherStats {
     verified_reports_count: number;
 }
 
+interface TeacherEarnings {
+    total_earnings_uzs: number;
+    total_gross_uzs: number;
+    completed_paid_sessions_count: number;
+    same_center_sessions_count: number;
+    same_center_earnings_uzs: number;
+    independent_earnings_uzs: number;
+    partner_shared_sessions_count: number;
+    partner_share_total_uzs: number;
+}
+
 interface Teacher {
     id: string;
     full_name: string;
@@ -90,10 +101,20 @@ interface Teacher {
     telegram_chat_id?: string | number | null;
     avatar?: string;
     created_at: string;
+    learning_center_id?: string | null;
+    learning_center_status?: string | null;
+    other_learning_center_name?: string | null;
+    learning_center?: {
+        id: string;
+        name: string;
+        partner_code?: string;
+        commission_scope?: string;
+    } | null;
     teacher_profile?: TeacherProfile;
     unread_messages_count?: number;
     is_new?: boolean;
     stats?: TeacherStats;
+    earnings?: TeacherEarnings;
 }
 
 interface FilterCounts {
@@ -610,6 +631,21 @@ export default function AdminTeachers({
                                                                                     {teacher.stats.pending_reports_count} Pending Report{teacher.stats.pending_reports_count > 1 ? 's' : ''}
                                                                                 </Link>
                                                                             )}
+                                                                            {teacher.earnings && (
+                                                                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 tabular-nums dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                                                    Earned: {teacher.earnings.total_earnings_uzs.toLocaleString()} UZS
+                                                                                </span>
+                                                                            )}
+                                                                            {teacher.learning_center?.name ? (
+                                                                                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                                                                    {teacher.learning_center.name}
+                                                                                    {teacher.learning_center_status === 'verified' ? ' ✓' : ' (pending)'}
+                                                                                </span>
+                                                                            ) : teacher.other_learning_center_name ? (
+                                                                                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                                                                    Other: {teacher.other_learning_center_name}
+                                                                                </span>
+                                                                            ) : null}
                                                                         </>
                                                                     )}
                                                                 </div>
@@ -1539,6 +1575,67 @@ export default function AdminTeachers({
                                         </span>
                                     </div>
                                 </div>
+
+                                {/* Admin-Only Earnings & Learning Center Summary */}
+                                {activeInspectingTeacher.earnings && (
+                                    <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+                                        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                                            <span className="text-xs font-bold tracking-wider text-emerald-900 uppercase dark:text-emerald-300">
+                                                Total Earnings &amp; Learning Center Share (Admin Only)
+                                            </span>
+                                            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-gray-700 shadow-2xs dark:bg-gray-900 dark:text-gray-200">
+                                                {activeInspectingTeacher.learning_center?.name
+                                                    ? `${activeInspectingTeacher.learning_center.name} (${activeInspectingTeacher.learning_center_status === 'verified' ? 'Verified' : 'Pending'})`
+                                                    : activeInspectingTeacher.other_learning_center_name
+                                                      ? `Other: ${activeInspectingTeacher.other_learning_center_name}`
+                                                      : 'No learning center'}
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                                            <div className="rounded-xl border bg-white p-2.5 dark:bg-gray-900">
+                                                <span className="block text-[10px] font-medium text-gray-500">
+                                                    Total Teacher Earnings
+                                                </span>
+                                                <span className="text-sm font-extrabold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                    {activeInspectingTeacher.earnings.total_earnings_uzs.toLocaleString()} UZS
+                                                </span>
+                                                <span className="block text-[10px] text-gray-400">
+                                                    {activeInspectingTeacher.earnings.completed_paid_sessions_count} paid sessions
+                                                </span>
+                                            </div>
+                                            <div className="rounded-xl border bg-white p-2.5 dark:bg-gray-900">
+                                                <span className="block text-[10px] font-medium text-gray-500">
+                                                    Same-Center Earnings
+                                                </span>
+                                                <span className="text-sm font-bold text-indigo-700 tabular-nums dark:text-indigo-400">
+                                                    {activeInspectingTeacher.earnings.same_center_earnings_uzs.toLocaleString()} UZS
+                                                </span>
+                                                <span className="block text-[10px] text-gray-400">
+                                                    {activeInspectingTeacher.earnings.same_center_sessions_count} same-center
+                                                </span>
+                                            </div>
+                                            <div className="rounded-xl border bg-white p-2.5 dark:bg-gray-900">
+                                                <span className="block text-[10px] font-medium text-gray-500">
+                                                    Independent Earnings
+                                                </span>
+                                                <span className="text-sm font-bold text-gray-900 tabular-nums dark:text-white">
+                                                    {activeInspectingTeacher.earnings.independent_earnings_uzs.toLocaleString()} UZS
+                                                </span>
+                                            </div>
+                                            <div className="rounded-xl border bg-white p-2.5 dark:bg-gray-900">
+                                                <span className="block text-[10px] font-medium text-gray-500">
+                                                    Partner Center Share (5%)
+                                                </span>
+                                                <span className="text-sm font-bold text-amber-700 tabular-nums dark:text-amber-400">
+                                                    {activeInspectingTeacher.earnings.partner_share_total_uzs.toLocaleString()} UZS
+                                                </span>
+                                                <span className="block text-[10px] text-gray-400">
+                                                    {activeInspectingTeacher.earnings.partner_shared_sessions_count} shared sessions
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
 
                                 {/* Headline */}
                                 {activeInspectingTeacher.teacher_profile

@@ -32,6 +32,7 @@ class WelcomeNotificationTest extends TestCase
             'password' => 'Password1',
             'password_confirmation' => 'Password1',
             'role' => 'pupil',
+            'learning_center_choice' => 'none',
             'age' => 17,
             'phone_number' => '+998901234567',
             'level' => 'pre-intermediate',
@@ -71,6 +72,7 @@ class WelcomeNotificationTest extends TestCase
             'password' => 'Password1',
             'password_confirmation' => 'Password1',
             'role' => 'teacher',
+            'learning_center_choice' => 'none',
             'age' => 29,
             'phone_number' => '+998909876543',
             'overall_level' => 'IELTS 8.0',
@@ -120,6 +122,7 @@ class WelcomeNotificationTest extends TestCase
             'password' => 'password123!A',
             'password_confirmation' => 'mismatch-pass',
             'role' => 'pupil',
+            'learning_center_choice' => 'none',
         ]);
 
         $response->assertSessionHasErrors(['password']);

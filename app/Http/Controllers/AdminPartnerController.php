@@ -46,11 +46,17 @@ class AdminPartnerController extends Controller
             $meetingFilter = 'all';
         }
 
-        $partners = PartnerOrganization::withCount(['attributions', 'voucherBatches', 'staffMemberships'])
+        $partners = PartnerOrganization::withCount(['attributions', 'voucherBatches', 'staffMemberships', 'affiliatedTeachers', 'affiliatedPupils'])
             ->with([
                 'staffMemberships' => fn ($q) => $q
                     ->with('user:id,full_name,email,phone_number')
                     ->orderBy('created_at'),
+                'affiliatedUsers' => fn ($q) => $q
+                    ->select('id', 'full_name', 'email', 'phone_number', 'role', 'learning_center_id', 'learning_center_status', 'learning_center_verified_at')
+                    ->whereIn('role', ['teacher', 'pupil'])
+                    ->orderByRaw("CASE WHEN learning_center_status = 'self_reported' THEN 0 ELSE 1 END")
+                    ->orderBy('role')
+                    ->orderBy('full_name'),
             ])
             ->withSum(
                 ['commissionEntries as accrued_balance_uzs' => fn ($q) => $q->where('status', 'accrued')],
@@ -143,8 +149,18 @@ class AdminPartnerController extends Controller
             'gateway_fee_percent' => ((int) config('monetization.gateway_fee_bps', 200)) / 100,
         ];
 
+        $assignableTeachers = User::where('role', 'teacher')
+            ->orderBy('full_name')
+            ->get(['id', 'full_name', 'email', 'learning_center_id', 'learning_center_status', 'other_learning_center_name']);
+
+        $assignablePupils = User::where('role', 'pupil')
+            ->orderBy('full_name')
+            ->get(['id', 'full_name', 'email', 'learning_center_id', 'learning_center_status', 'other_learning_center_name']);
+
         return Inertia::render('admin/partners', [
             'partners' => $partners,
+            'assignableTeachers' => $assignableTeachers,
+            'assignablePupils' => $assignablePupils,
             'batches' => $batches,
             'passBatches' => $passBatches,
             'pendingRetailPasses' => $pendingRetailPasses,
@@ -174,6 +190,7 @@ class AdminPartnerController extends Controller
             'contact_email' => ['nullable', 'email', 'max:150'],
             'partner_code' => ['nullable', 'string', 'max:32', 'alpha_num', 'unique:partner_organizations,partner_code', 'unique:users,referral_code'],
             'commission_rate_bps' => ['nullable', 'integer', 'min:100', 'max:1500'],
+            'commission_scope' => ['nullable', 'string', Rule::in(PartnerOrganization::COMMISSION_SCOPES)],
             'contract_number' => ['nullable', 'string', 'max:80'],
             'contract_signed_at' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -195,6 +212,7 @@ class AdminPartnerController extends Controller
             'contact_email' => $validated['contact_email'] ?? null,
             'partner_code' => $partnerCode,
             'commission_rate_bps' => (int) ($validated['commission_rate_bps'] ?? config('monetization.shares.partner_bps', 500)),
+            'commission_scope' => $validated['commission_scope'] ?? PartnerOrganization::SCOPE_ALL_CENTER_PUPILS,
             'contract_number' => $validated['contract_number'] ?? null,
             'contract_signed_at' => $validated['contract_signed_at'] ?? null,
             'status' => 'active',
@@ -221,6 +239,7 @@ class AdminPartnerController extends Controller
             'contact_email' => ['nullable', 'email', 'max:150'],
             'contract_number' => ['nullable', 'string', 'max:80'],
             'contract_signed_at' => ['nullable', 'date'],
+            'commission_scope' => ['sometimes', 'required', 'string', Rule::in(PartnerOrganization::COMMISSION_SCOPES)],
             'status' => ['sometimes', 'required', 'string', Rule::in(['active', 'paused', 'terminated'])],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -587,5 +606,62 @@ class AdminPartnerController extends Controller
         }
 
         return back()->with('success', 'Partner staff membership removed.');
+    }
+
+    /**
+     * Bind an existing teacher or pupil directly to a partner learning center as verified.
+     */
+    public function bindMember(Request $request, PartnerOrganization $partner): RedirectResponse
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'uuid', 'exists:users,id'],
+        ]);
+
+        $user = User::whereIn('role', ['teacher', 'pupil'])->findOrFail($validated['user_id']);
+
+        $user->update([
+            'learning_center_id' => $partner->id,
+            'learning_center_status' => 'verified',
+            'other_learning_center_name' => null,
+            'learning_center_verified_at' => now(),
+            'learning_center_verified_by' => $request->user()?->id,
+        ]);
+
+        return back()->with('success', "{$user->full_name} has been bound and verified for {$partner->name}.");
+    }
+
+    /**
+     * Verify a self-reported teacher or pupil's affiliation with a partner learning center.
+     */
+    public function verifyMember(Request $request, PartnerOrganization $partner, User $user): RedirectResponse
+    {
+        abort_unless(in_array($user->role, ['teacher', 'pupil'], true), 422, 'Only teachers and pupils can be verified for a center.');
+
+        $user->update([
+            'learning_center_id' => $partner->id,
+            'learning_center_status' => 'verified',
+            'other_learning_center_name' => null,
+            'learning_center_verified_at' => now(),
+            'learning_center_verified_by' => $request->user()?->id,
+        ]);
+
+        return back()->with('success', "{$user->full_name} verified for {$partner->name}.");
+    }
+
+    /**
+     * Unbind or reject a teacher or pupil from a partner learning center without altering past sessions.
+     */
+    public function unbindMember(PartnerOrganization $partner, User $user): RedirectResponse
+    {
+        if ($user->learning_center_id === $partner->id) {
+            $user->update([
+                'learning_center_id' => null,
+                'learning_center_status' => 'none',
+                'learning_center_verified_at' => null,
+                'learning_center_verified_by' => null,
+            ]);
+        }
+
+        return back()->with('success', "{$user->full_name} unbound from {$partner->name}.");
     }
 }

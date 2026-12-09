@@ -11,6 +11,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('settings/learning-center', [ProfileController::class, 'updateLearningCenter'])->name('settings.learning-center.update');
 
     Route::get('settings/telegram/deep-link', [TelegramSettingsController::class, 'deepLink'])->name('settings.telegram.deep-link');
     Route::post('settings/telegram/pairing-code', [TelegramSettingsController::class, 'pairingCode'])->name('settings.telegram.pairing-code');

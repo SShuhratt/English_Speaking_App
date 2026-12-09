@@ -84,6 +84,7 @@ class GoogleRegistrationTest extends TestCase
 
         $response = $this->post(route('register.store'), [
             'role' => 'pupil',
+            'learning_center_choice' => 'none',
             'age' => 18,
             'phone_number' => '+1234567890',
             'level' => 'pre-intermediate',

@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
 use App\Models\OffPlatformReport;
+use App\Models\PartnerCommissionEntry;
 use App\Models\SupportMessage;
 use App\Models\User;
 use App\Services\CertificateValidationService;
 use App\Services\FileStorageService;
+use App\Services\MonetizationCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -39,6 +42,7 @@ class AdminUserController extends Controller
 
         $query = (clone $baseQuery)->with([
             'teacherProfile:id,user_id,phone_number,overall_level,speaking_band,price,is_verified,certificates,intro_video_url,labels,headline,bio,experience_years,workplace,age,country_code,city',
+            'learningCenter:id,name,partner_code,commission_scope',
         ]);
 
         if ($statusFilter === 'verified') {
@@ -91,7 +95,30 @@ class AdminUserController extends Controller
             ->get()
             ->keyBy('teacher_id');
 
-        $teachers->getCollection()->transform(function ($teacher) use ($pupilSessionCounts, $reportsCountByTeacher) {
+        $completedPaidAppointments = Appointment::with('pupilPackage')
+            ->whereIn('teacher_id', $teacherIds)
+            ->where('status', 'completed')
+            ->whereNull('completion_voided_at')
+            ->where('is_trial', false)
+            ->where('is_promotional_zero_cash', false)
+            ->where('payment_status', 'paid')
+            ->get()
+            ->groupBy('teacher_id');
+
+        $partnerSharesByTeacher = PartnerCommissionEntry::whereIn('teacher_id', $teacherIds)
+            ->where('status', '!=', 'voided')
+            ->select(
+                'teacher_id',
+                DB::raw('count(distinct appointment_id) as partner_shared_sessions_count'),
+                DB::raw('sum(partner_amount) as partner_share_total_uzs')
+            )
+            ->groupBy('teacher_id')
+            ->get()
+            ->keyBy('teacher_id');
+
+        $calculator = app(MonetizationCalculator::class);
+
+        $teachers->getCollection()->transform(function ($teacher) use ($pupilSessionCounts, $reportsCountByTeacher, $completedPaidAppointments, $partnerSharesByTeacher, $calculator) {
             $teacher->unread_messages_count = SupportMessage::where('user_id', $teacher->id)
                 ->where('is_read_by_admin', false)
                 ->count();
@@ -116,6 +143,62 @@ class AdminUserController extends Controller
                 'poaching_risk' => $isHighRisk ? 'high' : ($distinctPupils >= 3 && $repeatRate < 25.0 ? 'monitor' : 'normal'),
                 'pending_reports_count' => $pendingReports,
                 'verified_reports_count' => $verifiedReports,
+            ];
+
+            $paidApts = $completedPaidAppointments->get($teacher->id, collect());
+            $totalGrossUzs = 0;
+            $totalTeacherEarningsUzs = 0;
+            $sameCenterSessionsCount = 0;
+            $sameCenterEarningsUzs = 0;
+
+            foreach ($paidApts as $apt) {
+                if ($apt->is_package_booking && $apt->pupilPackage) {
+                    $gross = $calculator->calculatePackageLessonGross($apt->pupilPackage, $apt);
+                    $breakdown = $calculator->calculateBreakdown(
+                        grossAmount: $gross,
+                        gatewayProvider: $apt->pupilPackage->gateway_provider ?: 'humo_p2p',
+                        gatewayFeeBps: $apt->pupilPackage->gateway_fee_bps,
+                    );
+                } else {
+                    $gross = (int) ($apt->gross_amount ?? $apt->price ?? 0);
+                    $useSafeDiscount = (
+                        $apt->discount_voucher_id !== null
+                        || ($apt->promo_code_id !== null && ($apt->promo_funding_mode ?? 'platform_funded') === 'platform_funded')
+                    ) && $apt->original_price !== null && (int) $apt->original_price > $gross;
+
+                    $breakdown = $useSafeDiscount
+                        ? $calculator->calculateSafeSingleLessonBreakdown(
+                            originalGross: (int) $apt->original_price,
+                            discountedGross: $gross,
+                            gatewayProvider: $apt->gateway_provider ?: 'humo_p2p',
+                            gatewayFeeBps: $apt->gateway_fee_bps,
+                        )
+                        : $calculator->calculateBreakdown(
+                            grossAmount: $gross,
+                            gatewayProvider: $apt->gateway_provider ?: 'humo_p2p',
+                            gatewayFeeBps: $apt->gateway_fee_bps,
+                        );
+                }
+
+                $totalGrossUzs += $gross;
+                $totalTeacherEarningsUzs += $breakdown['teacher_amount'];
+                if ($apt->is_same_center_session) {
+                    $sameCenterSessionsCount++;
+                    $sameCenterEarningsUzs += $breakdown['teacher_amount'];
+                }
+            }
+
+            $partnerShareRow = $partnerSharesByTeacher->get($teacher->id);
+
+            $teacher->earnings = [
+                'total_earnings_uzs' => $totalTeacherEarningsUzs,
+                'total_gross_uzs' => $totalGrossUzs,
+                'completed_paid_sessions_count' => $paidApts->count(),
+                'same_center_sessions_count' => $sameCenterSessionsCount,
+                'same_center_earnings_uzs' => $sameCenterEarningsUzs,
+                'independent_earnings_uzs' => max(0, $totalTeacherEarningsUzs - $sameCenterEarningsUzs),
+                'partner_shared_sessions_count' => $partnerShareRow ? (int) $partnerShareRow->partner_shared_sessions_count : 0,
+                'partner_share_total_uzs' => $partnerShareRow ? (int) $partnerShareRow->partner_share_total_uzs : 0,
             ];
 
             return $teacher;

@@ -167,6 +167,16 @@ class BookingService
                 gatewayProvider: $isPackageBooking ? 'wholesale_bundle' : 'humo_p2p',
             );
 
+            $verifiedTeacherCenterId = ($teacher->hasVerifiedLearningCenter() && $teacher->learningCenter?->isActive())
+                ? $teacher->learning_center_id
+                : null;
+            $verifiedPupilCenterId = ($pupil->hasVerifiedLearningCenter() && $pupil->learningCenter?->isActive())
+                ? $pupil->learning_center_id
+                : null;
+            $isSameCenterSession = $verifiedTeacherCenterId !== null
+                && $verifiedPupilCenterId !== null
+                && $verifiedTeacherCenterId === $verifiedPupilCenterId;
+
             $appointment = Appointment::create([
                 'teacher_id' => $teacher->id,
                 'pupil_id' => $pupil->id,
@@ -187,6 +197,9 @@ class BookingService
                 'pupil_package_id' => $pupilPackageId,
                 'is_package_booking' => $isPackageBooking,
                 'payment_status' => $isPackageBooking ? 'paid' : 'pending',
+                'teacher_learning_center_id' => $verifiedTeacherCenterId,
+                'pupil_learning_center_id' => $verifiedPupilCenterId,
+                'is_same_center_session' => $isSameCenterSession,
 
                 // Google fields intentionally empty for now
                 'google_event_id' => null,

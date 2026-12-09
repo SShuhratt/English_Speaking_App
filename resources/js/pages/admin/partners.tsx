@@ -31,6 +31,7 @@ import AdminPagination, { PaginationLink } from '@/components/AdminPagination';
 import {
     activatePassBatch,
     activateVoucherBatch,
+    bindMember,
     confirmRetailPass,
     destroyStaff,
     exportPayoutCsv,
@@ -44,11 +45,33 @@ import {
     storeVoucherBatch,
     syncCompletedAppointments,
     toggleStaffStatus,
+    unbindMember,
     updateMonetizationSettings,
     updatePartner,
+    verifyMember,
     voidUnstartedAppointment,
 } from '@/actions/App/Http/Controllers/AdminPartnerController';
 import { toast } from 'sonner';
+
+type CommissionScope = 'all_center_pupils' | 'all_center_teachers' | 'same_center_only';
+
+const COMMISSION_SCOPE_LABELS: Record<CommissionScope, string> = {
+    all_center_pupils: 'All center pupils (any teacher)',
+    all_center_teachers: 'All center teachers (any pupil)',
+    same_center_only: 'Same-center sessions only',
+};
+
+interface AffiliatedUser {
+    id: string;
+    full_name: string;
+    email: string;
+    phone_number?: string | null;
+    role: 'teacher' | 'pupil';
+    learning_center_id?: string | null;
+    learning_center_status: 'pending' | 'none' | 'self_reported' | 'verified' | 'other';
+    other_learning_center_name?: string | null;
+    learning_center_verified_at?: string | null;
+}
 
 interface PartnerOrg {
     id: string;
@@ -63,12 +86,16 @@ interface PartnerOrg {
     contact_email?: string | null;
     partner_code: string;
     commission_rate_bps: number;
+    commission_scope: CommissionScope;
     contract_number?: string | null;
     status: 'active' | 'paused' | 'terminated';
     attributions_count: number;
     voucher_batches_count: number;
     staff_memberships_count?: number;
     staff_memberships?: StaffMembership[];
+    affiliated_teachers_count?: number;
+    affiliated_pupils_count?: number;
+    affiliated_users?: AffiliatedUser[];
     accrued_balance_uzs?: number | null;
     paid_total_uzs?: number | null;
 }
@@ -229,6 +256,8 @@ interface PricingConfig {
 
 interface Props {
     partners: PartnerOrg[];
+    assignableTeachers?: AffiliatedUser[];
+    assignablePupils?: AffiliatedUser[];
     batches: VoucherBatch[];
     passBatches: PartnerPassBatchItem[];
     pendingRetailPasses: PartnerPassItem[];
@@ -257,6 +286,8 @@ const formatUzs = (amount: number | null | undefined): string =>
 
 export default function AdminPartners({
     partners,
+    assignableTeachers = [],
+    assignablePupils = [],
     batches,
     passBatches = [],
     pendingRetailPasses = [],
@@ -289,6 +320,13 @@ export default function AdminPartners({
         ? partners.find((p) => p.id === staffPartnerId) || null
         : null;
 
+    const [rosterPartnerId, setRosterPartnerId] = useState<string | null>(null);
+    const [bindRoleTab, setBindRoleTab] = useState<'teacher' | 'pupil'>('teacher');
+    const [bindUserId, setBindUserId] = useState('');
+    const rosterTargetPartner = rosterPartnerId
+        ? partners.find((p) => p.id === rosterPartnerId) || null
+        : null;
+
     const now = new Date();
     const [payoutYear, setPayoutYear] = useState(String(now.getFullYear()));
     const [payoutMonth, setPayoutMonth] = useState(String(now.getMonth() + 1));
@@ -304,6 +342,7 @@ export default function AdminPartners({
         contact_phone: '',
         contact_email: '',
         partner_code: '',
+        commission_scope: 'all_center_pupils' as CommissionScope,
         contract_number: '',
     });
 
@@ -359,6 +398,7 @@ export default function AdminPartners({
                     contact_phone: '',
                     contact_email: '',
                     partner_code: '',
+                    commission_scope: 'all_center_pupils',
                     contract_number: '',
                 });
             },
@@ -378,6 +418,53 @@ export default function AdminPartners({
                 onSuccess: () => toast.success(`Partner marked ${nextStatus}`),
             },
         );
+    };
+
+    const handleUpdateCommissionScope = (partner: PartnerOrg, scope: CommissionScope) => {
+        router.put(
+            updatePartner.url(partner.id),
+            { commission_scope: scope },
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success(`Share rule updated: ${COMMISSION_SCOPE_LABELS[scope]}`),
+                onError: () => toast.error('Could not update share rule'),
+            },
+        );
+    };
+
+    const handleBindMember = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!rosterTargetPartner || !bindUserId) return;
+        router.post(
+            bindMember.url(rosterTargetPartner.id),
+            { user_id: bindUserId },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success('Member bound and verified for this center');
+                    setBindUserId('');
+                },
+                onError: (errors) => toast.error(Object.values(errors)[0] || 'Could not bind member'),
+            },
+        );
+    };
+
+    const handleVerifyMember = (partnerId: string, userId: string) => {
+        router.patch(
+            verifyMember.url({ partner: partnerId, user: userId }),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => toast.success('Member affiliation verified'),
+            },
+        );
+    };
+
+    const handleUnbindMember = (partnerId: string, userId: string) => {
+        router.delete(unbindMember.url({ partner: partnerId, user: userId }), {
+            preserveScroll: true,
+            onSuccess: () => toast.success('Member unbound from center'),
+        });
     };
 
     const handleCreateBatch = (e: React.FormEvent) => {
@@ -757,6 +844,29 @@ export default function AdminPartners({
                                                 placeholder="+998 90 123 45 67"
                                             />
                                         </div>
+                                        <div className="md:col-span-2">
+                                            <Label>Share Calculation Rule (5% Scope) *</Label>
+                                            <select
+                                                value={partnerForm.commission_scope}
+                                                onChange={(e) =>
+                                                    setPartnerForm({
+                                                        ...partnerForm,
+                                                        commission_scope: e.target.value as CommissionScope,
+                                                    })
+                                                }
+                                                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                                            >
+                                                <option value="all_center_pupils">
+                                                    1. All sessions of this center&apos;s verified pupils (any teacher)
+                                                </option>
+                                                <option value="all_center_teachers">
+                                                    2. All sessions of this center&apos;s verified teachers (any pupil)
+                                                </option>
+                                                <option value="same_center_only">
+                                                    3. Only sessions between this center&apos;s verified teachers &amp; pupils
+                                                </option>
+                                            </select>
+                                        </div>
                                         <div className="flex items-end gap-2 md:col-span-3">
                                             <Button type="submit">Save Partner Center</Button>
                                             <Button type="button" variant="outline" onClick={() => setShowPartnerForm(false)}>
@@ -822,6 +932,32 @@ export default function AdminPartners({
                                                 </Button>
                                             </div>
 
+                                            <div className="flex flex-col gap-1.5 rounded-xl border bg-muted/30 p-2.5 text-xs">
+                                                <span className="font-semibold text-muted-foreground">
+                                                    Share Calculation Rule ({partner.commission_rate_bps / 100}%)
+                                                </span>
+                                                <select
+                                                    value={partner.commission_scope || 'all_center_pupils'}
+                                                    onChange={(e) =>
+                                                        handleUpdateCommissionScope(
+                                                            partner,
+                                                            e.target.value as CommissionScope,
+                                                        )
+                                                    }
+                                                    className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-xs font-medium text-foreground"
+                                                >
+                                                    <option value="all_center_pupils">
+                                                        All center pupils (any teacher)
+                                                    </option>
+                                                    <option value="all_center_teachers">
+                                                        All center teachers (any pupil)
+                                                    </option>
+                                                    <option value="same_center_only">
+                                                        Same-center teachers &amp; pupils only
+                                                    </option>
+                                                </select>
+                                            </div>
+
                                             <div className="flex flex-wrap gap-2">
                                                 <Button
                                                     size="sm"
@@ -853,6 +989,23 @@ export default function AdminPartners({
                                                     onClick={() => handleTogglePartnerStatus(partner)}
                                                 >
                                                     {partner.status === 'active' ? 'Pause Partner' : 'Activate Partner'}
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => {
+                                                        setRosterPartnerId(partner.id);
+                                                        setBindUserId('');
+                                                    }}
+                                                    className="gap-1.5"
+                                                >
+                                                    <Building2 className="h-3.5 w-3.5" />
+                                                    Teachers &amp; Pupils ({(partner.affiliated_teachers_count ?? 0) + (partner.affiliated_pupils_count ?? 0)})
+                                                    {(partner.affiliated_users?.filter((u) => u.learning_center_status === 'self_reported').length ?? 0) > 0 && (
+                                                        <span className="ml-1 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                                            {partner.affiliated_users?.filter((u) => u.learning_center_status === 'self_reported').length} pending
+                                                        </span>
+                                                    )}
                                                 </Button>
                                                 <Button
                                                     size="sm"
@@ -1772,6 +1925,166 @@ export default function AdminPartners({
                                     <Button type="submit">Save Staff Login</Button>
                                 </div>
                             </form>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+
+            {/* Center Teachers & Pupils Binding / Verification Modal */}
+            {rosterTargetPartner && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <Card className="max-h-[90vh] w-full max-w-2xl overflow-y-auto">
+                        <CardHeader>
+                            <div className="flex items-start justify-between gap-3">
+                                <div>
+                                    <CardTitle className="text-lg">
+                                        {rosterTargetPartner.name} — Teachers &amp; Students
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Bind existing teachers/students directly as verified or approve self-reported memberships. Active rule:{' '}
+                                        <strong>
+                                            {COMMISSION_SCOPE_LABELS[rosterTargetPartner.commission_scope || 'all_center_pupils']}
+                                        </strong>
+                                    </CardDescription>
+                                </div>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => setRosterPartnerId(null)}
+                                >
+                                    Close
+                                </Button>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="space-y-5">
+                            <form
+                                onSubmit={handleBindMember}
+                                className="space-y-3 rounded-2xl border bg-muted/30 p-4"
+                            >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <Label className="text-sm font-semibold">
+                                        Bind Existing Teacher or Student (Marks as Verified)
+                                    </Label>
+                                    <div className="flex gap-1.5">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant={bindRoleTab === 'teacher' ? 'default' : 'outline'}
+                                            onClick={() => {
+                                                setBindRoleTab('teacher');
+                                                setBindUserId('');
+                                            }}
+                                        >
+                                            Teachers ({assignableTeachers.length})
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant={bindRoleTab === 'pupil' ? 'default' : 'outline'}
+                                            onClick={() => {
+                                                setBindRoleTab('pupil');
+                                                setBindUserId('');
+                                            }}
+                                        >
+                                            Students ({assignablePupils.length})
+                                        </Button>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col gap-2 sm:flex-row">
+                                    <select
+                                        value={bindUserId}
+                                        onChange={(e) => setBindUserId(e.target.value)}
+                                        required
+                                        className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm"
+                                    >
+                                        <option value="">
+                                            Select {bindRoleTab === 'teacher' ? 'teacher' : 'student'}...
+                                        </option>
+                                        {(bindRoleTab === 'teacher' ? assignableTeachers : assignablePupils).map((u) => (
+                                            <option key={u.id} value={u.id}>
+                                                {u.full_name} ({u.email})
+                                                {u.learning_center_id === rosterTargetPartner.id
+                                                    ? u.learning_center_status === 'verified'
+                                                        ? ' — Verified here'
+                                                        : ' — Pending here'
+                                                    : u.other_learning_center_name
+                                                      ? ` — Other: ${u.other_learning_center_name}`
+                                                      : ''}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <Button type="submit" disabled={!bindUserId}>
+                                        Bind &amp; Verify
+                                    </Button>
+                                </div>
+                            </form>
+
+                            <div className="space-y-2">
+                                <h4 className="text-sm font-semibold">
+                                    Linked Members ({rosterTargetPartner.affiliated_users?.length ?? 0})
+                                </h4>
+                                {!rosterTargetPartner.affiliated_users?.length ? (
+                                    <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
+                                        No teachers or students are linked to this learning center yet.
+                                    </p>
+                                ) : (
+                                    <div className="divide-y rounded-2xl border">
+                                        {rosterTargetPartner.affiliated_users.map((member) => (
+                                            <div
+                                                key={member.id}
+                                                className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"
+                                            >
+                                                <div>
+                                                    <div className="flex items-center gap-2 font-semibold">
+                                                        <span>{member.full_name}</span>
+                                                        <Badge variant="outline" className="text-[11px] capitalize">
+                                                            {member.role}
+                                                        </Badge>
+                                                        {member.learning_center_status === 'verified' ? (
+                                                            <Badge className="bg-emerald-600 text-[11px] text-white">
+                                                                Verified
+                                                            </Badge>
+                                                        ) : (
+                                                            <Badge variant="secondary" className="bg-amber-100 text-[11px] text-amber-800">
+                                                                Pending verification
+                                                            </Badge>
+                                                        )}
+                                                    </div>
+                                                    <div className="text-xs text-muted-foreground">
+                                                        {member.email}
+                                                        {member.phone_number ? ` · ${member.phone_number}` : ''}
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                    {member.learning_center_status !== 'verified' && (
+                                                        <Button
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                handleVerifyMember(rosterTargetPartner.id, member.id)
+                                                            }
+                                                            className="h-8 gap-1 bg-emerald-600 text-white hover:bg-emerald-700"
+                                                        >
+                                                            <CheckCircle2 className="h-3.5 w-3.5" />
+                                                            Verify
+                                                        </Button>
+                                                    )}
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        onClick={() =>
+                                                            handleUnbindMember(rosterTargetPartner.id, member.id)
+                                                        }
+                                                        className="h-8 gap-1 text-red-600 hover:bg-red-50"
+                                                    >
+                                                        <Trash2 className="h-3.5 w-3.5" />
+                                                        Unbind
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </CardContent>
                     </Card>
                 </div>

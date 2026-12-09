@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Throwable;
 
@@ -84,6 +85,41 @@ class CreateNewUser implements CreatesNewUsers
 
         // Add role-specific validation rules
         $role = $input['role'] ?? null;
+
+        $partnerService = app(PartnerAttributionService::class);
+        $partnerCode = $input['partner_code']
+            ?? request()->query('partner')
+            ?? request()->input('partner_code')
+            ?? session(PartnerAttributionService::SESSION_KEY)
+            ?? $input['ref']
+            ?? request()->query('ref')
+            ?? request()->input('ref')
+            ?? session('referral_code');
+
+        $partnerOrg = $role === 'pupil' ? $partnerService->findActiveOrganizationByCode($partnerCode) : null;
+
+        if ($partnerOrg && empty($input['learning_center_choice'])) {
+            $input['learning_center_choice'] = 'partner';
+            $input['learning_center_id'] = $partnerOrg->id;
+        }
+
+        if (in_array($role, ['teacher', 'pupil'], true)) {
+            $rules['learning_center_choice'] = ['required', 'string', 'in:partner,other,none'];
+            $rules['learning_center_id'] = [
+                'nullable',
+                'required_if:learning_center_choice,partner',
+                'uuid',
+                Rule::exists('partner_organizations', 'id')->where(fn ($q) => $q->where('status', 'active')),
+            ];
+            $rules['other_learning_center_name'] = [
+                'nullable',
+                'required_if:learning_center_choice,other',
+                'string',
+                'min:2',
+                'max:150',
+            ];
+        }
+
         if ($role === 'teacher') {
             if (isset($input['price']) && is_string($input['price'])) {
                 $sanitizedPrice = preg_replace('/\D/', '', $input['price']);
@@ -126,6 +162,9 @@ class CreateNewUser implements CreatesNewUsers
             'certificate_files.*.max' => 'Certificate file size must not exceed 10MB.',
             'ielts_certificates.*.mimes' => 'Certificate file must be a PDF or image (PNG, JPG, JPEG, WEBP).',
             'ielts_certificates.*.max' => 'Certificate file size must not exceed 10MB.',
+            'learning_center_choice.required' => 'Please indicate whether you attend or work at a learning center (or select No).',
+            'learning_center_id.required_if' => 'Please select your learning center from the list.',
+            'other_learning_center_name.required_if' => 'Please enter the name of your learning center.',
         ];
 
         $validator = Validator::make($input, $rules, $messages);
@@ -172,17 +211,6 @@ class CreateNewUser implements CreatesNewUsers
             CertificateValidationService::assertValidCertificates($certsInput);
         }
 
-        $partnerService = app(PartnerAttributionService::class);
-        $partnerCode = $input['partner_code']
-            ?? request()->query('partner')
-            ?? request()->input('partner_code')
-            ?? session(PartnerAttributionService::SESSION_KEY)
-            ?? $input['ref']
-            ?? request()->query('ref')
-            ?? request()->input('ref')
-            ?? session('referral_code');
-
-        $partnerOrg = $role === 'pupil' ? $partnerService->findActiveOrganizationByCode($partnerCode) : null;
         $refCode = $partnerOrg ? null : ($input['ref'] ?? request()->query('ref') ?? request()->input('ref') ?? session('referral_code'));
         $referrer = ! empty($refCode) ? User::where('referral_code', strtoupper(trim((string) $refCode)))->first() : null;
 
@@ -193,6 +221,17 @@ class CreateNewUser implements CreatesNewUsers
             $certificates = $this->storeRegistrationCertificates($role, $disk, $input, $storedPaths);
 
             $user = DB::transaction(function () use ($input, $role, $referrer, $partnerOrg, $partnerService, $certificates) {
+                $lcChoice = $input['learning_center_choice'] ?? 'none';
+                $learningCenterId = $lcChoice === 'partner' ? ($input['learning_center_id'] ?? null) : null;
+                $learningCenterStatus = match ($lcChoice) {
+                    'partner' => 'self_reported',
+                    'other' => 'other',
+                    default => 'none',
+                };
+                $otherLearningCenterName = $lcChoice === 'other'
+                    ? trim((string) ($input['other_learning_center_name'] ?? ''))
+                    : null;
+
                 $user = User::create([
                     'name' => $input['name'],
                     'full_name' => $input['name'],
@@ -201,6 +240,9 @@ class CreateNewUser implements CreatesNewUsers
                     'role' => $role,
                     'gender' => $input['gender'] ?? 'prefer_not_to_say',
                     'referred_by_id' => $referrer?->id,
+                    'learning_center_id' => $learningCenterId,
+                    'learning_center_status' => in_array($role, ['pupil', 'teacher'], true) ? $learningCenterStatus : 'none',
+                    'other_learning_center_name' => $otherLearningCenterName,
                 ]);
 
                 $user->referral_code = GamificationService::generateReferralCode($user);

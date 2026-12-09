@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Appointment;
+use App\Models\PartnerOrganization;
 use App\Models\PupilPackage;
 use App\Models\SupportMessage;
 use App\Services\StreakService;
@@ -48,17 +49,26 @@ class HandleInertiaRequests extends Middleware
         $userShared = null;
 
         if ($user) {
+            $user->load('learningCenter:id,name,partner_code');
             if ($user->role === 'teacher') {
                 $user->load('teacherProfile');
             } elseif ($user->role === 'pupil') {
                 $user->load('pupilProfile');
             }
             $userArray = $user->toArray();
+            $userArray['needs_learning_center_selection'] = $user->needsLearningCenterSelection();
+            $userArray['is_learning_center_locked'] = $user->isLearningCenterLocked();
             if (! in_array($user->role, ['admin', 'partner'], true)) {
                 $userArray['streak_count'] = StreakService::calculateForUser($user);
             }
             $userShared = $userArray;
         }
+
+        $onboardingLearningCenters = ($user && $user->needsLearningCenterSelection())
+            ? PartnerOrganization::where('status', 'active')
+                ->orderBy('name')
+                ->get(['id', 'name', 'partner_code'])
+            : [];
 
         return [
             ...parent::share($request),
@@ -85,6 +95,7 @@ class HandleInertiaRequests extends Middleware
                     : 0,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'onboardingLearningCenters' => $onboardingLearningCenters,
             'google_register' => $request->session()->get('google_register'),
             'telegram_register' => $request->session()->get('telegram_register'),
             'integrations' => [

@@ -20,6 +20,7 @@ class PartnerCommissionEntry extends Model
         'partner_pass_id',
         'payout_id',
         'entry_source',
+        'commission_scope_applied',
         'meeting_started',
         'gross_lesson_value',
         'gateway_fee_bps',

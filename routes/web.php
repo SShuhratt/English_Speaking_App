@@ -166,6 +166,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/partners/{partner}/staff', [AdminPartnerController::class, 'storeStaff'])->name('partners.staff.store');
         Route::patch('/partner-staff/{membership}/toggle', [AdminPartnerController::class, 'toggleStaffStatus'])->name('partners.staff.toggle');
         Route::delete('/partner-staff/{membership}', [AdminPartnerController::class, 'destroyStaff'])->name('partners.staff.destroy');
+        Route::post('/partners/{partner}/members/bind', [AdminPartnerController::class, 'bindMember'])->name('partners.members.bind');
+        Route::patch('/partners/{partner}/members/{user}/verify', [AdminPartnerController::class, 'verifyMember'])->name('partners.members.verify');
+        Route::delete('/partners/{partner}/members/{user}', [AdminPartnerController::class, 'unbindMember'])->name('partners.members.unbind');
 
         Route::get('/promo-codes', [AdminPromoCodeController::class, 'index'])->name('promo-codes.index');
         Route::post('/promo-codes', [AdminPromoCodeController::class, 'store'])->name('promo-codes.store');

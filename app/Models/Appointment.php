@@ -49,6 +49,9 @@ class Appointment extends Model
         'partner_voucher_id',
         'promo_code_id',
         'promo_funding_mode',
+        'teacher_learning_center_id',
+        'pupil_learning_center_id',
+        'is_same_center_session',
         'discount_amount',
         'platform_subsidy_amount',
         'receipt_path',
@@ -76,6 +79,7 @@ class Appointment extends Model
         'discount_amount' => 'integer',
         'platform_subsidy_amount' => 'integer',
         'is_package_booking' => 'boolean',
+        'is_same_center_session' => 'boolean',
         'receipt_data' => 'array',
     ];
 
@@ -148,6 +152,21 @@ class Appointment extends Model
     public function partnerCommissionEntry()
     {
         return $this->hasOne(PartnerCommissionEntry::class, 'appointment_id');
+    }
+
+    public function partnerCommissionEntries()
+    {
+        return $this->hasMany(PartnerCommissionEntry::class, 'appointment_id');
+    }
+
+    public function teacherLearningCenter()
+    {
+        return $this->belongsTo(PartnerOrganization::class, 'teacher_learning_center_id');
+    }
+
+    public function pupilLearningCenter()
+    {
+        return $this->belongsTo(PartnerOrganization::class, 'pupil_learning_center_id');
     }
 
     public function materials()

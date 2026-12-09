@@ -28,6 +28,7 @@ class RegistrationPerformanceAndSafetyTest extends TestCase
             'password' => 'Password1',
             'password_confirmation' => 'Password1',
             'role' => 'teacher',
+            'learning_center_choice' => 'none',
             'age' => 28,
             'phone_number' => '+998901234567',
             'certificates' => [
@@ -57,6 +58,7 @@ class RegistrationPerformanceAndSafetyTest extends TestCase
             'password' => 'Password1',
             'password_confirmation' => 'Password1',
             'role' => 'pupil',
+            'learning_center_choice' => 'none',
             'age' => 18,
             'phone_number' => '+998901234567',
             'level' => 'beginner',
@@ -86,6 +88,7 @@ class RegistrationPerformanceAndSafetyTest extends TestCase
                 'password' => 'Password1',
                 'password_confirmation' => 'Password1',
                 'role' => 'teacher',
+                'learning_center_choice' => 'none',
                 'age' => 28,
                 'phone_number' => '+998901234567',
                 'certificates' => [
@@ -138,4 +141,3 @@ class RegistrationPerformanceAndSafetyTest extends TestCase
         $this->assertTrue(Cache::has($cacheKey2));
     }
 }
-
