@@ -11,6 +11,7 @@ use App\Services\CertificateValidationService;
 use App\Services\GamificationService;
 use App\Services\PartnerAttributionService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -250,6 +251,23 @@ class CreateNewUser implements CreatesNewUsers
                     $user->save();
 
                     session()->forget('telegram_register');
+                } elseif (session()->has('pending_tma_token')) {
+                    $tmaToken = (string) session()->pull('pending_tma_token');
+                    $handoff = Cache::pull("telegram_google_handoff:{$tmaToken}");
+
+                    if (is_array($handoff) && ! empty($handoff['telegram_chat_id'])) {
+                        $telegramChatId = (string) $handoff['telegram_chat_id'];
+                        $claimedElsewhere = User::where('telegram_chat_id', $telegramChatId)
+                            ->where('id', '!=', $user->id)
+                            ->exists();
+
+                        if (! $claimedElsewhere) {
+                            $user->telegram_chat_id = $telegramChatId;
+                            $user->telegram_username = $handoff['telegram_username'] ?? $user->telegram_username;
+                            $user->save();
+                            session(['tma_redirect_after_register' => true]);
+                        }
+                    }
                 }
 
                 if ($role === 'teacher') {

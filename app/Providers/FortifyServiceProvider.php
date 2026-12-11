@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\RegisterResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -41,6 +42,25 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        $this->app->singleton(RegisterResponse::class, function () {
+            return new class implements RegisterResponse
+            {
+                public function toResponse($request)
+                {
+                    if ($request->wantsJson()) {
+                        return response()->json(['two_factor' => false], 201);
+                    }
+
+                    if ($request->session()->pull('tma_redirect_after_register')) {
+                        return redirect()->route('telegram.google-connected')
+                            ->with('success', 'Your Google and Telegram accounts are now connected!');
+                    }
+
+                    return redirect()->intended(config('fortify.home', '/dashboard'));
+                }
+            };
+        });
     }
 
     /**

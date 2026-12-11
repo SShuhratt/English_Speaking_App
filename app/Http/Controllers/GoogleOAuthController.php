@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\GoogleOAuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Laravel\Socialite\Facades\Socialite;
 
 class GoogleOAuthController extends Controller
@@ -16,6 +17,18 @@ class GoogleOAuthController extends Controller
     public function redirect(Request $request)
     {
         $isCalendar = $request->boolean('calendar') || $request->has('connect_calendar');
+
+        if ($request->filled('tma_token')) {
+            $tmaToken = (string) $request->query('tma_token');
+            if (Cache::has("telegram_google_handoff:{$tmaToken}")) {
+                session([
+                    'pending_tma_token' => $tmaToken,
+                    'tma_force_account_login' => ! $isCalendar,
+                ]);
+            }
+        } else {
+            session()->forget(['pending_tma_token', 'tma_force_account_login']);
+        }
 
         if ($isCalendar) {
             return Socialite::driver('google')
@@ -51,6 +64,8 @@ class GoogleOAuthController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
             $user = Auth::user();
+            $tmaToken = session('pending_tma_token');
+            $forceTmaAccountLogin = (bool) $request->session()->pull('tma_force_account_login', false);
 
             $approvedScopes = $googleUser->approvedScopes ?? [];
             $hasCalendarScope = false;
@@ -61,9 +76,16 @@ class GoogleOAuthController extends Controller
                 }
             }
 
+            // A Telegram Mini App Google sign-in always authenticates the Gmail selected in OAuth,
+            // never reusing an unrelated stale session (e.g., Admin) that happened to be open in Chrome.
+            if ($user && $tmaToken && $forceTmaAccountLogin && ! $hasCalendarScope) {
+                Auth::logout();
+                $user = null;
+            }
+
             if (! $user) {
                 // Try to find existing user by email
-                $existingUser = User::where('email', $googleUser->getEmail())->first();
+                $existingUser = User::whereRaw('LOWER(email) = ?', [mb_strtolower((string) $googleUser->getEmail())])->first();
                 if ($existingUser) {
                     $refreshToken = $googleUser->refreshToken ?? $existingUser->google_refresh_token;
                     $isConnected = (bool) ($refreshToken && ($hasCalendarScope || $existingUser->google_connected));
@@ -92,7 +114,11 @@ class GoogleOAuthController extends Controller
 
                     $existingUser->update($updatePayload);
 
-                    Auth::login($existingUser);
+                    Auth::login($existingUser, remember: true);
+
+                    if ($tmaToken) {
+                        return $this->completeTmaHandoff($existingUser, (string) $tmaToken);
+                    }
 
                     return redirect()->intended(route('dashboard'))->with('success', 'Logged in with Google successfully.');
                 }
@@ -136,12 +162,49 @@ class GoogleOAuthController extends Controller
 
             $user->update($updatePayload);
 
+            if ($tmaToken) {
+                return $this->completeTmaHandoff($user, (string) $tmaToken);
+            }
+
             return redirect()->route('dashboard')->with('success', 'Google Calendar connected successfully.');
         } catch (\Exception $e) {
             $redirectRoute = Auth::check() ? 'dashboard' : 'login';
 
             return redirect()->route($redirectRoute)->with('error', 'Google authentication failed: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Attach the pending Telegram Mini App identity to an authenticated user and direct them back to Telegram.
+     */
+    protected function completeTmaHandoff(User $user, string $token)
+    {
+        session()->forget('pending_tma_token');
+        $handoff = Cache::pull("telegram_google_handoff:{$token}");
+
+        if (! is_array($handoff) || empty($handoff['telegram_chat_id'])) {
+            return redirect()->route('dashboard')->with('success', 'Logged in with Google successfully.');
+        }
+
+        $telegramChatId = (string) $handoff['telegram_chat_id'];
+        $telegramUsername = $handoff['telegram_username'] ?? null;
+
+        $claimedElsewhere = User::where('telegram_chat_id', $telegramChatId)
+            ->where('id', '!=', $user->id)
+            ->exists();
+
+        if ($claimedElsewhere) {
+            return redirect()->route('telegram.google-connected')
+                ->with('error', 'This Telegram account is already linked to a different ConvoMate account.');
+        }
+
+        $user->update([
+            'telegram_chat_id' => $telegramChatId,
+            'telegram_username' => $telegramUsername ?: $user->telegram_username,
+        ]);
+
+        return redirect()->route('telegram.google-connected')
+            ->with('success', 'Your Google and Telegram accounts are now connected!');
     }
 
     /**

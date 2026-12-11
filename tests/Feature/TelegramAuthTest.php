@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
+use Mockery;
 use Tests\TestCase;
 
 class TelegramAuthTest extends TestCase
@@ -447,5 +450,225 @@ class TelegramAuthTest extends TestCase
                 && $request['menu_button']['text'] === 'Practice Speaking'
                 && $request['menu_button']['web_app']['url'] === 'https://convomate.uz/tma';
         });
+    }
+
+    public function test_google_handoff_requires_valid_telegram_signature(): void
+    {
+        $this->postJson(route('telegram.google-handoff'), [
+            'initData' => 'auth_date='.time().'&hash=bad_hash&user={"id":555}',
+        ])->assertStatus(403);
+    }
+
+    public function test_google_handoff_links_existing_google_user_and_enables_tma_login(): void
+    {
+        $existingUser = User::factory()->create([
+            'email' => 'tma.existing.google@example.com',
+            'full_name' => 'Google Web User',
+            'telegram_chat_id' => null,
+        ]);
+
+        $initData = $this->generateValidInitData([
+            'auth_date' => time(),
+            'query_id' => 'AAHdF6IQAAAAAN0XohDhrOrc',
+            'user' => json_encode([
+                'id' => 77889900,
+                'first_name' => 'Tg',
+                'last_name' => 'Learner',
+                'username' => 'tglearner',
+            ]),
+        ]);
+
+        $handoffRes = $this->postJson(route('telegram.google-handoff'), [
+            'initData' => $initData,
+        ])->assertOk()->assertJson([
+            'status' => 'handoff',
+        ]);
+
+        $authUrl = $handoffRes->json('auth_url');
+        $this->assertStringContainsString('/auth/google?tma_token=', $authUrl);
+
+        // External browser follows /auth/google?tma_token=...
+        $this->get($authUrl)->assertRedirect();
+        $this->assertNotEmpty(session('pending_tma_token'));
+
+        // Mock Google OAuth callback returning existing user's Gmail
+        $googleUser = Mockery::mock(SocialiteUser::class);
+        $googleUser->shouldReceive('getId')->andReturn('google-uid-7788');
+        $googleUser->shouldReceive('getEmail')->andReturn('tma.existing.google@example.com');
+        $googleUser->shouldReceive('getName')->andReturn('Google Web User');
+        $googleUser->token = 'mock-access-token';
+        $googleUser->refreshToken = null;
+        $googleUser->expiresIn = 3600;
+        $googleUser->approvedScopes = ['openid', 'profile', 'email'];
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider = Mockery::mock());
+        $provider->shouldReceive('user')->andReturn($googleUser);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect(route('telegram.google-connected'));
+
+        $this->assertAuthenticatedAs($existingUser);
+        $existingUser->refresh();
+        $this->assertSame('77889900', $existingUser->telegram_chat_id);
+        $this->assertSame('tglearner', $existingUser->telegram_username);
+
+        // Completion page renders clean return-to-Telegram state
+        $this->get(route('telegram.google-connected'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('telegram/google-connected')
+                ->where('telegramLinked', true)
+                ->where('telegramUsername', 'tglearner')
+            );
+
+        // Separate Telegram WebView session now 1-tap authenticates cleanly
+        Auth::logout();
+        $this->postJson(route('telegram.auth'), [
+            'initData' => $initData,
+        ])->assertOk()->assertJson([
+            'status' => 'authenticated',
+            'user' => ['id' => $existingUser->id],
+        ]);
+    }
+
+    public function test_google_handoff_links_new_google_user_after_registration(): void
+    {
+        $initData = $this->generateValidInitData([
+            'auth_date' => time(),
+            'query_id' => 'AAHdF6IQAAAAAN0XohDhrOrc',
+            'user' => json_encode([
+                'id' => 66554433,
+                'first_name' => 'Brand',
+                'last_name' => 'New',
+                'username' => 'brandnewtg',
+            ]),
+        ]);
+
+        $handoffRes = $this->postJson(route('telegram.google-handoff'), [
+            'initData' => $initData,
+        ])->assertOk();
+
+        $this->get($handoffRes->json('auth_url'))->assertRedirect();
+
+        $googleUser = Mockery::mock(SocialiteUser::class);
+        $googleUser->shouldReceive('getId')->andReturn('google-uid-6655');
+        $googleUser->shouldReceive('getEmail')->andReturn('brand.new.tma@example.com');
+        $googleUser->shouldReceive('getName')->andReturn('Brand New');
+        $googleUser->token = 'mock-access-token';
+        $googleUser->refreshToken = 'mock-refresh-token';
+        $googleUser->expiresIn = 3600;
+        $googleUser->approvedScopes = ['openid', 'profile', 'email'];
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider = Mockery::mock());
+        $provider->shouldReceive('user')->andReturn($googleUser);
+
+        $this->get('/auth/google/callback')->assertRedirect(route('register'));
+        $this->assertNotEmpty(session('pending_tma_token'));
+        $this->assertNotEmpty(session('google_register'));
+
+        $this->post(route('register.store'), [
+            'role' => 'pupil',
+            'age' => 21,
+            'phone_number' => '+998901234567',
+            'level' => 'pre-intermediate',
+        ])->assertRedirect(route('telegram.google-connected'));
+
+        $created = User::where('email', 'brand.new.tma@example.com')->firstOrFail();
+        $this->assertSame('66554433', $created->telegram_chat_id);
+        $this->assertSame('brandnewtg', $created->telegram_username);
+        $this->assertNotNull($created->email_verified_at);
+    }
+
+    public function test_google_handoff_prevents_overwriting_telegram_claimed_by_another_account(): void
+    {
+        User::factory()->create([
+            'email' => 'owner@example.com',
+            'telegram_chat_id' => '99887766',
+        ]);
+
+        $otherGoogleUser = User::factory()->create([
+            'email' => 'other.google@example.com',
+            'telegram_chat_id' => null,
+        ]);
+
+        Cache::put('telegram_google_handoff:claimed-token', [
+            'telegram_chat_id' => '99887766',
+            'telegram_username' => 'claimed_handle',
+            'name' => 'Claimed',
+        ], now()->addMinutes(10));
+
+        session(['pending_tma_token' => 'claimed-token']);
+
+        $googleUser = Mockery::mock(SocialiteUser::class);
+        $googleUser->shouldReceive('getId')->andReturn('google-uid-other');
+        $googleUser->shouldReceive('getEmail')->andReturn('other.google@example.com');
+        $googleUser->shouldReceive('getName')->andReturn('Other Google');
+        $googleUser->token = 'mock-access-token';
+        $googleUser->refreshToken = null;
+        $googleUser->expiresIn = 3600;
+        $googleUser->approvedScopes = ['openid', 'profile', 'email'];
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider = Mockery::mock());
+        $provider->shouldReceive('user')->andReturn($googleUser);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect(route('telegram.google-connected'))
+            ->assertSessionHas('error');
+
+        $this->assertNull($otherGoogleUser->fresh()->telegram_chat_id);
+    }
+
+    public function test_google_handoff_ignores_stale_admin_browser_session_and_binds_selected_teacher(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'stale.admin@example.com',
+            'telegram_chat_id' => null,
+        ]);
+
+        $teacher = User::factory()->create([
+            'role' => 'teacher',
+            'email' => 'intended.teacher@example.com',
+            'telegram_chat_id' => null,
+        ]);
+
+        $initData = $this->generateValidInitData([
+            'auth_date' => time(),
+            'query_id' => 'AAHdF6IQAAAAAN0XohDhrOrc',
+            'user' => json_encode([
+                'id' => 44556677,
+                'first_name' => 'Teacher',
+                'last_name' => 'Tg',
+                'username' => 'intendedteacher',
+            ]),
+        ]);
+
+        // Chrome happens to have an existing Admin session open while starting TMA handoff
+        $this->actingAs($admin);
+
+        $handoffRes = $this->postJson(route('telegram.google-handoff'), [
+            'initData' => $initData,
+        ])->assertOk();
+
+        $this->get($handoffRes->json('auth_url'))->assertRedirect();
+
+        $googleUser = Mockery::mock(SocialiteUser::class);
+        $googleUser->shouldReceive('getId')->andReturn('google-uid-teacher');
+        $googleUser->shouldReceive('getEmail')->andReturn('intended.teacher@example.com');
+        $googleUser->shouldReceive('getName')->andReturn('Intended Teacher');
+        $googleUser->token = 'mock-access-token';
+        $googleUser->refreshToken = null;
+        $googleUser->expiresIn = 3600;
+        $googleUser->approvedScopes = ['openid', 'profile', 'email'];
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider = Mockery::mock());
+        $provider->shouldReceive('user')->andReturn($googleUser);
+
+        $this->get('/auth/google/callback')
+            ->assertRedirect(route('telegram.google-connected'));
+
+        $this->assertAuthenticatedAs($teacher);
+        $this->assertSame('44556677', $teacher->fresh()->telegram_chat_id);
+        $this->assertNull($admin->fresh()->telegram_chat_id);
     }
 }

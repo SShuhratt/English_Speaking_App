@@ -100,8 +100,20 @@ export function useTelegramWebApp() {
         const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
         const isAuthOrOnboardingPath = currentPath === '/tma' || currentPath === '/login' || currentPath === '/register' || currentPath === '/';
 
-        if (!authAttemptedRef.current && (webApp.initData !== lastAuthedHash || isAuthOrOnboardingPath)) {
-            authAttemptedRef.current = true;
+        let needsOnboarding = false;
+        let checkingAuth = false;
+        let lastCheckAt = 0;
+
+        const runTelegramAuth = () => {
+            if (checkingAuth) {
+                return;
+            }
+            const now = Date.now();
+            if (now - lastCheckAt < 1200) {
+                return;
+            }
+            checkingAuth = true;
+            lastCheckAt = now;
 
             const csrfToken = document
                 .querySelector('meta[name="csrf-token"]')
@@ -132,6 +144,7 @@ export function useTelegramWebApp() {
                     }
 
                     if (data.status === 'authenticated' || data.status === 'linked') {
+                        needsOnboarding = false;
                         try {
                             sessionStorage.setItem(sessionAuthKey, webApp.initData);
                         } catch {
@@ -142,6 +155,7 @@ export function useTelegramWebApp() {
                             window.location.href = data.redirect || '/dashboard';
                         }
                     } else if (data.status === 'needs_onboarding' || data.status === 'needs_registration') {
+                        needsOnboarding = true;
                         try {
                             sessionStorage.removeItem(sessionAuthKey);
                         } catch {
@@ -155,11 +169,32 @@ export function useTelegramWebApp() {
                 })
                 .catch(() => {
                     // Fail gracefully without blocking web navigation
+                })
+                .finally(() => {
+                    checkingAuth = false;
                 });
+        };
+
+        if (!authAttemptedRef.current && (webApp.initData !== lastAuthedHash || isAuthOrOnboardingPath)) {
+            authAttemptedRef.current = true;
+            runTelegramAuth();
         }
+
+        // When returning from external-browser Google OAuth to the Telegram Mini App,
+        // automatically re-check whether this Telegram account was just linked.
+        const handleResumeCheck = () => {
+            if (currentPath === '/tma' && needsOnboarding && document.visibilityState !== 'hidden') {
+                runTelegramAuth();
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleResumeCheck);
+        window.addEventListener('focus', handleResumeCheck);
 
         return () => {
             document.removeEventListener('click', handleLinkClick, true);
+            document.removeEventListener('visibilitychange', handleResumeCheck);
+            window.removeEventListener('focus', handleResumeCheck);
             try {
                 webApp.BackButton?.offClick?.(handleBackClick);
             } catch {

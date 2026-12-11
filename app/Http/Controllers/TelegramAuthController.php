@@ -34,7 +34,79 @@ class TelegramAuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return Inertia::render('telegram/welcome');
+        return Inertia::render('telegram/welcome', [
+            'botUsername' => (string) config('services.telegram.bot_username', 'EnglishSpeakingBot'),
+        ]);
+    }
+
+    /**
+     * Issue a signed handoff token so Google OAuth can run safely in the system browser
+     * and automatically attach the user's Telegram account back to the Mini App.
+     */
+    public function googleHandoff(Request $request): JsonResponse
+    {
+        $request->validate([
+            'initData' => ['required', 'string'],
+        ]);
+
+        $validated = $this->telegramWebAppService->validateInitData($request->input('initData'));
+
+        if (! $validated || empty($validated['user']['id'])) {
+            return response()->json([
+                'error' => 'Invalid or expired Telegram signature.',
+            ], 403);
+        }
+
+        $telegramUser = $validated['user'];
+        $telegramId = (string) $telegramUser['id'];
+        $telegramUsername = $telegramUser['username'] ?? null;
+        $firstName = $telegramUser['first_name'] ?? '';
+        $lastName = $telegramUser['last_name'] ?? '';
+        $fullName = trim("{$firstName} {$lastName}");
+
+        $existing = User::where('telegram_chat_id', $telegramId)->first();
+        if ($existing) {
+            if ($telegramUsername && $existing->telegram_username !== $telegramUsername) {
+                $existing->update(['telegram_username' => $telegramUsername]);
+            }
+
+            Auth::login($existing, remember: true);
+            $request->session()->regenerate();
+
+            return response()->json([
+                'status' => 'authenticated',
+                'redirect' => $this->createOneTimeLoginUrl($existing),
+            ]);
+        }
+
+        $token = Str::random(48);
+        Cache::put("telegram_google_handoff:{$token}", [
+            'telegram_chat_id' => $telegramId,
+            'telegram_username' => $telegramUsername,
+            'name' => ! empty($fullName) ? $fullName : ($telegramUsername ?? 'Telegram User'),
+        ], now()->addMinutes(15));
+
+        return response()->json([
+            'status' => 'handoff',
+            'auth_url' => route('google.redirect', ['tma_token' => $token]),
+        ]);
+    }
+
+    /**
+     * Post-OAuth completion screen shown in the external browser after linking Telegram.
+     */
+    public function googleConnected(Request $request): InertiaResponse
+    {
+        $user = Auth::user();
+
+        return Inertia::render('telegram/google-connected', [
+            'botUsername' => (string) config('services.telegram.bot_username', 'EnglishSpeakingBot'),
+            'telegramLinked' => (bool) ($user?->telegram_chat_id),
+            'telegramUsername' => $user?->telegram_username,
+            'userEmail' => $user?->email,
+            'error' => $request->session()->get('error'),
+            'success' => $request->session()->get('success'),
+        ]);
     }
 
     /**

@@ -85,6 +85,8 @@ Route::post('/pay/{type}/{id}/receipt', [PaymentLinkController::class, 'uploadRe
 Route::get('/tma', [TelegramAuthController::class, 'entry'])->name('telegram.tma');
 Route::get('/telegram/token/{token}', [TelegramAuthController::class, 'consumeToken'])->name('telegram.consume-token');
 Route::post('/telegram/auth', [TelegramAuthController::class, 'auth'])->name('telegram.auth');
+Route::post('/telegram/google-handoff', [TelegramAuthController::class, 'googleHandoff'])->name('telegram.google-handoff');
+Route::get('/telegram/google-connected', [TelegramAuthController::class, 'googleConnected'])->name('telegram.google-connected');
 Route::post('/telegram/send-link-code', [TelegramAuthController::class, 'sendLinkCode'])->name('telegram.send-link-code');
 Route::post('/telegram/verify-link-code', [TelegramAuthController::class, 'verifyLinkCode'])->name('telegram.verify-link-code');
 Route::post('/telegram/quick-register', [TelegramAuthController::class, 'quickRegister'])->name('telegram.quick-register');
@@ -278,7 +280,7 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/credential/{id}', [GamificationController::class, 'showCredential'])->name('credential.show');
 
-Route::get('/auth/google', [GoogleOAuthController::class, 'redirect']);
-Route::get('/auth/google/callback', [GoogleOAuthController::class, 'callback']);
+Route::get('/auth/google', [GoogleOAuthController::class, 'redirect'])->name('google.redirect');
+Route::get('/auth/google/callback', [GoogleOAuthController::class, 'callback'])->name('google.callback');
 
 require __DIR__.'/settings.php';

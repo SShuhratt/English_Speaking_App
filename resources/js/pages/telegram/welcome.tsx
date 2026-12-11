@@ -8,11 +8,23 @@ import '@/types/telegram.d';
 import convomateLogo from '../../../images/logo-nz.png';
 import convomateRays from '../../../images/logo-nz-rays.png';
 
-export default function TelegramWelcome() {
+interface TelegramWelcomeProps {
+    botUsername?: string;
+}
+
+export default function TelegramWelcome({
+    botUsername = 'EnglishSpeakingBot',
+}: TelegramWelcomeProps) {
     const [activeTab, setActiveTab] = useState<'register' | 'link'>('register');
     const [telegramName, setTelegramName] = useState<string>('');
     const [telegramUsername, setTelegramUsername] = useState<string>('');
     const [initData, setInitData] = useState<string>('');
+
+    // Google handoff state
+    const [googleLoading, setGoogleLoading] = useState<boolean>(false);
+    const [googleError, setGoogleError] = useState<string>('');
+    const [googleHandoffUrl, setGoogleHandoffUrl] = useState<string | null>(null);
+    const [checkingReturn, setCheckingReturn] = useState<boolean>(false);
 
     // Quick Sign-Up state
     const [name, setName] = useState<string>('');
@@ -195,6 +207,106 @@ export default function TelegramWelcome() {
         }
     };
 
+    const openExternalGoogleUrl = (url: string) => {
+        const webApp = window.Telegram?.WebApp;
+        if (webApp?.openLink) {
+            webApp.openLink(url, { try_instant_view: false });
+        } else {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    };
+
+    const handleContinueWithGoogle = async () => {
+        setGoogleError('');
+
+        if (!initData) {
+            window.location.href = '/auth/google';
+            return;
+        }
+
+        setGoogleLoading(true);
+
+        try {
+            const res = await fetch('/telegram/google-handoff', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ initData }),
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                setGoogleError(data.error || 'Could not start Google sign-in. Please try again.');
+                setGoogleLoading(false);
+                return;
+            }
+
+            if (data.status === 'authenticated' && data.redirect) {
+                try {
+                    sessionStorage.removeItem('convomate_tma_auth_hash');
+                } catch {
+                    // Ignore storage restrictions
+                }
+                window.location.href = data.redirect;
+                return;
+            }
+
+            if (data.auth_url) {
+                setGoogleHandoffUrl(data.auth_url);
+                openExternalGoogleUrl(data.auth_url);
+            }
+        } catch {
+            setGoogleError('Network error starting Google sign-in. Please try again.');
+        } finally {
+            setGoogleLoading(false);
+        }
+    };
+
+    const handleCheckGoogleReturn = async () => {
+        if (!initData) {
+            return;
+        }
+
+        setCheckingReturn(true);
+        setGoogleError('');
+
+        try {
+            const res = await fetch('/telegram/auth', {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ initData }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok && (data.status === 'authenticated' || data.status === 'linked') && data.redirect) {
+                try {
+                    sessionStorage.removeItem('convomate_tma_auth_hash');
+                } catch {
+                    // Ignore storage restrictions
+                }
+                window.location.href = data.redirect;
+                return;
+            }
+
+            setGoogleError('Still waiting — finish signing in with Google in your browser first, then tap Continue.');
+        } catch {
+            setGoogleError('Network error. Please try again.');
+        } finally {
+            setCheckingReturn(false);
+        }
+    };
+
     const levels = [
         { id: 'beginner', label: 'Beginner (A1-A2)' },
         { id: 'pre-intermediate', label: 'Intermediate (B1-B2)' },
@@ -243,8 +355,8 @@ export default function TelegramWelcome() {
                             <span className="font-semibold">Visiting outside Telegram?</span>
                             <span>
                                 This page is designed for the Telegram Mini App. Open it via{' '}
-                                <a href="https://t.me/EnglishSpeakingBot" target="_blank" rel="noopener noreferrer" className="font-bold underline hover:text-sky-700">
-                                    @EnglishSpeakingBot
+                                <a href={`https://t.me/${botUsername}`} target="_blank" rel="noopener noreferrer" className="font-bold underline hover:text-sky-700">
+                                    @{botUsername}
                                 </a>{' '}
                                 or continue using our{' '}
                                 <a href="/login" className="underline font-bold hover:text-sky-700">
@@ -539,6 +651,87 @@ export default function TelegramWelcome() {
                             )}
                         </div>
                     )}
+
+                    {/* Optional Google Sign-In (opens safely in system browser inside Telegram) */}
+                    <div className="mt-5 pt-4 border-t border-border/70 space-y-3">
+                        <div className="relative flex items-center">
+                            <div className="flex-grow border-t border-border/70"></div>
+                            <span className="mx-3 flex-shrink text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                Or continue with
+                            </span>
+                            <div className="flex-grow border-t border-border/70"></div>
+                        </div>
+
+                        {googleError && (
+                            <div className="p-2.5 text-xs rounded-xl bg-destructive/10 text-destructive border border-destructive/20 font-medium">
+                                {googleError}
+                            </div>
+                        )}
+
+                        {googleHandoffUrl && (
+                            <div className="rounded-xl border border-emerald-500/25 bg-emerald-50/70 dark:bg-emerald-950/30 p-3 text-xs space-y-2.5">
+                                <p className="font-medium text-emerald-950 dark:text-emerald-100">
+                                    Complete Google Sign-In in your browser, then return here — ConvoMate will connect automatically.
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        disabled={checkingReturn}
+                                        onClick={handleCheckGoogleReturn}
+                                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                                    >
+                                        {checkingReturn && <Spinner />}
+                                        Continue to ConvoMate
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => openExternalGoogleUrl(googleHandoffUrl)}
+                                        className="text-xs cursor-pointer"
+                                    >
+                                        Reopen Browser
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+
+                        <button
+                            type="button"
+                            disabled={googleLoading}
+                            onClick={handleContinueWithGoogle}
+                            className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-input bg-background px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-all hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {googleLoading ? (
+                                <Spinner />
+                            ) : (
+                                <svg
+                                    className="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M21.35,11.1H12v2.7h5.38c-0.24,1.28 -0.96,2.37 -2.04,3.1l3.18,2.48c1.86,-1.72 2.93,-4.25 2.93,-7.22C21.45,11.77 21.41,11.41 21.35,11.1z"
+                                        fill="#4285f4"
+                                    />
+                                    <path
+                                        d="M12,20.62c2.6,0 4.78,-0.86 6.37,-2.34l-3.18,-2.48c-0.88,0.59 -2.01,0.94 -3.19,0.94c-2.45,0 -4.53,-1.66 -5.27,-3.9L3.48,16.27c1.61,3.19 4.91,5.35 8.52,5.35z"
+                                        fill="#34a853"
+                                    />
+                                    <path
+                                        d="M6.73,12.84c-0.19,-0.57 -0.3,-1.18 -0.3,-1.81s0.11,-1.24 0.3,-1.81L3.48,6.48C2.75,7.93 2.33,9.57 2.33,11.03c0,1.46 0.42,3.1 1.15,4.55L6.73,12.84z"
+                                        fill="#fbbc05"
+                                    />
+                                    <path
+                                        d="M12,5.92c1.41,0 2.68,0.49 3.68,1.44l2.76,-2.76C16.77,3.1 14.6,2.38 12,2.38C8.39,2.38 5.09,4.54 3.48,7.73l3.25,2.51c0.74,-2.24 2.82,-3.9 5.27,-3.9z"
+                                        fill="#ea4335"
+                                    />
+                                </svg>
+                            )}
+                            Continue with Google
+                        </button>
+                    </div>
                 </div>
 
                 {/* Footer terms */}
