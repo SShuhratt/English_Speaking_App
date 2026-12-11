@@ -2,8 +2,10 @@
 
 use App\Http\Middleware\CapturePartnerAttribution;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureMonetizationFeatureEnabled;
 use App\Http\Middleware\EnsurePartner;
 use App\Http\Middleware\EnsurePupil;
+use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureTeacher;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -35,6 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'pupil' => EnsurePupil::class,
             'admin' => EnsureAdmin::class,
             'partner' => EnsurePartner::class,
+            'super_admin' => EnsureSuperAdmin::class,
+            'monetization.feature' => EnsureMonetizationFeatureEnabled::class,
         ]);
 
         $middleware->web(append: [

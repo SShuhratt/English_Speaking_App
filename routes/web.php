@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminManagementController;
 use App\Http\Controllers\AdminOffPlatformReportController;
 use App\Http\Controllers\AdminOverviewController;
 use App\Http\Controllers\AdminPartnerController;
@@ -151,18 +152,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/partners', [AdminPartnerController::class, 'index'])->name('partners.index');
         Route::post('/partners', [AdminPartnerController::class, 'storePartner'])->name('partners.store');
         Route::put('/partners/{partner}', [AdminPartnerController::class, 'updatePartner'])->name('partners.update');
-        Route::post('/partners/{partner}/voucher-batches', [AdminPartnerController::class, 'storeVoucherBatch'])->name('partners.batches.store');
-        Route::post('/partner-batches/{batch}/activate', [AdminPartnerController::class, 'activateVoucherBatch'])->name('partners.batches.activate');
+        Route::post('/partners/{partner}/voucher-batches', [AdminPartnerController::class, 'storeVoucherBatch'])
+            ->middleware('monetization.feature:prepaid_vouchers')
+            ->name('partners.batches.store');
+        Route::post('/partner-batches/{batch}/activate', [AdminPartnerController::class, 'activateVoucherBatch'])
+            ->middleware('monetization.feature:prepaid_vouchers')
+            ->name('partners.batches.activate');
         Route::post('/partners/sync-completed', [AdminPartnerController::class, 'syncCompletedAppointments'])->name('partners.sync-completed');
         Route::post('/appointments/{appointment}/void-no-show', [AdminPartnerController::class, 'voidUnstartedAppointment'])->name('appointments.void-no-show');
         Route::post('/partner-payouts/generate', [AdminPartnerController::class, 'generatePayouts'])->name('partners.payouts.generate');
         Route::post('/partner-payouts/{payout}/mark-paid', [AdminPartnerController::class, 'markPayoutPaid'])->name('partners.payouts.mark-paid');
         Route::get('/partner-payouts/{payout}/export-csv', [AdminPartnerController::class, 'exportPayoutCsv'])->name('partners.payouts.export-csv');
-        Route::post('/partner-settings', [AdminPartnerController::class, 'updateMonetizationSettings'])->name('partners.settings.update');
-        Route::post('/partners/{partner}/pass-batches', [AdminPartnerController::class, 'storePassBatch'])->name('partners.pass-batches.store');
-        Route::post('/partner-pass-batches/{batch}/activate', [AdminPartnerController::class, 'activatePassBatch'])->name('partners.pass-batches.activate');
-        Route::post('/partner-passes/{partnerPass}/confirm', [AdminPartnerController::class, 'confirmRetailPass'])->name('partners.passes.confirm');
-        Route::post('/partner-passes/{partnerPass}/reject', [AdminPartnerController::class, 'rejectRetailPass'])->name('partners.passes.reject');
+        Route::post('/partner-settings', [AdminPartnerController::class, 'updateMonetizationSettings'])
+            ->middleware('monetization.feature:partner_pass')
+            ->name('partners.settings.update');
+        Route::post('/partners/{partner}/pass-batches', [AdminPartnerController::class, 'storePassBatch'])
+            ->middleware('monetization.feature:partner_pass')
+            ->name('partners.pass-batches.store');
+        Route::post('/partner-pass-batches/{batch}/activate', [AdminPartnerController::class, 'activatePassBatch'])
+            ->middleware('monetization.feature:partner_pass')
+            ->name('partners.pass-batches.activate');
+        Route::post('/partner-passes/{partnerPass}/confirm', [AdminPartnerController::class, 'confirmRetailPass'])
+            ->middleware('monetization.feature:partner_pass')
+            ->name('partners.passes.confirm');
+        Route::post('/partner-passes/{partnerPass}/reject', [AdminPartnerController::class, 'rejectRetailPass'])
+            ->middleware('monetization.feature:partner_pass')
+            ->name('partners.passes.reject');
         Route::post('/partners/{partner}/staff', [AdminPartnerController::class, 'storeStaff'])->name('partners.staff.store');
         Route::patch('/partner-staff/{membership}/toggle', [AdminPartnerController::class, 'toggleStaffStatus'])->name('partners.staff.toggle');
         Route::delete('/partner-staff/{membership}', [AdminPartnerController::class, 'destroyStaff'])->name('partners.staff.destroy');
@@ -172,6 +187,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/promo-codes/{promoCode}/toggle', [AdminPromoCodeController::class, 'toggle'])->name('promo-codes.toggle');
         Route::post('/promo-codes/{promoCode}/share', [AdminPromoCodeController::class, 'share'])->name('promo-codes.share');
         Route::delete('/promo-codes/{promoCode}', [AdminPromoCodeController::class, 'destroy'])->name('promo-codes.destroy');
+
+        Route::middleware('super_admin')->group(function () {
+            Route::get('/admins', [AdminManagementController::class, 'index'])->name('admins.index');
+            Route::post('/admins', [AdminManagementController::class, 'store'])->name('admins.store');
+            Route::delete('/admins/{user}', [AdminManagementController::class, 'destroy'])->name('admins.destroy');
+        });
     });
 
     // Partner Portal Routes
@@ -230,9 +251,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/progress', [PupilProgressController::class, 'index'])->name('progress.index');
         Route::post('/progress/goal', [PupilProgressController::class, 'updateGoal'])->name('progress.goal');
         Route::post('/partner-code', [PartnerAttributionController::class, 'applyCode'])->name('partner-code.apply');
-        Route::post('/partner-pass/redeem', [PartnerPassController::class, 'redeemCode'])->name('partner-pass.redeem');
-        Route::post('/partner-pass/purchase', [PartnerPassController::class, 'purchaseRetail'])->name('partner-pass.purchase');
-        Route::post('/partner-pass/{partnerPass}/receipt', [PartnerPassController::class, 'uploadReceipt'])->name('partner-pass.receipt');
+        Route::middleware('monetization.feature:partner_pass')->group(function () {
+            Route::post('/partner-pass/redeem', [PartnerPassController::class, 'redeemCode'])->name('partner-pass.redeem');
+            Route::post('/partner-pass/purchase', [PartnerPassController::class, 'purchaseRetail'])->name('partner-pass.purchase');
+            Route::post('/partner-pass/{partnerPass}/receipt', [PartnerPassController::class, 'uploadReceipt'])->name('partner-pass.receipt');
+        });
     });
 
     // Speaking & Matchmaking Routes (only for Pupils)

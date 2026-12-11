@@ -448,4 +448,85 @@ class TelegramAuthTest extends TestCase
                 && $request['menu_button']['web_app']['url'] === 'https://convomate.uz/tma';
         });
     }
+
+    public function test_tma_session_inherits_super_admin_access_and_monetization_hardening(): void
+    {
+        $superAdmin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'shuhratodilbekov513@gmail.com',
+            'telegram_chat_id' => '998877661',
+        ]);
+
+        $regularAdmin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'other.admin@example.com',
+            'telegram_chat_id' => '998877662',
+        ]);
+
+        $pupil = User::factory()->create([
+            'role' => 'pupil',
+            'telegram_chat_id' => '998877663',
+        ]);
+
+        // Super-Admin logs in through TMA /telegram/auth -> consumeToken
+        $superInitData = $this->generateValidInitData([
+            'auth_date' => time(),
+            'query_id' => 'AAHdF6IQAAAAAN0XohDhrOrc',
+            'user' => json_encode(['id' => 998877661, 'first_name' => 'Shuhrat']),
+        ]);
+
+        $authResponse = $this->postJson(route('telegram.auth'), ['initData' => $superInitData]);
+        $authResponse->assertOk()->assertJson(['status' => 'authenticated']);
+
+        $this->get($authResponse->json('redirect'))->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($superAdmin);
+
+        $this->get(route('admin.admins.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/admins')
+                ->where('auth.is_super_admin', true)
+            );
+
+        $this->get(route('admin.partners.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/partners')
+                ->where('partnerPassEnabled', false)
+                ->where('prepaidVouchersEnabled', false)
+                ->where('batches', [])
+                ->where('passBatches', [])
+                ->where('pendingRetailPasses', [])
+                ->where('pricingConfig', null)
+            );
+
+        // Regular admin logging in through TMA gets 403 on Super-Admin route
+        Auth::logout();
+        $regularInitData = $this->generateValidInitData([
+            'auth_date' => time(),
+            'query_id' => 'AAHdF6IQAAAAAN0XohDhrOrd',
+            'user' => json_encode(['id' => 998877662, 'first_name' => 'Admin']),
+        ]);
+        $regAuthResponse = $this->postJson(route('telegram.auth'), ['initData' => $regularInitData]);
+        $regAuthResponse->assertOk();
+        $this->get($regAuthResponse->json('redirect'))->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($regularAdmin);
+        $this->get(route('admin.admins.index'))->assertStatus(403);
+
+        // Pupil logging in through TMA gets 403 on disabled Partner Pass & Super-Admin routes
+        Auth::logout();
+        $pupilInitData = $this->generateValidInitData([
+            'auth_date' => time(),
+            'query_id' => 'AAHdF6IQAAAAAN0XohDhrOre',
+            'user' => json_encode(['id' => 998877663, 'first_name' => 'Pupil']),
+        ]);
+        $pupilAuthResponse = $this->postJson(route('telegram.auth'), ['initData' => $pupilInitData]);
+        $pupilAuthResponse->assertOk();
+        $this->get($pupilAuthResponse->json('redirect'))->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($pupil);
+
+        $this->postJson(route('pupil.partner-pass.purchase'))->assertStatus(403);
+        $this->postJson(route('pupil.partner-pass.redeem'), ['pass_code' => 'PASS-TMA123'])->assertStatus(403);
+        $this->get(route('admin.admins.index'))->assertStatus(403);
+    }
 }

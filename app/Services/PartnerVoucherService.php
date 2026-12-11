@@ -31,6 +31,12 @@ class PartnerVoucherService
      */
     public function createBatch(PartnerOrganization $partner, array $data): PartnerVoucherBatch
     {
+        if (! config('monetization.prepaid_vouchers_enabled', false)) {
+            throw ValidationException::withMessages([
+                'voucher_code' => ['Prepaid partner vouchers are currently disabled.'],
+            ]);
+        }
+
         $minDiscount = (int) config('monetization.voucher_min_wholesale_discount_percent', 10);
         $maxDiscount = (int) config('monetization.voucher_max_wholesale_discount_percent', 15);
         $discountPercent = max($minDiscount, min($maxDiscount, (int) ($data['wholesale_discount_percent'] ?? 15)));
@@ -76,6 +82,12 @@ class PartnerVoucherService
      */
     public function activatePaidBatch(PartnerVoucherBatch $batch): int
     {
+        if (! config('monetization.prepaid_vouchers_enabled', false)) {
+            throw ValidationException::withMessages([
+                'voucher_code' => ['Prepaid partner vouchers are currently disabled.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($batch) {
             $locked = PartnerVoucherBatch::lockForUpdate()->findOrFail($batch->id);
 
@@ -111,6 +123,12 @@ class PartnerVoucherService
         int $lessonPrice,
         bool $isTrial = false,
     ): PartnerVoucher {
+        if (! config('monetization.prepaid_vouchers_enabled', false)) {
+            throw ValidationException::withMessages([
+                'voucher_code' => ['Prepaid partner vouchers are currently disabled.'],
+            ]);
+        }
+
         $normalized = strtoupper(trim($code));
 
         /** @var PartnerVoucher|null $voucher */
@@ -181,6 +199,12 @@ class PartnerVoucherService
      */
     public function redeemForAppointment(PartnerVoucher $voucher, User $pupil, Appointment $appointment): PartnerVoucher
     {
+        if (! config('monetization.prepaid_vouchers_enabled', false)) {
+            throw ValidationException::withMessages([
+                'voucher_code' => ['Prepaid partner vouchers are currently disabled.'],
+            ]);
+        }
+
         $voucher->update([
             'claimed_by_user_id' => $voucher->claimed_by_user_id ?? $pupil->id,
             'claimed_at' => $voucher->claimed_at ?? now(),

@@ -139,6 +139,8 @@ export default function Profile({
     pendingPartnerPass,
     p2pQuota,
     partnerPassPricing,
+    partnerPassEnabled = false,
+    prepaidVouchersEnabled = false,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
@@ -155,6 +157,8 @@ export default function Profile({
         partner_pass_b2c_price_uzs: number;
         partner_pass_default_days: number;
     };
+    partnerPassEnabled?: boolean;
+    prepaidVouchersEnabled?: boolean;
 }) {
     const pageProps = usePage<PageProps & { integrations?: { writing_mentor_enabled?: boolean }; payment?: { card_number?: string } }>().props;
     const { auth } = pageProps;
@@ -1668,35 +1672,37 @@ export default function Profile({
                                             </div>
                                         </div>
 
-                                        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                                            <input
-                                                type="hidden"
-                                                name="accepts_institutional_vouchers"
-                                                value="0"
-                                            />
-                                            <input
-                                                id="accepts_institutional_vouchers"
-                                                type="checkbox"
-                                                name="accepts_institutional_vouchers"
-                                                value="1"
-                                                defaultChecked={Boolean(
-                                                    auth.user.teacher_profile
-                                                        ?.accepts_institutional_vouchers,
-                                                )}
-                                                className="mt-1 h-4 w-4 rounded border-slate-300"
-                                            />
-                                            <label
-                                                htmlFor="accepts_institutional_vouchers"
-                                                className="cursor-pointer text-sm"
-                                            >
-                                                <div className="font-semibold text-slate-900 dark:text-white">
-                                                    Accept Partner Center Bulk Vouchers
-                                                </div>
-                                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                    Opt in to receive students booking with prepaid learning center vouchers (within each batch price cap).
-                                                </p>
-                                            </label>
-                                        </div>
+                                        {prepaidVouchersEnabled && (
+                                            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+                                                <input
+                                                    type="hidden"
+                                                    name="accepts_institutional_vouchers"
+                                                    value="0"
+                                                />
+                                                <input
+                                                    id="accepts_institutional_vouchers"
+                                                    type="checkbox"
+                                                    name="accepts_institutional_vouchers"
+                                                    value="1"
+                                                    defaultChecked={Boolean(
+                                                        auth.user.teacher_profile
+                                                            ?.accepts_institutional_vouchers,
+                                                    )}
+                                                    className="mt-1 h-4 w-4 rounded border-slate-300"
+                                                />
+                                                <label
+                                                    htmlFor="accepts_institutional_vouchers"
+                                                    className="cursor-pointer text-sm"
+                                                >
+                                                    <div className="font-semibold text-slate-900 dark:text-white">
+                                                        Accept Partner Center Bulk Vouchers
+                                                    </div>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                        Opt in to receive students booking with prepaid learning center vouchers (within each batch price cap).
+                                                    </p>
+                                                </label>
+                                            </div>
+                                        )}
                                     </div>
                                 </>
                             ) : (
@@ -2409,7 +2415,7 @@ export default function Profile({
                 </Form>
 
                 {/* Section: Partner Center & Partner Pass Membership (Pupils) */}
-                {auth?.user?.role === 'pupil' && (
+                {partnerPassEnabled && auth?.user?.role === 'pupil' && (
                     <div className="mx-auto max-w-[760px] px-4 pb-12">
                         <div className="grid grid-cols-1 gap-8 border-t border-brand-pale-blue/20 pt-12 lg:grid-cols-12 dark:border-white/10">
                             <div className="space-y-2 lg:col-span-4">

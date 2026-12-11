@@ -21,6 +21,16 @@ class PartnerDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'monetization.partner_pass_enabled' => true,
+            'monetization.prepaid_vouchers_enabled' => true,
+        ]);
+    }
+
     protected function createOrganization(string $name, string $code, string $status = 'active'): PartnerOrganization
     {
         return PartnerOrganization::create([

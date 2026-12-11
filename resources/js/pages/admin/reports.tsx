@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -23,6 +22,7 @@ import {
 } from 'lucide-react';
 import AdminPagination, { PaginationLink } from '@/components/AdminPagination';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface Pupil {
     id: string;
@@ -90,6 +90,7 @@ interface Props {
 }
 
 export default function AdminReports({ reports, filters, stats }: Props) {
+    const { t } = useTranslation();
     const [processingId, setProcessingId] = useState<string | null>(null);
     const [actionNote, setActionNote] = useState<string>('');
     const [activeModal, setActiveModal] = useState<{
@@ -145,13 +146,8 @@ export default function AdminReports({ reports, filters, stats }: Props) {
     };
 
     return (
-        <AppLayout
-            breadcrumbs={[
-                { title: 'Dashboard', href: '/admin/dashboard' },
-                { title: 'Violation Reports', href: '/admin/off-platform-reports' },
-            ]}
-        >
-            <Head title="Violation Reports & Anti-Poaching" />
+        <>
+            <Head title={t('reports.page_title')} />
 
             <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
                 {/* Header Banner */}
@@ -163,10 +159,10 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                             </div>
                             <div>
                                 <h1 className="text-2xl font-black md:text-3xl text-white">
-                                    Off-Platform Solicitation Reports
+                                    {t('reports.hero_title')}
                                 </h1>
                                 <p className="mt-1 text-sm text-brand-pale-blue/90">
-                                    Investigate students reporting teachers attempting to bypass ConvoMate. Verifying a report automatically grants the student a single-use 100% Free Lesson Voucher.
+                                    {t('reports.hero_desc')}
                                 </p>
                             </div>
                         </div>
@@ -177,7 +173,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                     {stats.pending}
                                 </span>
                                 <span className="text-[11px] font-bold text-brand-pale-blue uppercase">
-                                    Pending Review
+                                    {t('reports.stat_pending')}
                                 </span>
                             </div>
                             <div className="h-8 w-px bg-white/20" />
@@ -186,7 +182,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                     {stats.verified}
                                 </span>
                                 <span className="text-[11px] font-bold text-brand-pale-blue uppercase">
-                                    Verified
+                                    {t('reports.stat_verified')}
                                 </span>
                             </div>
                         </div>
@@ -196,10 +192,10 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                 {/* Filter Tabs */}
                 <div className="flex flex-wrap gap-2 border-b border-border pb-4">
                     {[
-                        { key: 'all', label: 'All Reports', count: stats.all },
-                        { key: 'pending', label: 'Pending', count: stats.pending },
-                        { key: 'verified', label: 'Verified & Rewarded', count: stats.verified },
-                        { key: 'rejected', label: 'Rejected', count: stats.rejected },
+                        { key: 'all', label: t('reports.tab_all'), count: stats.all },
+                        { key: 'pending', label: t('reports.tab_pending'), count: stats.pending },
+                        { key: 'verified', label: t('reports.tab_verified'), count: stats.verified },
+                        { key: 'rejected', label: t('reports.tab_rejected'), count: stats.rejected },
                     ].map((tab) => (
                         <button
                             key={tab.key}
@@ -231,9 +227,9 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
                                 <CheckCircle2 className="h-7 w-7 text-emerald-500" />
                             </div>
-                            <h3 className="mt-4 text-base font-bold">No reports found</h3>
+                            <h3 className="mt-4 text-base font-bold">{t('reports.empty_title')}</h3>
                             <p className="mt-1 text-xs text-muted-foreground">
-                                There are no violation reports matching this filter.
+                                {t('reports.empty_desc')}
                             </p>
                         </Card>
                     ) : (
@@ -247,22 +243,23 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                         <div className="flex items-center gap-3">
                                             {report.status === 'pending' && (
                                                 <Badge className="bg-amber-500/10 text-amber-700 border-amber-500/30 dark:text-amber-400">
-                                                    <Clock className="mr-1 h-3 w-3" /> Pending Review
+                                                    <Clock className="mr-1 h-3 w-3" /> {t('reports.stat_pending')}
                                                 </Badge>
                                             )}
                                             {report.status === 'verified' && (
                                                 <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-500/30 dark:text-emerald-400">
-                                                    <CheckCircle2 className="mr-1 h-3 w-3" /> Verified & Rewarded
+                                                    <CheckCircle2 className="mr-1 h-3 w-3" /> {t('reports.tab_verified')}
                                                 </Badge>
                                             )}
                                             {report.status === 'rejected' && (
                                                 <Badge className="bg-slate-500/10 text-slate-700 border-slate-500/30 dark:text-slate-400">
-                                                    <XCircle className="mr-1 h-3 w-3" /> Rejected
+                                                    <XCircle className="mr-1 h-3 w-3" /> {t('reports.tab_rejected')}
                                                 </Badge>
                                             )}
                                             <span className="text-xs text-muted-foreground">
-                                                Reported on{' '}
-                                                {new Date(report.created_at).toLocaleDateString()}
+                                                {t('reports.reported_on', {
+                                                    date: new Date(report.created_at).toLocaleDateString(),
+                                                })}
                                             </span>
                                         </div>
 
@@ -348,7 +345,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                         <div className="space-y-4 rounded-2xl border border-border bg-card p-4">
                                             <div>
                                                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                    Offered External Contact / Handle
+                                                    {t('reports.offered_contact')}
                                                 </span>
                                                 <div className="mt-1.5 flex items-center gap-2">
                                                     <span className="rounded-xl border border-brand-pale-blue bg-brand-pale-blue/30 px-3 py-1.5 font-mono text-sm font-bold text-brand-navy dark:border-white/10 dark:bg-white/5 dark:text-brand-pale-blue">
@@ -370,7 +367,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                                             rel="noreferrer"
                                                             className="inline-flex h-8 items-center gap-1 rounded-lg bg-sky-500/10 px-2.5 text-xs font-bold text-sky-600 hover:bg-sky-500/20"
                                                         >
-                                                            <Send className="h-3 w-3" /> Test in Telegram
+                                                            <Send className="h-3 w-3" /> {t('reports.test_telegram')}
                                                         </a>
                                                     )}
                                                 </div>
@@ -378,7 +375,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
 
                                             <div className="border-t border-border pt-3">
                                                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                                                    Student Statement & Description
+                                                    {t('reports.student_statement')}
                                                 </span>
                                                 <p className="mt-1.5 text-sm text-foreground bg-muted/30 rounded-2xl p-3">
                                                     "{report.description}"
@@ -389,9 +386,9 @@ export default function AdminReports({ reports, filters, stats }: Props) {
 
                                     {report.admin_notes && (
                                         <div className="rounded-2xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                                            <span className="font-bold text-foreground">Admin Notes: </span>
+                                            <span className="font-bold text-foreground">{t('reports.admin_notes')} </span>
                                             {report.admin_notes}
-                                            {report.reviewer && ` (Reviewed by ${report.reviewer.full_name})`}
+                                            {report.reviewer && ` (${report.reviewer.full_name})`}
                                         </div>
                                     )}
 
@@ -407,7 +404,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                                 className="cursor-pointer text-xs font-bold hover:text-destructive hover:border-destructive/30"
                                             >
                                                 <XCircle className="mr-1.5 h-4 w-4 text-muted-foreground" />
-                                                Reject Report
+                                                {t('reports.btn_reject')}
                                             </Button>
 
                                             <Button
@@ -419,7 +416,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                                 className="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
                                             >
                                                 <CheckCircle2 className="mr-1.5 h-4 w-4" />
-                                                Verify & Award 100% Free Lesson Voucher
+                                                {t('reports.btn_verify')}
                                             </Button>
                                         </div>
                                     )}
@@ -458,25 +455,25 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                             <div>
                                 <h3 className="text-lg font-bold">
                                     {activeModal.type === 'verify'
-                                        ? 'Verify Violation & Reward Student'
-                                        : 'Reject Report'}
+                                        ? t('reports.modal_verify_title')
+                                        : t('reports.modal_reject_title')}
                                 </h3>
                                 <p className="text-xs text-muted-foreground">
                                     {activeModal.type === 'verify'
-                                        ? `A single-use 100% Free Lesson Voucher will be credited to ${activeModal.report.pupil.full_name}.`
-                                        : 'No reward will be issued. The report will be closed.'}
+                                        ? t('reports.modal_verify_desc', { name: activeModal.report.pupil.full_name })
+                                        : t('reports.modal_reject_desc')}
                                 </p>
                             </div>
                         </div>
 
                         <div className="space-y-1.5">
                             <label className="text-xs font-bold text-muted-foreground">
-                                Admin Review Notes (Optional)
+                                {t('reports.modal_notes_label')}
                             </label>
                             <textarea
                                 value={actionNote}
                                 onChange={(e) => setActionNote(e.target.value)}
-                                placeholder="Explain resolution or notes for audit trail..."
+                                placeholder={t('reports.modal_notes_ph')}
                                 className="min-h-[80px] w-full rounded-2xl border border-border bg-background p-2.5 text-xs focus:ring-2 focus:ring-brand-navy focus:outline-none"
                             />
                         </div>
@@ -487,7 +484,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                 onClick={() => setActiveModal(null)}
                                 className="cursor-pointer text-xs font-bold"
                             >
-                                Cancel
+                                {t('partners.btn_cancel')}
                             </Button>
                             <Button
                                 onClick={handleConfirmAction}
@@ -499,13 +496,20 @@ export default function AdminReports({ reports, filters, stats }: Props) {
                                 }`}
                             >
                                 {activeModal.type === 'verify'
-                                    ? 'Confirm & Award Voucher'
-                                    : 'Confirm Rejection'}
+                                    ? t('reports.btn_confirm_verify')
+                                    : t('reports.btn_confirm_reject')}
                             </Button>
                         </div>
                     </div>
                 </div>
             )}
-        </AppLayout>
+        </>
     );
 }
+
+AdminReports.layout = {
+    breadcrumbs: [
+        { title: 'Dashboard', href: '/admin/dashboard' },
+        { title: 'Violation Reports', href: '/admin/off-platform-reports' },
+    ],
+};

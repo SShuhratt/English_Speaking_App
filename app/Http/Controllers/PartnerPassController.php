@@ -19,6 +19,10 @@ class PartnerPassController extends Controller
      */
     public function redeemCode(Request $request): JsonResponse|RedirectResponse
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            return $this->disabledResponse($request);
+        }
+
         $validated = $request->validate([
             'pass_code' => ['required', 'string', 'max:32'],
         ]);
@@ -46,6 +50,10 @@ class PartnerPassController extends Controller
      */
     public function purchaseRetail(Request $request): JsonResponse|RedirectResponse
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            return $this->disabledResponse($request);
+        }
+
         $pass = $this->partnerPassService->createRetailPurchase($request->user());
 
         $formattedPrice = number_format($pass->gross_amount, 0, '.', ' ');
@@ -66,6 +74,10 @@ class PartnerPassController extends Controller
      */
     public function uploadReceipt(Request $request, PartnerPass $partnerPass): JsonResponse|RedirectResponse
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            return $this->disabledResponse($request);
+        }
+
         if ($partnerPass->user_id !== $request->user()->id || $partnerPass->source !== 'b2c_retail') {
             abort(403);
         }
@@ -104,5 +116,16 @@ class PartnerPassController extends Controller
         }
 
         return back()->with('success', 'Receipt submitted. Admin will verify and activate your Partner Pass shortly.');
+    }
+
+    protected function disabledResponse(Request $request): JsonResponse|RedirectResponse
+    {
+        $message = 'Partner Pass is currently disabled. Peer-to-peer speaking is unlimited for all students.';
+
+        if ($request->wantsJson() && ! $request->hasHeader('X-Inertia')) {
+            return response()->json(['message' => $message], 403);
+        }
+
+        return back()->with('error', $message);
     }
 }

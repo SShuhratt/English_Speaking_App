@@ -96,7 +96,9 @@ class PromoCodeService
         }
 
         if ($promo->teacher_scope === 'centers') {
-            return false;
+            return $promo->partnerOrganizations()
+                ->whereHas('teachers', fn ($q) => $q->where('users.id', $teacher->id))
+                ->exists();
         }
 
         return $promo->teachers()->where('users.id', $teacher->id)->exists();

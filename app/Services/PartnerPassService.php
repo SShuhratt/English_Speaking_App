@@ -63,6 +63,12 @@ class PartnerPassService
      */
     public function createB2bBatch(PartnerOrganization $partner, array $data): PartnerPassBatch
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            throw ValidationException::withMessages([
+                'partner_pass' => ['Partner Pass is currently disabled.'],
+            ]);
+        }
+
         $config = $this->getPricingConfig();
         $retailPrice = $config['partner_pass_b2c_price_uzs'];
         $minWholesale = $config['partner_pass_b2b_min_price_uzs'];
@@ -104,6 +110,12 @@ class PartnerPassService
      */
     public function activatePaidBatch(PartnerPassBatch $batch): int
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            throw ValidationException::withMessages([
+                'partner_pass' => ['Partner Pass is currently disabled.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($batch) {
             $locked = PartnerPassBatch::lockForUpdate()->findOrFail($batch->id);
 
@@ -142,6 +154,12 @@ class PartnerPassService
      */
     public function redeemCode(User $pupil, string $code): PartnerPass
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            throw ValidationException::withMessages([
+                'pass_code' => ['Partner Pass is currently disabled.'],
+            ]);
+        }
+
         if ($pupil->role !== 'pupil' && $pupil->role !== null) {
             throw ValidationException::withMessages([
                 'pass_code' => ['Only student accounts can activate a Partner Pass.'],
@@ -194,6 +212,12 @@ class PartnerPassService
      */
     public function createRetailPurchase(User $pupil, string $gatewayProvider = 'humo_p2p'): PartnerPass
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            throw ValidationException::withMessages([
+                'partner_pass' => ['Partner Pass is currently disabled.'],
+            ]);
+        }
+
         if ($pupil->role !== 'pupil') {
             throw ValidationException::withMessages([
                 'partner_pass' => ['Only students can purchase a Partner Pass.'],
@@ -227,6 +251,12 @@ class PartnerPassService
      */
     public function confirmRetailPurchase(PartnerPass $pass): PartnerPass
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            throw ValidationException::withMessages([
+                'partner_pass' => ['Partner Pass is currently disabled.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($pass) {
             /** @var PartnerPass $locked */
             $locked = PartnerPass::with('user')->lockForUpdate()->findOrFail($pass->id);
@@ -257,6 +287,12 @@ class PartnerPassService
      */
     public function rejectRetailPurchase(PartnerPass $pass): PartnerPass
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            throw ValidationException::withMessages([
+                'partner_pass' => ['Partner Pass is currently disabled.'],
+            ]);
+        }
+
         $pass->update([
             'payment_status' => 'rejected',
             'status' => 'revoked',

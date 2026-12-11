@@ -16,6 +16,7 @@ import {
     UserCheck,
     LayoutDashboard,
     ShieldAlert,
+    ShieldCheck,
     Building2,
     Sparkles,
     Ticket,
@@ -135,20 +136,29 @@ export function AppSidebar() {
                 icon: Users,
             },
             {
-                title: 'Violation Reports',
+                title: t('nav.violation_reports'),
                 href: '/admin/off-platform-reports',
                 icon: ShieldAlert,
             },
             {
-                title: 'Partner Centers',
+                title: t('nav.partner_centers'),
                 href: '/admin/partners',
                 icon: Building2,
             },
             {
-                title: 'Promo Codes',
+                title: t('nav.promo_codes'),
                 href: '/admin/promo-codes',
                 icon: Ticket,
             },
+            ...(auth?.is_super_admin
+                ? [
+                      {
+                          title: t('nav.admin_accounts'),
+                          href: '/admin/admins',
+                          icon: ShieldCheck,
+                      },
+                  ]
+                : []),
             {
                 title: t('support.title'),
                 href: '/admin/support',
@@ -159,22 +169,22 @@ export function AppSidebar() {
     } else if (role === 'partner') {
         mainNavItems = [
             {
-                title: 'Partner Overview',
+                title: t('nav.partner_overview'),
                 href: '/partner/dashboard',
                 icon: LayoutDashboard,
             },
             {
-                title: 'Attributed Students',
+                title: t('nav.attributed_students'),
                 href: '/partner/students',
                 icon: Users,
             },
             {
-                title: 'Vouchers & Passes',
+                title: t('nav.vouchers_passes'),
                 href: '/partner/codes',
                 icon: Ticket,
             },
             {
-                title: 'Commissions & Payouts',
+                title: t('nav.commissions_payouts'),
                 href: '/partner/payouts',
                 icon: Wallet,
             },

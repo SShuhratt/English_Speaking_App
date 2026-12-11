@@ -92,6 +92,29 @@ class PartnerOrganization extends Model
         return $this->hasMany(PartnerPass::class, 'partner_organization_id');
     }
 
+    public function promoCodes(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            PromoCode::class,
+            'promo_code_partner_organizations',
+            'partner_organization_id',
+            'promo_code_id'
+        );
+    }
+
+    public function teachers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'partner_organization_teachers',
+            'partner_organization_id',
+            'teacher_id'
+        )
+            ->using(PartnerOrganizationTeacher::class)
+            ->withPivot(['id', 'status', 'added_by_user_id'])
+            ->withTimestamps();
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';

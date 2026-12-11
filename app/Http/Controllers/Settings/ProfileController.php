@@ -47,24 +47,34 @@ class ProfileController extends Controller
                 ->with(['teacher.teacherProfile'])
                 ->orderBy('created_at', 'asc')
                 ->get();
-            $activePartnerPass = $user->activePartnerPass()?->load('partnerOrganization:id,name,partner_code');
-            $pendingPartnerPass = $user->partnerPasses()
-                ->where('source', 'b2c_retail')
-                ->where('status', 'pending_payment')
-                ->where('payment_status', 'verifying')
-                ->latest()
-                ->first();
+            $partnerPassEnabled = (bool) config('monetization.partner_pass_enabled', false);
+            $activePartnerPass = $partnerPassEnabled
+                ? $user->activePartnerPass()?->load('partnerOrganization:id,name,partner_code')
+                : null;
+            $pendingPartnerPass = $partnerPassEnabled
+                ? $user->partnerPasses()
+                    ->where('source', 'b2c_retail')
+                    ->where('status', 'pending_payment')
+                    ->where('payment_status', 'verifying')
+                    ->latest()
+                    ->first()
+                : null;
             $p2pQuota = app(P2pQuotaService::class)->getQuotaSummary($user);
         }
+
+        $partnerPassEnabled = (bool) config('monetization.partner_pass_enabled', false);
+        $prepaidVouchersEnabled = (bool) config('monetization.prepaid_vouchers_enabled', false);
 
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
             'activePackages' => $activePackages,
-            'activePartnerPass' => $activePartnerPass,
-            'pendingPartnerPass' => $pendingPartnerPass,
+            'activePartnerPass' => $partnerPassEnabled ? $activePartnerPass : null,
+            'pendingPartnerPass' => $partnerPassEnabled ? $pendingPartnerPass : null,
             'p2pQuota' => $p2pQuota,
-            'partnerPassPricing' => $partnerPassPricing,
+            'partnerPassPricing' => $partnerPassEnabled ? $partnerPassPricing : null,
+            'partnerPassEnabled' => $partnerPassEnabled,
+            'prepaidVouchersEnabled' => $prepaidVouchersEnabled,
         ]);
     }
 
@@ -158,6 +168,10 @@ class ProfileController extends Controller
                 'intro_video_url' => ['nullable', 'string'],
                 'delete_intro_video' => ['nullable', 'boolean'],
             ]);
+
+            if (! config('monetization.prepaid_vouchers_enabled', false)) {
+                unset($profileData['accepts_institutional_vouchers']);
+            }
 
             // Handle intro video deletion
             if ($request->boolean('delete_intro_video')) {

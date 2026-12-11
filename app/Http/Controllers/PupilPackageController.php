@@ -129,6 +129,13 @@ class PupilPackageController extends Controller
             ]);
         }
 
+        if (str_starts_with($normalized, 'B2-') && ! config('monetization.prepaid_vouchers_enabled', false)) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Prepaid partner vouchers are currently disabled.',
+            ], 422);
+        }
+
         $partnerVoucher = PartnerVoucher::with(['batch', 'partnerOrganization'])
             ->where('code', $normalized)
             ->first();
@@ -137,6 +144,13 @@ class PupilPackageController extends Controller
             return response()->json([
                 'valid' => false,
                 'message' => 'This voucher code is invalid or has already been used.',
+            ], 422);
+        }
+
+        if (! config('monetization.prepaid_vouchers_enabled', false)) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Prepaid partner vouchers are currently disabled.',
             ], 422);
         }
 

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -15,15 +14,21 @@ import { Label } from '@/components/ui/label';
 import {
     Building2,
     CheckCircle2,
+    ChevronRight,
+    Clock,
     Copy,
     Crown,
     Download,
+    Edit,
+    GraduationCap,
     Plus,
     RefreshCw,
+    Search,
     Ticket,
     Trash2,
     Users,
     Wallet,
+    X,
     XCircle,
     AlertTriangle,
 } from 'lucide-react';
@@ -49,6 +54,48 @@ import {
     voidUnstartedAppointment,
 } from '@/actions/App/Http/Controllers/AdminPartnerController';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/use-translation';
+
+interface LinkedPromoCode {
+    id: string;
+    code: string;
+    title: string | null;
+    discount_label: string;
+    has_discount?: boolean;
+    is_active: boolean;
+    is_scheduled?: boolean;
+    is_currently_available: boolean;
+    used_count?: number;
+}
+
+interface PromoTeacherBreakdown {
+    id: string;
+    full_name: string;
+    email: string;
+    sessions_count: number;
+    total_duration_minutes: number;
+    teacher_earnings_uzs: number;
+    partner_income_uzs: number;
+    promo_codes: string[];
+}
+
+interface PromoStudentBreakdown {
+    id: string;
+    full_name: string;
+    email: string;
+    sessions_count: number;
+    total_duration_minutes: number;
+    paid_total_uzs: number;
+    partner_income_uzs: number;
+    promo_codes: string[];
+}
+
+interface VerifiedTeacherOption {
+    id: string;
+    full_name: string;
+    email: string;
+    price: number;
+}
 
 interface PartnerOrg {
     id: string;
@@ -64,6 +111,7 @@ interface PartnerOrg {
     partner_code: string;
     commission_rate_bps: number;
     contract_number?: string | null;
+    notes?: string | null;
     status: 'active' | 'paused' | 'terminated';
     attributions_count: number;
     voucher_batches_count: number;
@@ -71,6 +119,15 @@ interface PartnerOrg {
     staff_memberships?: StaffMembership[];
     accrued_balance_uzs?: number | null;
     paid_total_uzs?: number | null;
+    linked_promo_codes?: LinkedPromoCode[];
+    bound_teacher_ids?: string[];
+    total_teachers?: number;
+    total_students?: number;
+    related_sessions_count?: number;
+    related_duration_minutes?: number;
+    calculated_income_uzs?: number;
+    promo_teachers_breakdown?: PromoTeacherBreakdown[];
+    promo_students_breakdown?: PromoStudentBreakdown[];
 }
 
 interface StaffMembership {
@@ -229,6 +286,8 @@ interface PricingConfig {
 
 interface Props {
     partners: PartnerOrg[];
+    allPromoCodes?: LinkedPromoCode[];
+    verifiedTeachers?: VerifiedTeacherOption[];
     batches: VoucherBatch[];
     passBatches: PartnerPassBatchItem[];
     pendingRetailPasses: PartnerPassItem[];
@@ -250,13 +309,123 @@ interface Props {
         gateway_fee_percent: number;
     };
     meetingFilter: 'all' | 'started' | 'unstarted';
+    partnerPassEnabled?: boolean;
+    prepaidVouchersEnabled?: boolean;
 }
 
 const formatUzs = (amount: number | null | undefined): string =>
     `${new Intl.NumberFormat('en-US').format(amount ?? 0)} UZS`;
 
+const formatDuration = (minutes: number | null | undefined): string => {
+    const total = Math.max(0, Math.round(minutes ?? 0));
+    if (total === 0) return '0m';
+    const hrs = Math.floor(total / 60);
+    const mins = total % 60;
+    if (hrs === 0) return `${mins}m`;
+    if (mins === 0) return `${hrs}h`;
+    return `${hrs}h ${mins}m`;
+};
+
+const VerifiedTeacherSelector = ({
+    teachers,
+    selectedIds,
+    onToggle,
+    label,
+    searchPlaceholder,
+    emptyText,
+}: {
+    teachers: VerifiedTeacherOption[];
+    selectedIds: string[];
+    onToggle: (teacherId: string) => void;
+    label: string;
+    searchPlaceholder: string;
+    emptyText: string;
+}) => {
+    const [search, setSearch] = useState('');
+    const normalized = search.trim().toLowerCase();
+    const filtered = normalized
+        ? teachers.filter(
+              (teacher) =>
+                  teacher.full_name.toLowerCase().includes(normalized) ||
+                  teacher.email.toLowerCase().includes(normalized),
+          )
+        : teachers;
+
+    return (
+        <div className="min-w-0 space-y-2 md:col-span-3">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <Label>{label}</Label>
+                {teachers.length > 0 && (
+                    <div className="relative w-full min-w-0 sm:w-80">
+                        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder={searchPlaceholder}
+                            className="h-8 pl-8 pr-7 text-xs"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                onClick={() => setSearch('')}
+                                className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                aria-label="Clear search"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
+            {teachers.length === 0 ? (
+                <p className="rounded-2xl border border-dashed p-3 text-xs text-muted-foreground">
+                    {emptyText}
+                </p>
+            ) : (
+                <div className="max-h-60 w-full min-w-0 divide-y overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border bg-background">
+                    {filtered.map((teacher) => {
+                        const selected = selectedIds.includes(teacher.id);
+                        return (
+                            <label
+                                key={teacher.id}
+                                className={`flex min-w-0 cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition ${
+                                    selected
+                                        ? 'bg-brand-navy/5 text-foreground dark:bg-amber-400/10'
+                                        : 'hover:bg-muted/60'
+                                }`}
+                            >
+                                <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                                    <input
+                                        type="checkbox"
+                                        checked={selected}
+                                        onChange={() => onToggle(teacher.id)}
+                                        className="h-4 w-4 shrink-0 rounded border-border accent-brand-navy dark:accent-amber-400"
+                                    />
+                                    <span className="truncate font-semibold text-foreground">
+                                        {teacher.full_name}
+                                    </span>
+                                </span>
+                                <span className="max-w-[48%] truncate text-right text-[11px] text-muted-foreground">
+                                    {teacher.email}
+                                </span>
+                            </label>
+                        );
+                    })}
+                    {filtered.length === 0 && (
+                        <p className="px-3 py-3 text-center text-xs text-muted-foreground">
+                            {emptyText}
+                        </p>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+};
+
 export default function AdminPartners({
     partners,
+    allPromoCodes = [],
+    verifiedTeachers = [],
     batches,
     passBatches = [],
     pendingRetailPasses = [],
@@ -266,9 +435,15 @@ export default function AdminPartners({
     payouts,
     summary,
     meetingFilter,
+    partnerPassEnabled = false,
+    prepaidVouchersEnabled = false,
 }: Props) {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<'partners' | 'ledger' | 'payouts' | 'vouchers' | 'passes'>('partners');
     const [showPartnerForm, setShowPartnerForm] = useState(false);
+    const [editingPartner, setEditingPartner] = useState<PartnerOrg | null>(null);
+    const [detailPartnerId, setDetailPartnerId] = useState<string | null>(null);
+    const [detailViewMode, setDetailViewMode] = useState<'teachers' | 'students'>('teachers');
     const [batchTargetPartner, setBatchTargetPartner] = useState<PartnerOrg | null>(null);
     const [passTargetPartner, setPassTargetPartner] = useState<PartnerOrg | null>(null);
     const [voidTarget, setVoidTarget] = useState<UnstartedAppointment | null>(null);
@@ -289,6 +464,10 @@ export default function AdminPartners({
         ? partners.find((p) => p.id === staffPartnerId) || null
         : null;
 
+    const detailTargetPartner = detailPartnerId
+        ? partners.find((p) => p.id === detailPartnerId) || null
+        : null;
+
     const now = new Date();
     const [payoutYear, setPayoutYear] = useState(String(now.getFullYear()));
     const [payoutMonth, setPayoutMonth] = useState(String(now.getMonth() + 1));
@@ -303,8 +482,29 @@ export default function AdminPartners({
         bank_name: '',
         contact_phone: '',
         contact_email: '',
-        partner_code: '',
+        commission_rate_percent: '5',
         contract_number: '',
+        notes: '',
+        promo_code_ids: [] as string[],
+        teacher_ids: [] as string[],
+    });
+
+    const [editPartnerForm, setEditPartnerForm] = useState({
+        name: '',
+        legal_name: '',
+        legal_type: 'mchj' as 'mchj' | 'yatt',
+        inn_stir: '',
+        bank_account: '',
+        bank_mfo: '',
+        bank_name: '',
+        contact_phone: '',
+        contact_email: '',
+        commission_rate_percent: '5',
+        contract_number: '',
+        status: 'active' as 'active' | 'paused' | 'terminated',
+        notes: '',
+        promo_code_ids: [] as string[],
+        teacher_ids: [] as string[],
     });
 
     const [batchForm, setBatchForm] = useState({
@@ -341,31 +541,114 @@ export default function AdminPartners({
         toast.success(`${label} copied`);
     };
 
+    const toggleIdInList = (list: string[], id: string): string[] =>
+        list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
+
     const handleCreatePartner = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post(storePartner.url(), partnerForm, {
-            preserveScroll: true,
-            onSuccess: () => {
-                toast.success('Partner learning center registered');
-                setShowPartnerForm(false);
-                setPartnerForm({
-                    name: '',
-                    legal_name: '',
-                    legal_type: 'mchj',
-                    inn_stir: '',
-                    bank_account: '',
-                    bank_mfo: '',
-                    bank_name: '',
-                    contact_phone: '',
-                    contact_email: '',
-                    partner_code: '',
-                    contract_number: '',
-                });
+        const ratePercent = Number(partnerForm.commission_rate_percent || 5);
+        router.post(
+            storePartner.url(),
+            {
+                name: partnerForm.name,
+                legal_name: partnerForm.legal_name,
+                legal_type: partnerForm.legal_type,
+                inn_stir: partnerForm.inn_stir || null,
+                bank_account: partnerForm.bank_account || null,
+                bank_mfo: partnerForm.bank_mfo || null,
+                bank_name: partnerForm.bank_name || null,
+                contact_phone: partnerForm.contact_phone || null,
+                contact_email: partnerForm.contact_email || null,
+                commission_rate_bps: Math.round(ratePercent * 100),
+                contract_number: partnerForm.contract_number || null,
+                notes: partnerForm.notes || null,
+                promo_code_ids: partnerForm.promo_code_ids,
+                teacher_ids: partnerForm.teacher_ids,
             },
-            onError: (errors) => {
-                toast.error(Object.values(errors)[0] || 'Could not register partner center');
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success('Partner learning center registered');
+                    setShowPartnerForm(false);
+                    setPartnerForm({
+                        name: '',
+                        legal_name: '',
+                        legal_type: 'mchj',
+                        inn_stir: '',
+                        bank_account: '',
+                        bank_mfo: '',
+                        bank_name: '',
+                        contact_phone: '',
+                        contact_email: '',
+                        commission_rate_percent: '5',
+                        contract_number: '',
+                        notes: '',
+                        promo_code_ids: [],
+                        teacher_ids: [],
+                    });
+                },
+                onError: (errors) => {
+                    toast.error(Object.values(errors)[0] || 'Could not register partner center');
+                },
             },
+        );
+    };
+
+    const openEditPartner = (partner: PartnerOrg) => {
+        setEditingPartner(partner);
+        setEditPartnerForm({
+            name: partner.name,
+            legal_name: partner.legal_name,
+            legal_type: partner.legal_type,
+            inn_stir: partner.inn_stir ?? '',
+            bank_account: partner.bank_account ?? '',
+            bank_mfo: partner.bank_mfo ?? '',
+            bank_name: partner.bank_name ?? '',
+            contact_phone: partner.contact_phone ?? '',
+            contact_email: partner.contact_email ?? '',
+            commission_rate_percent: String((partner.commission_rate_bps ?? 500) / 100),
+            contract_number: partner.contract_number ?? '',
+            status: partner.status,
+            notes: partner.notes ?? '',
+            promo_code_ids: (partner.linked_promo_codes ?? []).map((p) => p.id),
+            teacher_ids: partner.bound_teacher_ids ?? [],
         });
+    };
+
+    const handleUpdatePartnerSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingPartner) return;
+        const ratePercent = Number(editPartnerForm.commission_rate_percent || 5);
+        router.put(
+            updatePartner.url(editingPartner.id),
+            {
+                name: editPartnerForm.name,
+                legal_name: editPartnerForm.legal_name,
+                legal_type: editPartnerForm.legal_type,
+                inn_stir: editPartnerForm.inn_stir || null,
+                bank_account: editPartnerForm.bank_account || null,
+                bank_mfo: editPartnerForm.bank_mfo || null,
+                bank_name: editPartnerForm.bank_name || null,
+                contact_phone: editPartnerForm.contact_phone || null,
+                contact_email: editPartnerForm.contact_email || null,
+                commission_rate_bps: Math.round(ratePercent * 100),
+                contract_number: editPartnerForm.contract_number || null,
+                status: editPartnerForm.status,
+                notes: editPartnerForm.notes || null,
+                promo_code_ids: editPartnerForm.promo_code_ids,
+                teacher_ids: editPartnerForm.teacher_ids,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    toast.success(t('partners.toast_updated'));
+                    setEditingPartner(null);
+                },
+                onError: (errors) => {
+                    toast.error(Object.values(errors)[0] || 'Could not update partner center');
+                },
+            },
+        );
     };
 
     const handleTogglePartnerStatus = (partner: PartnerOrg) => {
@@ -375,7 +658,7 @@ export default function AdminPartners({
             { status: nextStatus },
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success(`Partner marked ${nextStatus}`),
+                onSuccess: () => toast.success(t('partners.toast_status_updated', { status: t(`partners.status_${nextStatus}`) })),
             },
         );
     };
@@ -550,15 +833,10 @@ export default function AdminPartners({
     };
 
     return (
-        <AppLayout
-            breadcrumbs={[
-                { title: 'Overview', href: '/admin/overview' },
-                { title: 'Partner Centers', href: partnersIndex.url() },
-            ]}
-        >
-            <Head title="Partner Learning Centers & Commissions" />
+        <>
+            <Head title={t('partners.page_title')} />
 
-            <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-7xl space-y-8 p-4 md:p-8">
                 <div className="relative overflow-hidden rounded-3xl bg-brand-navy p-8 text-white shadow-xl shadow-brand-navy/10">
                     <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div className="flex items-center gap-4">
@@ -567,21 +845,24 @@ export default function AdminPartners({
                             </div>
                             <div>
                                 <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-                                    B2B2C Partner Centers & Ledger
+                                    {t('partners.hero_title')}
                                 </h1>
                                 <p className="mt-1 text-sm text-white/80">
-                                    80% Teacher / 15% ConvoMate / 5% Partner Center on Net Cash after {summary.gateway_fee_percent}% gateway fee. Min payout: {formatUzs(summary.minimum_payout_uzs)}.
+                                    {t('partners.hero_desc', {
+                                        fee: summary.gateway_fee_percent,
+                                        min: formatUzs(summary.minimum_payout_uzs),
+                                    })}
                                 </p>
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <Button
                                 variant="secondary"
-                                onClick={() => router.post(syncCompletedAppointments.url(), {}, { preserveScroll: true, onSuccess: () => toast.success('Past sessions synced') })}
+                                onClick={() => router.post(syncCompletedAppointments.url(), {}, { preserveScroll: true, onSuccess: () => toast.success(t('partners.toast_synced')) })}
                                 className="gap-2"
                             >
                                 <RefreshCw className="h-4 w-4" />
-                                Sync Completed Sessions
+                                {t('partners.btn_sync')}
                             </Button>
                             <Button
                                 onClick={() => {
@@ -591,57 +872,63 @@ export default function AdminPartners({
                                 className="gap-2 bg-amber-400 text-slate-950 hover:bg-amber-300"
                             >
                                 <Plus className="h-4 w-4" />
-                                New Partner Center
+                                {t('partners.btn_new')}
                             </Button>
                         </div>
                     </div>
                 </div>
 
                 {/* Summary KPI Grid */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div
+                    className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
+                        prepaidVouchersEnabled ? 'lg:grid-cols-5' : 'lg:grid-cols-4'
+                    }`}
+                >
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Active Centers</CardDescription>
+                            <CardDescription>{t('partners.kpi_active')}</CardDescription>
                             <CardTitle className="text-2xl">{summary.active_partners}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            {summary.attributed_pupils} attributed students
+                            {t('partners.kpi_attributed', { count: summary.attributed_pupils })}
                         </CardContent>
                     </Card>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Unpaid Accrued Balance</CardDescription>
+                            <CardDescription>{t('partners.kpi_accrued')}</CardDescription>
                             <CardTitle className="text-2xl">{formatUzs(summary.total_accrued_uzs)}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Monthly transfers &ge; {formatUzs(summary.minimum_payout_uzs)}
+                            {t('partners.kpi_min_transfer', { min: formatUzs(summary.minimum_payout_uzs) })}
                         </CardContent>
                     </Card>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Paid to Partners</CardDescription>
+                            <CardDescription>{t('partners.kpi_paid')}</CardDescription>
                             <CardTitle className="text-2xl">{formatUzs(summary.total_paid_uzs)}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Settled via corporate bank & Didox
+                            {t('partners.kpi_settled_via')}
                         </CardContent>
                     </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Track B2 Upfront Cash</CardDescription>
-                            <CardTitle className="text-2xl">{formatUzs(summary.track_b2_upfront_uzs)}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground">
-                            Prepaid wholesale bulk packs
-                        </CardContent>
-                    </Card>
+                    {prepaidVouchersEnabled && (
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <CardDescription>{t('partners.kpi_vouchers_cash')}</CardDescription>
+                                <CardTitle className="text-2xl">{formatUzs(summary.track_b2_upfront_uzs)}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-xs text-muted-foreground">
+                                {t('partners.kpi_vouchers_desc')}
+                            </CardContent>
+                        </Card>
+                    )}
                     <Card className={summary.unstarted_completed_count > 0 ? 'border-amber-400' : ''}>
                         <CardHeader className="pb-2">
-                            <CardDescription>Unstarted Completed</CardDescription>
+                            <CardDescription>{t('partners.kpi_unstarted')}</CardDescription>
                             <CardTitle className="text-2xl">{summary.unstarted_completed_count}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Flagged for teacher no-show check
+                            {t('partners.kpi_flagged')}
                         </CardContent>
                     </Card>
                 </div>
@@ -649,11 +936,21 @@ export default function AdminPartners({
                 {/* Navigation Tabs */}
                 <div className="flex flex-wrap gap-2 border-b pb-3">
                     {[
-                        { key: 'partners', label: 'Partner Centers', icon: Building2 },
-                        { key: 'ledger', label: 'Track A Ledger & Unstarted Check', icon: CheckCircle2 },
-                        { key: 'payouts', label: 'Monthly Corporate Payouts', icon: Wallet },
-                        { key: 'vouchers', label: 'Track B2 Bulk Vouchers', icon: Ticket },
-                        { key: 'passes', label: `Track B1 Partner Pass (${summary.active_partner_passes ?? 0})`, icon: Crown },
+                        { key: 'partners', label: t('partners.tab_partners'), icon: Building2 },
+                        { key: 'ledger', label: t('partners.tab_ledger'), icon: CheckCircle2 },
+                        { key: 'payouts', label: t('partners.tab_payouts'), icon: Wallet },
+                        ...(prepaidVouchersEnabled
+                            ? [{ key: 'vouchers', label: t('partners.tab_vouchers'), icon: Ticket }]
+                            : []),
+                        ...(partnerPassEnabled
+                            ? [
+                                  {
+                                      key: 'passes',
+                                      label: t('partners.tab_passes', { count: summary.active_partner_passes ?? 0 }),
+                                      icon: Crown,
+                                  },
+                              ]
+                            : []),
                     ].map(({ key, label, icon: Icon }) => (
                         <Button
                             key={key}
@@ -669,19 +966,19 @@ export default function AdminPartners({
 
                 {/* TAB 1: Partner Organizations */}
                 {activeTab === 'partners' && (
-                    <div className="space-y-6">
+                    <div className="min-w-0 space-y-6">
                         {showPartnerForm && (
-                            <Card>
+                            <Card className="min-w-0 overflow-hidden">
                                 <CardHeader>
-                                    <CardTitle>Register Partner Learning Center</CardTitle>
+                                    <CardTitle>{t('partners.form_register_title')}</CardTitle>
                                     <CardDescription>
-                                        Agency/Commission Agreement details for corporate payouts and referral attribution.
+                                        {t('partners.form_register_desc')}
                                     </CardDescription>
                                 </CardHeader>
-                                <CardContent>
-                                    <form onSubmit={handleCreatePartner} className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                <CardContent className="min-w-0">
+                                    <form onSubmit={handleCreatePartner} className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-3">
                                         <div>
-                                            <Label>Display Name *</Label>
+                                            <Label>{t('partners.field_display_name')}</Label>
                                             <Input
                                                 required
                                                 value={partnerForm.name}
@@ -690,7 +987,7 @@ export default function AdminPartners({
                                             />
                                         </div>
                                         <div>
-                                            <Label>Registered Legal Name *</Label>
+                                            <Label>{t('partners.field_legal_name')}</Label>
                                             <Input
                                                 required
                                                 value={partnerForm.legal_name}
@@ -699,18 +996,18 @@ export default function AdminPartners({
                                             />
                                         </div>
                                         <div>
-                                            <Label>Legal Entity Type *</Label>
+                                            <Label>{t('partners.field_legal_type')}</Label>
                                             <select
                                                 value={partnerForm.legal_type}
                                                 onChange={(e) => setPartnerForm({ ...partnerForm, legal_type: e.target.value })}
                                                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
                                             >
-                                                <option value="mchj">MChJ (LLC)</option>
-                                                <option value="yatt">YaTT (Sole Proprietor)</option>
+                                                <option value="mchj">{t('partners.legal_mchj')}</option>
+                                                <option value="yatt">{t('partners.legal_yatt')}</option>
                                             </select>
                                         </div>
                                         <div>
-                                            <Label>INN / STIR</Label>
+                                            <Label>{t('partners.field_inn')}</Label>
                                             <Input
                                                 value={partnerForm.inn_stir}
                                                 onChange={(e) => setPartnerForm({ ...partnerForm, inn_stir: e.target.value })}
@@ -718,7 +1015,7 @@ export default function AdminPartners({
                                             />
                                         </div>
                                         <div>
-                                            <Label>Corporate Bank Account</Label>
+                                            <Label>{t('partners.field_bank_account')}</Label>
                                             <Input
                                                 value={partnerForm.bank_account}
                                                 onChange={(e) => setPartnerForm({ ...partnerForm, bank_account: e.target.value })}
@@ -726,7 +1023,7 @@ export default function AdminPartners({
                                             />
                                         </div>
                                         <div>
-                                            <Label>Bank MFO</Label>
+                                            <Label>{t('partners.field_bank_mfo')}</Label>
                                             <Input
                                                 value={partnerForm.bank_mfo}
                                                 onChange={(e) => setPartnerForm({ ...partnerForm, bank_mfo: e.target.value })}
@@ -734,15 +1031,18 @@ export default function AdminPartners({
                                             />
                                         </div>
                                         <div>
-                                            <Label>Partner Code (optional)</Label>
+                                            <Label>{t('partners.field_share_rate')}</Label>
                                             <Input
-                                                value={partnerForm.partner_code}
-                                                onChange={(e) => setPartnerForm({ ...partnerForm, partner_code: e.target.value.toUpperCase() })}
-                                                placeholder="Auto-generated if empty"
+                                                type="number"
+                                                min={0}
+                                                max={50}
+                                                step="0.5"
+                                                value={partnerForm.commission_rate_percent}
+                                                onChange={(e) => setPartnerForm({ ...partnerForm, commission_rate_percent: e.target.value })}
                                             />
                                         </div>
                                         <div>
-                                            <Label>Contract Number</Label>
+                                            <Label>{t('partners.field_contract')}</Label>
                                             <Input
                                                 value={partnerForm.contract_number}
                                                 onChange={(e) => setPartnerForm({ ...partnerForm, contract_number: e.target.value })}
@@ -750,17 +1050,77 @@ export default function AdminPartners({
                                             />
                                         </div>
                                         <div>
-                                            <Label>Contact Phone</Label>
+                                            <Label>{t('partners.field_phone')}</Label>
                                             <Input
                                                 value={partnerForm.contact_phone}
                                                 onChange={(e) => setPartnerForm({ ...partnerForm, contact_phone: e.target.value })}
                                                 placeholder="+998 90 123 45 67"
                                             />
                                         </div>
+                                        <div>
+                                            <Label>{t('partners.field_email')}</Label>
+                                            <Input
+                                                type="email"
+                                                value={partnerForm.contact_email}
+                                                onChange={(e) => setPartnerForm({ ...partnerForm, contact_email: e.target.value })}
+                                                placeholder="partner@center.uz"
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label>{t('partners.field_bank_name')}</Label>
+                                            <Input
+                                                value={partnerForm.bank_name}
+                                                onChange={(e) => setPartnerForm({ ...partnerForm, bank_name: e.target.value })}
+                                                placeholder="Kapitalbank"
+                                            />
+                                        </div>
+                                        {allPromoCodes.length > 0 && (
+                                            <div className="min-w-0 space-y-2 md:col-span-3">
+                                                <Label>{t('partners.field_linked_promos')}</Label>
+                                                <div className="flex min-w-0 flex-wrap gap-2 rounded-2xl border p-3">
+                                                    {allPromoCodes.map((promo) => {
+                                                        const selected = partnerForm.promo_code_ids.includes(promo.id);
+                                                        return (
+                                                            <button
+                                                                key={promo.id}
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setPartnerForm((prev) => ({
+                                                                        ...prev,
+                                                                        promo_code_ids: toggleIdInList(prev.promo_code_ids, promo.id),
+                                                                    }))
+                                                                }
+                                                                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                                                                    selected
+                                                                        ? 'border-brand-navy bg-brand-navy text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950'
+                                                                        : 'border-border bg-background hover:bg-muted'
+                                                                }`}
+                                                            >
+                                                                <span className="font-mono font-bold">{promo.code}</span>
+                                                                <span className="opacity-75">· {promo.discount_label}</span>
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        )}
+                                        <VerifiedTeacherSelector
+                                            teachers={verifiedTeachers}
+                                            selectedIds={partnerForm.teacher_ids}
+                                            onToggle={(teacherId) =>
+                                                setPartnerForm((prev) => ({
+                                                    ...prev,
+                                                    teacher_ids: toggleIdInList(prev.teacher_ids, teacherId),
+                                                }))
+                                            }
+                                            label={t('partners.field_verified_teachers_count', { count: partnerForm.teacher_ids.length })}
+                                            searchPlaceholder={t('partners.search_verified_teachers')}
+                                            emptyText={t('partners.no_verified_teachers')}
+                                        />
                                         <div className="flex items-end gap-2 md:col-span-3">
-                                            <Button type="submit">Save Partner Center</Button>
+                                            <Button type="submit">{t('partners.btn_save_center')}</Button>
                                             <Button type="button" variant="outline" onClick={() => setShowPartnerForm(false)}>
-                                                Cancel
+                                                {t('partners.btn_cancel')}
                                             </Button>
                                         </div>
                                     </form>
@@ -768,111 +1128,195 @@ export default function AdminPartners({
                             </Card>
                         )}
 
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            {partners.map((partner) => {
-                                const referralLink =
-                                    typeof window !== 'undefined'
-                                        ? `${window.location.origin}/register?partner=${partner.partner_code}`
-                                        : `/register?partner=${partner.partner_code}`;
+                        <Card className="overflow-hidden">
+                            <CardContent className="p-0">
+                                {partners.length === 0 ? (
+                                    <div className="p-8 text-center text-sm text-muted-foreground">
+                                        {t('partners.empty_centers')}
+                                    </div>
+                                ) : (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full border-collapse text-sm">
+                                            <thead>
+                                                <tr className="border-b bg-muted/40 text-left text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                                    <th className="px-4 py-3 whitespace-nowrap">{t('partners.col_center')}</th>
+                                                    <th className="px-3 py-3 text-right whitespace-nowrap">{t('partners.col_teachers')}</th>
+                                                    <th className="px-3 py-3 text-right whitespace-nowrap">{t('partners.col_students')}</th>
+                                                    <th className="px-3 py-3 text-right whitespace-nowrap">{t('partners.col_conversations')}</th>
+                                                    <th className="px-3 py-3 text-right whitespace-nowrap">{t('partners.col_income')}</th>
+                                                    <th className="px-4 py-3 text-right whitespace-nowrap">{t('partners.col_actions')}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y">
+                                                {partners.map((partner) => {
+                                                    const referralLink =
+                                                        typeof window !== 'undefined'
+                                                            ? `${window.location.origin}/register?partner=${encodeURIComponent(partner.partner_code)}`
+                                                            : `/register?partner=${encodeURIComponent(partner.partner_code)}`;
+                                                    const linkedPromos = partner.linked_promo_codes ?? [];
+                                                    const totalTeachers = partner.total_teachers ?? 0;
+                                                    const totalStudents = partner.total_students ?? 0;
+                                                    const relatedSessions = partner.related_sessions_count ?? 0;
+                                                    const relatedDurationMins = partner.related_duration_minutes ?? 0;
+                                                    const calculatedIncome = partner.calculated_income_uzs ?? 0;
+                                                    const staffCount =
+                                                        partner.staff_memberships_count ??
+                                                        partner.staff_memberships?.length ??
+                                                        0;
 
-                                return (
-                                    <Card key={partner.id}>
-                                        <CardHeader>
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div>
-                                                    <CardTitle className="text-lg">{partner.name}</CardTitle>
-                                                    <CardDescription>
-                                                        {partner.legal_name} ({partner.legal_type.toUpperCase()})
-                                                        {partner.inn_stir ? ` · INN ${partner.inn_stir}` : ''}
-                                                    </CardDescription>
-                                                </div>
-                                                <Badge variant={partner.status === 'active' ? 'default' : 'secondary'}>
-                                                    {partner.status}
-                                                </Badge>
-                                            </div>
-                                        </CardHeader>
-                                        <CardContent className="space-y-4">
-                                            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-muted/50 p-3 text-sm">
-                                                <div>
-                                                    <div className="text-xs text-muted-foreground">Students</div>
-                                                    <div className="font-semibold">{partner.attributions_count}</div>
-                                                </div>
-                                                <div>
-                                                    <div className="text-xs text-muted-foreground">Unpaid Accrued</div>
-                                                    <div className="font-semibold">{formatUzs(partner.accrued_balance_uzs)}</div>
-                                                </div>
-                                                <div>
-                                                    <div className="text-xs text-muted-foreground">Paid Total</div>
-                                                    <div className="font-semibold">{formatUzs(partner.paid_total_uzs)}</div>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                                                <span>
-                                                    Code: <strong className="text-foreground">{partner.partner_code}</strong> · Share: {partner.commission_rate_bps / 100}%
-                                                </span>
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() => copyText(referralLink, 'Referral link')}
-                                                    className="h-7 gap-1 px-2"
-                                                >
-                                                    <Copy className="h-3.5 w-3.5" />
-                                                    Copy Referral Link
-                                                </Button>
-                                            </div>
-
-                                            <div className="flex flex-wrap gap-2">
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => {
-                                                        setBatchTargetPartner(partner);
-                                                        setActiveTab('vouchers');
-                                                    }}
-                                                    className="gap-1.5"
-                                                >
-                                                    <Ticket className="h-3.5 w-3.5" />
-                                                    Issue Track B2 Batch
-                                                </Button>
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => {
-                                                        setPassTargetPartner(partner);
-                                                        setActiveTab('passes');
-                                                    }}
-                                                    className="gap-1.5"
-                                                >
-                                                    <Crown className="h-3.5 w-3.5" />
-                                                    Issue Partner Pass
-                                                </Button>
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => handleTogglePartnerStatus(partner)}
-                                                >
-                                                    {partner.status === 'active' ? 'Pause Partner' : 'Activate Partner'}
-                                                </Button>
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => setStaffPartnerId(partner.id)}
-                                                    className="gap-1.5"
-                                                >
-                                                    <Users className="h-3.5 w-3.5" />
-                                                    Staff Logins ({partner.staff_memberships_count ?? partner.staff_memberships?.length ?? 0})
-                                                </Button>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                );
-                            })}
-                        </div>
+                                                    return (
+                                                        <tr
+                                                            key={partner.id}
+                                                            role="button"
+                                                            tabIndex={0}
+                                                            onClick={() => {
+                                                                setDetailViewMode('teachers');
+                                                                setDetailPartnerId(partner.id);
+                                                            }}
+                                                            onKeyDown={(e) => {
+                                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                                    e.preventDefault();
+                                                                    setDetailViewMode('teachers');
+                                                                    setDetailPartnerId(partner.id);
+                                                                }
+                                                            }}
+                                                            className="cursor-pointer transition-colors hover:bg-muted/40 focus-visible:bg-muted/50 focus-visible:outline-none"
+                                                        >
+                                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                                <div className="flex items-center gap-2 whitespace-nowrap">
+                                                                    <span className="font-semibold text-foreground">
+                                                                        {partner.name}
+                                                                    </span>
+                                                                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                                                    <Badge
+                                                                        variant={partner.status === 'active' ? 'default' : 'secondary'}
+                                                                        className="px-2 py-0 text-[10px]"
+                                                                    >
+                                                                        {t(`partners.status_${partner.status}`)}
+                                                                    </Badge>
+                                                                    <span className="text-xs text-muted-foreground tabular-nums">
+                                                                        · {partner.commission_rate_bps / 100}%
+                                                                    </span>
+                                                                    {linkedPromos.map((promo) => (
+                                                                        <button
+                                                                            key={promo.id}
+                                                                            type="button"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                copyText(promo.code, `Promo code ${promo.code}`);
+                                                                            }}
+                                                                            title={`Copy ${promo.code} (${promo.discount_label})`}
+                                                                            className="inline-flex cursor-pointer items-center gap-1 rounded-md border bg-background px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground transition hover:bg-muted"
+                                                                        >
+                                                                            {promo.code}
+                                                                        </button>
+                                                                    ))}
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-3 py-3 text-right font-semibold tabular-nums whitespace-nowrap">
+                                                                {totalTeachers}
+                                                            </td>
+                                                            <td className="px-3 py-3 text-right font-semibold tabular-nums whitespace-nowrap">
+                                                                {totalStudents}
+                                                            </td>
+                                                            <td className="px-3 py-3 text-right font-semibold tabular-nums whitespace-nowrap">
+                                                                {relatedSessions}{' '}
+                                                                <span className="text-xs font-normal text-muted-foreground">
+                                                                    ({formatDuration(relatedDurationMins)})
+                                                                </span>
+                                                            </td>
+                                                            <td className="px-3 py-3 text-right font-bold text-emerald-700 tabular-nums whitespace-nowrap dark:text-emerald-400">
+                                                                {formatUzs(calculatedIncome)}
+                                                            </td>
+                                                            <td
+                                                                className="px-4 py-3 text-right whitespace-nowrap"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                <div className="inline-flex items-center justify-end gap-1.5">
+                                                                    <Button
+                                                                        type="button"
+                                                                        size="sm"
+                                                                        variant="ghost"
+                                                                        onClick={() => copyText(referralLink, 'Referral link')}
+                                                                        title={t('partners.btn_copy_referral')}
+                                                                        className="h-7 px-2"
+                                                                    >
+                                                                        <Copy className="h-3.5 w-3.5" />
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="button"
+                                                                        size="sm"
+                                                                        variant="outline"
+                                                                        onClick={() => openEditPartner(partner)}
+                                                                        className="h-7 gap-1 px-2 text-xs"
+                                                                    >
+                                                                        <Edit className="h-3 w-3" />
+                                                                        {t('partners.btn_edit')}
+                                                                    </Button>
+                                                                    {prepaidVouchersEnabled && (
+                                                                        <Button
+                                                                            type="button"
+                                                                            size="sm"
+                                                                            variant="outline"
+                                                                            onClick={() => {
+                                                                                setBatchTargetPartner(partner);
+                                                                                setActiveTab('vouchers');
+                                                                            }}
+                                                                            className="h-7 gap-1 px-2 text-xs"
+                                                                        >
+                                                                            <Ticket className="h-3 w-3" />
+                                                                            Track B2
+                                                                        </Button>
+                                                                    )}
+                                                                    {partnerPassEnabled && (
+                                                                        <Button
+                                                                            type="button"
+                                                                            size="sm"
+                                                                            variant="outline"
+                                                                            onClick={() => {
+                                                                                setPassTargetPartner(partner);
+                                                                                setActiveTab('passes');
+                                                                            }}
+                                                                            className="h-7 gap-1 px-2 text-xs"
+                                                                        >
+                                                                            <Crown className="h-3 w-3" />
+                                                                            Pass
+                                                                        </Button>
+                                                                    )}
+                                                                    <Button
+                                                                        type="button"
+                                                                        size="sm"
+                                                                        variant="outline"
+                                                                        onClick={() => handleTogglePartnerStatus(partner)}
+                                                                        className="h-7 px-2 text-xs"
+                                                                    >
+                                                                        {partner.status === 'active' ? t('partners.btn_pause') : t('partners.btn_activate')}
+                                                                    </Button>
+                                                                    <Button
+                                                                        type="button"
+                                                                        size="sm"
+                                                                        variant="outline"
+                                                                        onClick={() => setStaffPartnerId(partner.id)}
+                                                                        className="h-7 gap-1 px-2 text-xs"
+                                                                    >
+                                                                        <Users className="h-3 w-3" />
+                                                                        {staffCount}
+                                                                    </Button>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
                     </div>
                 )}
 
-                {/* TAB 2: Track A Ledger & Unstarted Completed Review */}
+                {/* TAB 2: Commissions & Session Check */}
                 {activeTab === 'ledger' && (
                     <div className="space-y-6">
                         {unstartedReviewAppointments.length > 0 && (
@@ -880,10 +1324,10 @@ export default function AdminPartners({
                                 <CardHeader>
                                     <CardTitle className="flex items-center gap-2 text-base">
                                         <AlertTriangle className="h-5 w-5 text-amber-600" />
-                                        Completed Sessions Where Meeting Never Started ({unstartedReviewAppointments.length})
+                                        {t('partners.unstarted_title', { count: unstartedReviewAppointments.length })}
                                     </CardTitle>
                                     <CardDescription>
-                                        Auto-completed after end time. Void and refund if the teacher failed to start while the student waited.
+                                        {t('partners.unstarted_desc')}
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-2">
@@ -894,13 +1338,15 @@ export default function AdminPartners({
                                         >
                                             <div className="text-sm">
                                                 <div className="font-medium">
-                                                    {apt.pupil?.full_name || 'Student'} with {apt.teacher?.full_name || 'Teacher'}
+                                                    {apt.pupil?.full_name || 'Student'} / {apt.teacher?.full_name || 'Teacher'}
                                                 </div>
                                                 <div className="text-xs text-muted-foreground">
                                                     {new Date(apt.start_at).toLocaleString()} · {apt.duration_minutes} min ·{' '}
                                                     {apt.partner_commission_entry
-                                                        ? `Accrued partner fee: ${formatUzs(apt.partner_commission_entry.partner_amount)}`
-                                                        : 'Organic / Non-commission session'}
+                                                        ? t('partners.unstarted_accrued', {
+                                                              amount: formatUzs(apt.partner_commission_entry.partner_amount),
+                                                          })
+                                                        : t('partners.unstarted_organic')}
                                                 </div>
                                             </div>
                                             <Button
@@ -908,7 +1354,7 @@ export default function AdminPartners({
                                                 variant="destructive"
                                                 onClick={() => setVoidTarget(apt)}
                                             >
-                                                Void & Refund Teacher No-Show
+                                                {t('partners.btn_void_refund')}
                                             </Button>
                                         </div>
                                     ))}
@@ -920,9 +1366,9 @@ export default function AdminPartners({
                             <CardHeader>
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div>
-                                        <CardTitle>Track A Net-Cash Commission Ledger</CardTitle>
+                                        <CardTitle>{t('partners.ledger_title')}</CardTitle>
                                         <CardDescription>
-                                            Accrues strictly on completed non-trial paid lessons after 2% gateway fee deduction.
+                                            {t('partners.ledger_desc')}
                                         </CardDescription>
                                     </div>
                                     <div className="flex gap-2">
@@ -939,7 +1385,11 @@ export default function AdminPartners({
                                                     )
                                                 }
                                             >
-                                                {filter === 'all' ? 'All' : filter === 'started' ? 'Started' : 'Never Started'}
+                                                {filter === 'all'
+                                                    ? t('partners.filter_all')
+                                                    : filter === 'started'
+                                                      ? t('partners.filter_started')
+                                                      : t('partners.filter_unstarted')}
                                             </Button>
                                         ))}
                                     </div>
@@ -950,13 +1400,13 @@ export default function AdminPartners({
                                     <table className="w-full text-left text-sm">
                                         <thead>
                                             <tr className="border-b text-xs text-muted-foreground">
-                                                <th className="py-2 pr-3">Center</th>
-                                                <th className="py-2 pr-3">Student / Teacher</th>
-                                                <th className="py-2 pr-3">Source</th>
-                                                <th className="py-2 pr-3">Meeting</th>
-                                                <th className="py-2 pr-3">Net Basis</th>
-                                                <th className="py-2 pr-3">5% Partner</th>
-                                                <th className="py-2">Status</th>
+                                                <th className="py-2 pr-3">{t('partners.col_ledger_center')}</th>
+                                                <th className="py-2 pr-3">{t('partners.col_ledger_people')}</th>
+                                                <th className="py-2 pr-3">{t('partners.col_ledger_source')}</th>
+                                                <th className="py-2 pr-3">{t('partners.col_ledger_meeting')}</th>
+                                                <th className="py-2 pr-3">{t('partners.col_ledger_basis')}</th>
+                                                <th className="py-2 pr-3">{t('partners.col_ledger_share')}</th>
+                                                <th className="py-2">{t('partners.col_ledger_status')}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -970,19 +1420,24 @@ export default function AdminPartners({
                                                         <div className="text-xs text-muted-foreground">{entry.teacher?.full_name}</div>
                                                     </td>
                                                     <td className="py-3 pr-3 text-xs">
-                                                        {entry.entry_source === 'package_lesson' ? 'Package Pro-Rata' : 'Direct Lesson'}
+                                                        {entry.entry_source === 'package_lesson'
+                                                            ? t('partners.source_package')
+                                                            : t('partners.source_direct')}
                                                     </td>
                                                     <td className="py-3 pr-3">
                                                         {entry.meeting_started ? (
-                                                            <Badge className="bg-emerald-600">Started</Badge>
+                                                            <Badge className="bg-emerald-600">{t('partners.badge_started')}</Badge>
                                                         ) : (
-                                                            <Badge variant="destructive">Never Started</Badge>
+                                                            <Badge variant="destructive">{t('partners.badge_never_started')}</Badge>
                                                         )}
                                                     </td>
                                                     <td className="py-3 pr-3">
                                                         <div>{formatUzs(entry.net_cash_basis)}</div>
                                                         <div className="text-xs text-muted-foreground">
-                                                            Gross {formatUzs(entry.gross_lesson_value)} (-{formatUzs(entry.gateway_fee_amount)})
+                                                            {t('partners.gross_fee', {
+                                                                gross: formatUzs(entry.gross_lesson_value),
+                                                                fee: formatUzs(entry.gateway_fee_amount),
+                                                            })}
                                                         </div>
                                                     </td>
                                                     <td className="py-3 pr-3 font-semibold">{formatUzs(entry.partner_amount)}</td>
@@ -996,7 +1451,7 @@ export default function AdminPartners({
                                             {commissionEntries.data.length === 0 && (
                                                 <tr>
                                                     <td colSpan={7} className="py-8 text-center text-muted-foreground">
-                                                        No Track A commission entries recorded yet.
+                                                        {t('partners.ledger_empty')}
                                                     </td>
                                                 </tr>
                                             )}
@@ -1020,14 +1475,14 @@ export default function AdminPartners({
                     <div className="space-y-6">
                         <Card>
                             <CardHeader>
-                                <CardTitle>Generate Monthly Corporate Payouts</CardTitle>
+                                <CardTitle>{t('partners.payout_gen_title')}</CardTitle>
                                 <CardDescription>
-                                    Centers with at least {formatUzs(summary.minimum_payout_uzs)} accrued receive a payout draft; smaller balances roll over automatically.
+                                    {t('partners.payout_gen_desc', { min: formatUzs(summary.minimum_payout_uzs) })}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="flex flex-wrap items-end gap-3">
                                 <div>
-                                    <Label>Year</Label>
+                                    <Label>{t('partners.field_year')}</Label>
                                     <Input
                                         type="number"
                                         value={payoutYear}
@@ -1036,7 +1491,7 @@ export default function AdminPartners({
                                     />
                                 </div>
                                 <div>
-                                    <Label>Month</Label>
+                                    <Label>{t('partners.field_month')}</Label>
                                     <Input
                                         type="number"
                                         min={1}
@@ -1046,13 +1501,13 @@ export default function AdminPartners({
                                         className="w-24"
                                     />
                                 </div>
-                                <Button onClick={handleGeneratePayouts}>Run Monthly Payout Batch</Button>
+                                <Button onClick={handleGeneratePayouts}>{t('partners.btn_run_payout')}</Button>
                             </CardContent>
                         </Card>
 
                         <Card>
                             <CardHeader>
-                                <CardTitle>Payout Statements</CardTitle>
+                                <CardTitle>{t('partners.payout_statements')}</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3">
                                 {payouts.data.map((payout) => (
@@ -1068,7 +1523,11 @@ export default function AdminPartners({
                                                 </Badge>
                                             </div>
                                             <div className="text-xs text-muted-foreground">
-                                                Period {payout.period_year}-{String(payout.period_month).padStart(2, '0')} · {payout.total_lessons_count} lessons · Net GMV {formatUzs(payout.total_net_cash_gmv)}
+                                                {t('partners.payout_period', {
+                                                    period: `${payout.period_year}-${String(payout.period_month).padStart(2, '0')}`,
+                                                    lessons: payout.total_lessons_count,
+                                                    gmv: formatUzs(payout.total_net_cash_gmv),
+                                                })}
                                             </div>
                                             {payout.didox_document_id && (
                                                 <div className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
@@ -1087,7 +1546,7 @@ export default function AdminPartners({
                                             </a>
                                             {payout.status !== 'paid' && payout.status !== 'cancelled' && (
                                                 <Button size="sm" onClick={() => setPayoutModal(payout)}>
-                                                    Mark Paid (Didox)
+                                                    {t('partners.btn_mark_paid')}
                                                 </Button>
                                             )}
                                         </div>
@@ -1095,7 +1554,7 @@ export default function AdminPartners({
                                 ))}
                                 {payouts.data.length === 0 && (
                                     <div className="py-8 text-center text-sm text-muted-foreground">
-                                        No corporate payout batches generated yet.
+                                        {t('partners.payout_empty')}
                                     </div>
                                 )}
                                 <AdminPagination
@@ -1575,23 +2034,23 @@ export default function AdminPartners({
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg">
                                 <XCircle className="h-5 w-5 text-destructive" />
-                                Void Teacher No-Show Session
+                                {t('partners.void_modal_title')}
                             </CardTitle>
                             <CardDescription>
-                                Cancels payment and voids any accrued 5% partner commission for {voidTarget.pupil?.full_name}.
+                                {t('partners.void_modal_desc', { pupil: voidTarget.pupil?.full_name || 'Student' })}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <Label>Reason</Label>
+                                <Label>{t('partners.void_reason')}</Label>
                                 <Input value={voidReason} onChange={(e) => setVoidReason(e.target.value)} />
                             </div>
                             <div className="flex justify-end gap-2">
                                 <Button variant="outline" onClick={() => setVoidTarget(null)}>
-                                    Cancel
+                                    {t('partners.btn_cancel')}
                                 </Button>
                                 <Button variant="destructive" onClick={handleVoidSubmit}>
-                                    Confirm Void & Refund
+                                    {t('partners.btn_confirm_void')}
                                 </Button>
                             </div>
                         </CardContent>
@@ -1604,7 +2063,7 @@ export default function AdminPartners({
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <Card className="w-full max-w-md">
                         <CardHeader>
-                            <CardTitle>Record Corporate Transfer & Didox Act</CardTitle>
+                            <CardTitle>{t('partners.paid_modal_title')}</CardTitle>
                             <CardDescription>
                                 {payoutModal.partner_organization?.legal_name} · {formatUzs(payoutModal.total_commission_amount)}
                             </CardDescription>
@@ -1612,7 +2071,7 @@ export default function AdminPartners({
                         <CardContent>
                             <form onSubmit={handleMarkPayoutPaid} className="space-y-4">
                                 <div>
-                                    <Label>Didox E-Faktura / Act ID *</Label>
+                                    <Label>{t('partners.didox_id')}</Label>
                                     <Input
                                         required
                                         value={didoxId}
@@ -1621,7 +2080,7 @@ export default function AdminPartners({
                                     />
                                 </div>
                                 <div>
-                                    <Label>Bank Payment Order Reference</Label>
+                                    <Label>{t('partners.bank_ref')}</Label>
                                     <Input
                                         value={paymentRef}
                                         onChange={(e) => setPaymentRef(e.target.value)}
@@ -1630,9 +2089,9 @@ export default function AdminPartners({
                                 </div>
                                 <div className="flex justify-end gap-2">
                                     <Button type="button" variant="outline" onClick={() => setPayoutModal(null)}>
-                                        Cancel
+                                        {t('partners.btn_cancel')}
                                     </Button>
-                                    <Button type="submit">Confirm Paid</Button>
+                                    <Button type="submit">{t('partners.btn_confirm_paid')}</Button>
                                 </div>
                             </form>
                         </CardContent>
@@ -1647,18 +2106,18 @@ export default function AdminPartners({
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Users className="h-5 w-5" />
-                                Staff Portal Logins — {staffTargetPartner.name}
+                                {t('partners.staff_modal_title', { name: staffTargetPartner.name })}
                             </CardTitle>
                             <CardDescription>
-                                Provision director, manager, or accountant logins scoped strictly to this partner center.
+                                {t('partners.staff_modal_desc')}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div className="space-y-2">
-                                <h4 className="text-sm font-medium">Current Staff Access</h4>
+                                <h4 className="text-sm font-medium">{t('partners.staff_current')}</h4>
                                 {!staffTargetPartner.staff_memberships?.length ? (
                                     <p className="rounded-2xl border border-dashed p-3 text-sm text-muted-foreground">
-                                        No staff logins assigned yet. Add a director or coordinator below.
+                                        {t('partners.staff_empty')}
                                     </p>
                                 ) : (
                                     <div className="space-y-2">
@@ -1674,7 +2133,7 @@ export default function AdminPartners({
                                                             {member.staff_role}
                                                         </Badge>
                                                         <Badge variant={member.is_active ? 'default' : 'secondary'}>
-                                                            {member.is_active ? 'Active' : 'Suspended'}
+                                                            {member.is_active ? t('partners.staff_active') : t('partners.staff_suspended')}
                                                         </Badge>
                                                     </div>
                                                     <div className="text-xs text-muted-foreground">
@@ -1689,7 +2148,7 @@ export default function AdminPartners({
                                                         variant="outline"
                                                         onClick={() => handleToggleStaff(member.id)}
                                                     >
-                                                        {member.is_active ? 'Suspend' : 'Enable'}
+                                                        {member.is_active ? t('partners.staff_suspend') : t('partners.staff_enable')}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -1708,10 +2167,10 @@ export default function AdminPartners({
                             </div>
 
                             <form onSubmit={handleCreateStaff} className="space-y-4 border-t pt-4">
-                                <h4 className="text-sm font-medium">Add or Link Partner Staff</h4>
+                                <h4 className="text-sm font-medium">{t('partners.staff_add_title')}</h4>
                                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     <div>
-                                        <Label>Full Name *</Label>
+                                        <Label>{t('partners.staff_full_name')}</Label>
                                         <Input
                                             required
                                             value={staffForm.full_name}
@@ -1720,7 +2179,7 @@ export default function AdminPartners({
                                         />
                                     </div>
                                     <div>
-                                        <Label>Staff Role *</Label>
+                                        <Label>{t('partners.staff_role')}</Label>
                                         <select
                                             value={staffForm.staff_role}
                                             onChange={(e) =>
@@ -1731,13 +2190,13 @@ export default function AdminPartners({
                                             }
                                             className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
                                         >
-                                            <option value="director">Director</option>
-                                            <option value="manager">Coordinator / Manager</option>
-                                            <option value="accountant">Accountant</option>
+                                            <option value="director">{t('partners.staff_role_director')}</option>
+                                            <option value="manager">{t('partners.staff_role_manager')}</option>
+                                            <option value="accountant">{t('partners.staff_role_accountant')}</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <Label>Email *</Label>
+                                        <Label>{t('partners.staff_email')}</Label>
                                         <Input
                                             type="email"
                                             required
@@ -1747,7 +2206,7 @@ export default function AdminPartners({
                                         />
                                     </div>
                                     <div>
-                                        <Label>Phone Number</Label>
+                                        <Label>{t('partners.staff_phone')}</Label>
                                         <Input
                                             value={staffForm.phone_number}
                                             onChange={(e) => setStaffForm({ ...staffForm, phone_number: e.target.value })}
@@ -1755,27 +2214,483 @@ export default function AdminPartners({
                                         />
                                     </div>
                                     <div className="sm:col-span-2">
-                                        <Label>Initial Password (optional — leave blank to send password setup email)</Label>
+                                        <Label>{t('partners.staff_password')}</Label>
                                         <Input
                                             type="password"
                                             minLength={8}
                                             value={staffForm.password}
                                             onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })}
-                                            placeholder="Minimum 8 characters (optional)"
+                                            placeholder={t('partners.staff_password_ph')}
                                         />
                                     </div>
                                 </div>
                                 <div className="flex justify-end gap-2">
                                     <Button type="button" variant="outline" onClick={() => setStaffPartnerId(null)}>
-                                        Close
+                                        {t('partners.btn_close')}
                                     </Button>
-                                    <Button type="submit">Save Staff Login</Button>
+                                    <Button type="submit">{t('partners.btn_save_staff')}</Button>
                                 </div>
                             </form>
                         </CardContent>
                     </Card>
                 </div>
             )}
-        </AppLayout>
+
+            {/* Edit Partner Modal */}
+            {editingPartner && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    onClick={() => setEditingPartner(null)}
+                >
+                    <Card
+                        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <CardHeader className="flex flex-row items-start justify-between gap-3">
+                            <div>
+                                <CardTitle className="flex items-center gap-2">
+                                    <Edit className="h-5 w-5" />
+                                    {t('partners.edit_modal_title', { name: editingPartner.name })}
+                                </CardTitle>
+                                <CardDescription>
+                                    {t('partners.edit_modal_desc')}
+                                </CardDescription>
+                            </div>
+                            <Button type="button" size="sm" variant="ghost" onClick={() => setEditingPartner(null)}>
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={handleUpdatePartnerSubmit} className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                <div>
+                                    <Label>{t('partners.field_display_name')}</Label>
+                                    <Input
+                                        required
+                                        value={editPartnerForm.name}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, name: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_legal_name')}</Label>
+                                    <Input
+                                        required
+                                        value={editPartnerForm.legal_name}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, legal_name: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_legal_type')}</Label>
+                                    <select
+                                        value={editPartnerForm.legal_type}
+                                        onChange={(e) =>
+                                            setEditPartnerForm({
+                                                ...editPartnerForm,
+                                                legal_type: e.target.value as 'mchj' | 'yatt',
+                                            })
+                                        }
+                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                                    >
+                                        <option value="mchj">{t('partners.legal_mchj')}</option>
+                                        <option value="yatt">{t('partners.legal_yatt')}</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_share_rate_req')}</Label>
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        max={50}
+                                        step="0.5"
+                                        required
+                                        value={editPartnerForm.commission_rate_percent}
+                                        onChange={(e) =>
+                                            setEditPartnerForm({ ...editPartnerForm, commission_rate_percent: e.target.value })
+                                        }
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_status')}</Label>
+                                    <select
+                                        value={editPartnerForm.status}
+                                        onChange={(e) =>
+                                            setEditPartnerForm({
+                                                ...editPartnerForm,
+                                                status: e.target.value as 'active' | 'paused' | 'terminated',
+                                            })
+                                        }
+                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                                    >
+                                        <option value="active">{t('partners.status_active')}</option>
+                                        <option value="paused">{t('partners.status_paused')}</option>
+                                        <option value="terminated">{t('partners.status_terminated')}</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_inn')}</Label>
+                                    <Input
+                                        value={editPartnerForm.inn_stir}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, inn_stir: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_bank_account')}</Label>
+                                    <Input
+                                        value={editPartnerForm.bank_account}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, bank_account: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_bank_mfo')}</Label>
+                                    <Input
+                                        value={editPartnerForm.bank_mfo}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, bank_mfo: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_bank_name')}</Label>
+                                    <Input
+                                        value={editPartnerForm.bank_name}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, bank_name: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_contract')}</Label>
+                                    <Input
+                                        value={editPartnerForm.contract_number}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, contract_number: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_phone')}</Label>
+                                    <Input
+                                        value={editPartnerForm.contact_phone}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, contact_phone: e.target.value })}
+                                    />
+                                </div>
+                                <div>
+                                    <Label>{t('partners.field_email')}</Label>
+                                    <Input
+                                        type="email"
+                                        value={editPartnerForm.contact_email}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, contact_email: e.target.value })}
+                                    />
+                                </div>
+                                <div className="md:col-span-2">
+                                    <Label>{t('partners.field_notes')}</Label>
+                                    <Input
+                                        value={editPartnerForm.notes}
+                                        onChange={(e) => setEditPartnerForm({ ...editPartnerForm, notes: e.target.value })}
+                                        placeholder={t('partners.field_notes_ph')}
+                                    />
+                                </div>
+
+                                <div className="space-y-2 md:col-span-3">
+                                    <Label>{t('partners.field_linked_promos_count', { count: editPartnerForm.promo_code_ids.length })}</Label>
+                                    {allPromoCodes.length === 0 ? (
+                                        <p className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
+                                            {t('partners.no_promos_yet')}
+                                        </p>
+                                    ) : (
+                                        <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-2xl border p-3">
+                                            {allPromoCodes.map((promo) => {
+                                                const selected = editPartnerForm.promo_code_ids.includes(promo.id);
+                                                return (
+                                                    <button
+                                                        key={promo.id}
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setEditPartnerForm((prev) => ({
+                                                                ...prev,
+                                                                promo_code_ids: toggleIdInList(prev.promo_code_ids, promo.id),
+                                                            }))
+                                                        }
+                                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                                                            selected
+                                                                ? 'border-brand-navy bg-brand-navy text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950'
+                                                                : 'border-border bg-background hover:bg-muted'
+                                                        }`}
+                                                    >
+                                                        <span className="font-mono font-bold">{promo.code}</span>
+                                                        <span className="opacity-75">· {promo.discount_label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <VerifiedTeacherSelector
+                                    teachers={verifiedTeachers}
+                                    selectedIds={editPartnerForm.teacher_ids}
+                                    onToggle={(teacherId) =>
+                                        setEditPartnerForm((prev) => ({
+                                            ...prev,
+                                            teacher_ids: toggleIdInList(prev.teacher_ids, teacherId),
+                                        }))
+                                    }
+                                    label={t('partners.field_verified_teachers_count', { count: editPartnerForm.teacher_ids.length })}
+                                    searchPlaceholder={t('partners.search_verified_teachers')}
+                                    emptyText={t('partners.no_verified_teachers')}
+                                />
+
+                                <div className="flex justify-end gap-2 md:col-span-3">
+                                    <Button type="button" variant="outline" onClick={() => setEditingPartner(null)}>
+                                        {t('partners.btn_cancel')}
+                                    </Button>
+                                    <Button type="submit">{t('partners.btn_save_changes')}</Button>
+                                </div>
+                            </form>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+
+            {/* Partner Breakdown Drill-Down Modal (Teachers by default, Students selectable) */}
+            {detailTargetPartner && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    onClick={() => setDetailPartnerId(null)}
+                >
+                    <Card
+                        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <CardTitle className="flex items-center gap-2 text-xl">
+                                    <Building2 className="h-5 w-5" />
+                                    {detailTargetPartner.name}
+                                </CardTitle>
+                                <CardDescription>
+                                    {detailTargetPartner.legal_name} ({detailTargetPartner.legal_type.toUpperCase()}) ·{' '}
+                                    {detailTargetPartner.commission_rate_bps / 100}%
+                                </CardDescription>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                        const target = detailTargetPartner;
+                                        setDetailPartnerId(null);
+                                        openEditPartner(target);
+                                    }}
+                                    className="gap-1.5"
+                                >
+                                    <Edit className="h-3.5 w-3.5" />
+                                    {t('partners.btn_edit_partner')}
+                                </Button>
+                                <Button type="button" size="sm" variant="ghost" onClick={() => setDetailPartnerId(null)}>
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="space-y-5">
+                            {/* Partner Summary KPIs */}
+                            <div className="grid grid-cols-2 gap-3 rounded-2xl bg-muted/50 p-4 sm:grid-cols-5">
+                                <div>
+                                    <div className="text-xs text-muted-foreground">{t('partners.detail_kpi_teachers')}</div>
+                                    <div className="text-lg font-bold tabular-nums">
+                                        {detailTargetPartner.total_teachers ?? 0}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground">{t('partners.detail_kpi_students')}</div>
+                                    <div className="text-lg font-bold tabular-nums">
+                                        {detailTargetPartner.total_students ?? 0}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground">{t('partners.col_conversations')}</div>
+                                    <div className="text-lg font-bold tabular-nums">
+                                        {detailTargetPartner.related_sessions_count ?? 0}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground">{t('partners.detail_kpi_duration')}</div>
+                                    <div className="flex items-center gap-1 text-lg font-bold tabular-nums">
+                                        <Clock className="h-4 w-4 text-muted-foreground" />
+                                        {formatDuration(detailTargetPartner.related_duration_minutes)}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground">{t('partners.col_income')}</div>
+                                    <div className="text-lg font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                        {formatUzs(detailTargetPartner.calculated_income_uzs)}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Teachers vs Students Toggle */}
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="inline-grid grid-cols-2 rounded-xl border bg-muted/40 p-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setDetailViewMode('teachers')}
+                                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+                                            detailViewMode === 'teachers'
+                                                ? 'bg-brand-navy text-white shadow-sm dark:bg-amber-400 dark:text-slate-950'
+                                                : 'text-muted-foreground hover:text-foreground'
+                                        }`}
+                                    >
+                                        <GraduationCap className="h-3.5 w-3.5" />
+                                        {t('partners.detail_teachers_tab', { count: detailTargetPartner.promo_teachers_breakdown?.length ?? 0 })}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setDetailViewMode('students')}
+                                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
+                                            detailViewMode === 'students'
+                                                ? 'bg-brand-navy text-white shadow-sm dark:bg-amber-400 dark:text-slate-950'
+                                                : 'text-muted-foreground hover:text-foreground'
+                                        }`}
+                                    >
+                                        <Users className="h-3.5 w-3.5" />
+                                        {t('partners.detail_students_tab', { count: detailTargetPartner.promo_students_breakdown?.length ?? 0 })}
+                                    </button>
+                                </div>
+
+                                {(detailTargetPartner.linked_promo_codes?.length ?? 0) > 0 && (
+                                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                                        <span className="text-muted-foreground">{t('partners.detail_linked_promos')}</span>
+                                        {detailTargetPartner.linked_promo_codes!.map((promo) => (
+                                            <Badge key={promo.id} variant="outline" className="font-mono">
+                                                {promo.code}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Teachers List (Default) */}
+                            {detailViewMode === 'teachers' && (
+                                <div className="overflow-x-auto rounded-2xl border">
+                                    {(detailTargetPartner.promo_teachers_breakdown?.length ?? 0) === 0 ? (
+                                        <div className="p-8 text-center text-sm text-muted-foreground">
+                                            {t('partners.detail_no_teachers')}
+                                        </div>
+                                    ) : (
+                                        <table className="w-full text-left text-sm">
+                                            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
+                                                <tr>
+                                                    <th className="px-4 py-3">{t('partners.detail_col_teacher')}</th>
+                                                    <th className="px-4 py-3 text-right">{t('partners.col_conversations')}</th>
+                                                    <th className="px-4 py-3 text-right">{t('partners.detail_col_duration')}</th>
+                                                    <th className="px-4 py-3 text-right">{t('partners.detail_col_teacher_earnings')}</th>
+                                                    <th className="px-4 py-3 text-right">
+                                                        {t('partners.detail_col_partner_income', { rate: detailTargetPartner.commission_rate_bps / 100 })}
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y">
+                                                {detailTargetPartner.promo_teachers_breakdown!.map((row) => (
+                                                    <tr key={row.id} className="hover:bg-muted/30">
+                                                        <td className="px-4 py-3">
+                                                            <div className="font-semibold">{row.full_name}</div>
+                                                            <div className="text-xs text-muted-foreground">{row.email}</div>
+                                                            {row.promo_codes.length > 0 && (
+                                                                <div className="mt-1 flex flex-wrap gap-1">
+                                                                    {row.promo_codes.map((code) => (
+                                                                        <span
+                                                                            key={code}
+                                                                            className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                                                                        >
+                                                                            {code}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right font-medium tabular-nums">
+                                                            {row.sessions_count}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
+                                                            {formatDuration(row.total_duration_minutes)}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                                                            {formatUzs(row.teacher_earnings_uzs)}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                            {formatUzs(row.partner_income_uzs)}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Students List */}
+                            {detailViewMode === 'students' && (
+                                <div className="overflow-x-auto rounded-2xl border">
+                                    {(detailTargetPartner.promo_students_breakdown?.length ?? 0) === 0 ? (
+                                        <div className="p-8 text-center text-sm text-muted-foreground">
+                                            {t('partners.detail_no_students')}
+                                        </div>
+                                    ) : (
+                                        <table className="w-full text-left text-sm">
+                                            <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
+                                                <tr>
+                                                    <th className="px-4 py-3">{t('partners.detail_col_student')}</th>
+                                                    <th className="px-4 py-3 text-right">{t('partners.col_conversations')}</th>
+                                                    <th className="px-4 py-3 text-right">{t('partners.detail_col_duration')}</th>
+                                                    <th className="px-4 py-3 text-right">{t('partners.detail_col_lesson_volume')}</th>
+                                                    <th className="px-4 py-3 text-right">
+                                                        {t('partners.detail_col_partner_income', { rate: detailTargetPartner.commission_rate_bps / 100 })}
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y">
+                                                {detailTargetPartner.promo_students_breakdown!.map((row) => (
+                                                    <tr key={row.id} className="hover:bg-muted/30">
+                                                        <td className="px-4 py-3">
+                                                            <div className="font-semibold">{row.full_name}</div>
+                                                            <div className="text-xs text-muted-foreground">{row.email}</div>
+                                                            {row.promo_codes.length > 0 && (
+                                                                <div className="mt-1 flex flex-wrap gap-1">
+                                                                    {row.promo_codes.map((code) => (
+                                                                        <span
+                                                                            key={code}
+                                                                            className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                                                                        >
+                                                                            {code}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right font-medium tabular-nums">
+                                                            {row.sessions_count}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right tabular-nums text-muted-foreground">
+                                                            {formatDuration(row.total_duration_minutes)}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                                                            {formatUzs(row.paid_total_uzs)}
+                                                        </td>
+                                                        <td className="px-4 py-3 text-right font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                            {formatUzs(row.partner_income_uzs)}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    )}
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
+        </>
     );
 }
+
+AdminPartners.layout = {
+    breadcrumbs: [
+        { title: 'Overview', href: '/admin/overview' },
+        { title: 'Partner Centers', href: '/admin/partners' },
+    ],
+};

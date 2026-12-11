@@ -112,6 +112,12 @@ class BookingService
 
             // Check if pupil has active paid packages for this teacher with enough cumulative remaining minutes
             // (Skip automatic package deduction when explicitly redeeming a Track B2 institutional voucher or custom promo code)
+            if ($partnerVoucherCode && ! config('monetization.prepaid_vouchers_enabled', false)) {
+                throw ValidationException::withMessages([
+                    'voucher_code' => ['Prepaid partner vouchers are currently disabled.'],
+                ]);
+            }
+
             $isPackageBooking = false;
             $pupilPackageId = null;
 
@@ -196,6 +202,12 @@ class BookingService
 
             // Apply Track B2 institutional wholesale voucher OR personal XP/bounty discount voucher
             if (! $isPackageBooking && $partnerVoucherCode) {
+                if (! config('monetization.prepaid_vouchers_enabled', false)) {
+                    throw ValidationException::withMessages([
+                        'voucher_code' => ['Prepaid partner vouchers are currently disabled.'],
+                    ]);
+                }
+
                 $partnerVoucherService = app(PartnerVoucherService::class);
                 $partnerVoucher = $partnerVoucherService->validateForBooking(
                     code: $partnerVoucherCode,

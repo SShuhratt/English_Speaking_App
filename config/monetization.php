@@ -3,6 +3,18 @@
 return [
     /*
     |--------------------------------------------------------------------------
+    | Feature Flags
+    |--------------------------------------------------------------------------
+    | When partner_pass_enabled is false, peer-to-peer speaking is unlimited
+    | for all students and Partner Pass UI/checkout is disabled.
+    | When prepaid_vouchers_enabled is false, Track B2 bulk prepaid vouchers
+    | are hidden and disabled across Admin, Teacher Settings, and Booking.
+    */
+    'partner_pass_enabled' => (bool) env('CONVOMATE_PARTNER_PASS_ENABLED', false),
+    'prepaid_vouchers_enabled' => (bool) env('CONVOMATE_PREPAID_VOUCHERS_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Gateway Fee & Revenue Split Basis Points (100 bps = 1%)
     |--------------------------------------------------------------------------
     | All revenue shares (Teacher 80%, Platform 15%, Partner Learning Center 5%)

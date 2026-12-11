@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'ConvoMate'),
 
+    'super_admin_email' => env('SUPER_ADMIN_EMAIL', 'shuhratodilbekov513@gmail.com'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

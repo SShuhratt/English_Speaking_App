@@ -78,6 +78,11 @@ class PromoCode extends Model
         return $this->hasMany(PromoCodeRedemption::class, 'promo_code_id');
     }
 
+    public function isScheduled(): bool
+    {
+        return $this->is_active && $this->starts_at !== null && now()->lt($this->starts_at);
+    }
+
     public function isCurrentlyAvailable(): bool
     {
         if (! $this->is_active) {

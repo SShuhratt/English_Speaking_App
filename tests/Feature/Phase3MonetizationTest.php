@@ -30,6 +30,16 @@ class Phase3MonetizationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'monetization.partner_pass_enabled' => true,
+            'monetization.prepaid_vouchers_enabled' => true,
+        ]);
+    }
+
     private function createPartner(string $code = 'REGISTON3'): PartnerOrganization
     {
         return PartnerOrganization::create([

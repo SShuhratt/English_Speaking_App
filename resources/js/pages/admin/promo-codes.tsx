@@ -17,6 +17,7 @@ import {
     X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/use-translation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -69,6 +70,7 @@ interface PromoCodeItem {
     starts_at: string | null;
     expires_at: string | null;
     is_active: boolean;
+    is_scheduled?: boolean;
     is_currently_available: boolean;
     last_shared_at: string | null;
     created_at: string | null;
@@ -118,11 +120,12 @@ export default function AdminPromoCodes({
     partnerOrganizations,
     pupils,
 }: Props) {
+    const { t } = useTranslation();
     const [showCreateForm, setShowCreateForm] = useState(promoCodes.length === 0);
     const [submitting, setSubmitting] = useState(false);
     const [busyId, setBusyId] = useState<string | null>(null);
     const [listSearch, setListSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'paused' | 'ended'>('all');
+    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'scheduled' | 'paused' | 'ended'>('all');
 
     const [teacherSearch, setTeacherSearch] = useState('');
     const [centerSearch, setCenterSearch] = useState('');
@@ -186,10 +189,13 @@ export default function AdminPromoCodes({
             if (statusFilter === 'active' && !item.is_currently_available) {
                 return false;
             }
+            if (statusFilter === 'scheduled' && !item.is_scheduled) {
+                return false;
+            }
             if (statusFilter === 'paused' && item.is_active) {
                 return false;
             }
-            if (statusFilter === 'ended' && (!item.is_active || item.is_currently_available)) {
+            if (statusFilter === 'ended' && (!item.is_active || item.is_currently_available || item.is_scheduled)) {
                 return false;
             }
             if (!q) {
@@ -232,7 +238,7 @@ export default function AdminPromoCodes({
     const handleCopyCode = async (code: string) => {
         try {
             await navigator.clipboard.writeText(code);
-            toast.success(`Copied ${code} to clipboard`);
+            toast.success(t('promo.toast_copied', { code }));
         } catch {
             toast.error('Could not copy to clipboard');
         }
@@ -361,7 +367,7 @@ export default function AdminPromoCodes({
 
     return (
         <>
-            <Head title="Promo Codes Management" />
+            <Head title={t('promo.page_title')} />
 
             <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
                 {/* Header Hero */}
@@ -373,10 +379,10 @@ export default function AdminPromoCodes({
                             </div>
                             <div>
                                 <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-                                    Custom Promo Codes & Targeted Discounts
+                                    {t('promo.hero_title')}
                                 </h1>
                                 <p className="mt-1 text-sm text-white/80">
-                                    Create teacher-locked or center-locked discounts, choose revenue settlement, and notify teachers or students. Trial lessons, packs, and group sessions are automatically excluded.
+                                    {t('promo.hero_desc')}
                                 </p>
                             </div>
                         </div>
@@ -386,7 +392,7 @@ export default function AdminPromoCodes({
                             className="gap-2 bg-amber-400 text-slate-950 hover:bg-amber-300"
                         >
                             {showCreateForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                            {showCreateForm ? 'Close Builder' : 'New Promo Code'}
+                            {showCreateForm ? t('promo.btn_close_builder') : t('promo.btn_new')}
                         </Button>
                     </div>
                 </div>
@@ -395,43 +401,43 @@ export default function AdminPromoCodes({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Total Promo Codes</CardDescription>
+                            <CardDescription>{t('promo.kpi_total')}</CardDescription>
                             <CardTitle className="text-2xl tabular-nums">{summary.total}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            {summary.teacherPinned} locked to specific teachers or centers
+                            {t('promo.kpi_pinned', { count: summary.teacherPinned })}
                         </CardContent>
                     </Card>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Active & Available</CardDescription>
+                            <CardDescription>{t('promo.kpi_active')}</CardDescription>
                             <CardTitle className="text-2xl tabular-nums text-emerald-600 dark:text-emerald-400">
                                 {summary.activeNow}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Within schedule & redemption limits
+                            {t('promo.kpi_active_desc')}
                         </CardContent>
                     </Card>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Total Redemptions</CardDescription>
+                            <CardDescription>{t('promo.kpi_redemptions')}</CardDescription>
                             <CardTitle className="text-2xl tabular-nums">{summary.totalRedemptions}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Completed single 1-on-1 paid bookings
+                            {t('promo.kpi_redemptions_desc')}
                         </CardContent>
                     </Card>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Guardrail Policy</CardDescription>
+                            <CardDescription>{t('promo.kpi_policy')}</CardDescription>
                             <CardTitle className="flex items-center gap-2 text-lg">
                                 <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                                Trials & Packs Excluded
+                                {t('promo.kpi_policy_title')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Enforced on both validation & checkout
+                            {t('promo.kpi_policy_desc')}
                         </CardContent>
                     </Card>
                 </div>
@@ -440,9 +446,9 @@ export default function AdminPromoCodes({
                 {showCreateForm && (
                     <Card className="border-amber-200/70 shadow-sm dark:border-amber-500/20">
                         <CardHeader>
-                            <CardTitle>Create Custom Promo Code</CardTitle>
+                            <CardTitle>{t('promo.builder_title')}</CardTitle>
                             <CardDescription>
-                                Configure the code, discount amount, teacher/center restriction, student eligibility, and revenue split.
+                                {t('promo.builder_desc')}
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -450,7 +456,7 @@ export default function AdminPromoCodes({
                                 {/* Row 1: Code, Title, Description */}
                                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                     <div className="space-y-2">
-                                        <Label htmlFor="promo-code-input">Promo Code</Label>
+                                        <Label htmlFor="promo-code-input">{t('promo.field_code')}</Label>
                                         <div className="flex gap-2">
                                             <Input
                                                 id="promo-code-input"
@@ -459,7 +465,7 @@ export default function AdminPromoCodes({
                                                 onChange={(e) =>
                                                     setForm((prev) => ({
                                                         ...prev,
-                                                        code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''),
+                                                        code: e.target.value.toUpperCase().replace(/[^A-Z0-9._!@#*:+\-/]/g, ''),
                                                     }))
                                                 }
                                                 maxLength={32}
@@ -477,12 +483,12 @@ export default function AdminPromoCodes({
                                             </Button>
                                         </div>
                                         <p className="text-xs text-muted-foreground">
-                                            Leave blank to auto-generate a unique code.
+                                            {t('promo.field_code_hint')}
                                         </p>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="promo-title-input">Campaign Title (optional)</Label>
+                                        <Label htmlFor="promo-title-input">{t('promo.field_title')}</Label>
                                         <Input
                                             id="promo-title-input"
                                             placeholder="e.g. Ali's Speaking Club Offer"
@@ -495,10 +501,10 @@ export default function AdminPromoCodes({
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="promo-desc-input">Internal / Share Note (optional)</Label>
+                                        <Label htmlFor="promo-desc-input">{t('promo.field_desc')}</Label>
                                         <Input
                                             id="promo-desc-input"
-                                            placeholder="Shown in admin records"
+                                            placeholder={t('promo.field_desc_ph')}
                                             value={form.description}
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, description: e.target.value }))
@@ -512,14 +518,14 @@ export default function AdminPromoCodes({
                                 <div className="space-y-4 rounded-2xl border p-4">
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                         <div>
-                                            <Label className="text-sm font-semibold">Promo Code Mode</Label>
+                                            <Label className="text-sm font-semibold">{t('promo.mode_label')}</Label>
                                             <p className="text-xs text-muted-foreground">
-                                                Choose whether this code reduces the lesson price or only identifies partner center sessions.
+                                                {t('promo.mode_desc')}
                                             </p>
                                         </div>
                                         <div
                                             role="group"
-                                            aria-label="Promo Code Mode"
+                                            aria-label={t('promo.mode_label')}
                                             className="inline-grid grid-cols-2 rounded-xl border bg-muted/40 p-1"
                                         >
                                             <button
@@ -537,7 +543,7 @@ export default function AdminPromoCodes({
                                                         : 'text-muted-foreground hover:text-foreground'
                                                 }`}
                                             >
-                                                With Discount
+                                                {t('promo.mode_discount')}
                                             </button>
                                             <button
                                                 type="button"
@@ -554,7 +560,7 @@ export default function AdminPromoCodes({
                                                         : 'text-muted-foreground hover:text-foreground'
                                                 }`}
                                             >
-                                                No Discount
+                                                {t('promo.mode_tracking')}
                                             </button>
                                         </div>
                                     </div>
@@ -562,7 +568,7 @@ export default function AdminPromoCodes({
                                     {form.apply_discount ? (
                                         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                             <div className="space-y-2">
-                                                <Label>Discount Format</Label>
+                                                <Label>{t('promo.discount_format')}</Label>
                                                 <div className="grid grid-cols-2 gap-2">
                                             <button
                                                 type="button"
@@ -582,7 +588,7 @@ export default function AdminPromoCodes({
                                                         : 'border-border bg-background hover:bg-muted'
                                                 }`}
                                             >
-                                                Percentage (%)
+                                                {t('promo.format_percent')}
                                             </button>
                                             <button
                                                 type="button"
@@ -602,14 +608,14 @@ export default function AdminPromoCodes({
                                                         : 'border-border bg-background hover:bg-muted'
                                                 }`}
                                             >
-                                                Fixed Amount (UZS)
+                                                {t('promo.format_fixed')}
                                             </button>
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
                                         <Label htmlFor="promo-value-input">
-                                            {form.discount_type === 'percent' ? 'Discount Percent (1–100)' : 'Discount Amount (UZS)'}
+                                            {form.discount_type === 'percent' ? t('promo.value_percent') : t('promo.value_fixed')}
                                         </Label>
                                         <Input
                                             id="promo-value-input"
@@ -629,7 +635,7 @@ export default function AdminPromoCodes({
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label>Revenue Settlement Mode</Label>
+                                        <Label>{t('promo.settlement_label')}</Label>
                                         <div className="grid grid-cols-1 gap-2">
                                             <button
                                                 type="button"
@@ -646,10 +652,10 @@ export default function AdminPromoCodes({
                                                 }`}
                                             >
                                                 <div className="font-semibold">
-                                                    Platform-Funded (Protect Teacher 80%)
+                                                    {t('promo.settlement_platform')}
                                                 </div>
                                                 <div className="text-[11px] opacity-80">
-                                                    Teacher earns 80% of full rate; ConvoMate absorbs discount.
+                                                    {t('promo.settlement_platform_desc')}
                                                 </div>
                                             </button>
                                             <button
@@ -667,10 +673,10 @@ export default function AdminPromoCodes({
                                                 }`}
                                             >
                                                 <div className="font-semibold">
-                                                    Agreed Shared Split (After Discount)
+                                                    {t('promo.settlement_shared')}
                                                 </div>
                                                     <div className="text-[11px] opacity-80">
-                                                        80/15/5 split computed on net cash actually paid after discount.
+                                                        {t('promo.settlement_shared_desc')}
                                                     </div>
                                                 </button>
                                             </div>
@@ -678,7 +684,7 @@ export default function AdminPromoCodes({
                                     </div>
                                     ) : (
                                         <p className="rounded-xl bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                                            Students will see the exact teacher price with no strikethrough discount. The code still records every booking for partner center reporting.
+                                            {t('promo.mode_tracking_note')}
                                         </p>
                                     )}
                                 </div>
@@ -688,14 +694,14 @@ export default function AdminPromoCodes({
                                     <div className="space-y-3 rounded-2xl border p-4">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div>
-                                                <Label className="text-sm font-semibold">Partner Learning Center (optional)</Label>
+                                                <Label className="text-sm font-semibold">{t('promo.partner_center_opt')}</Label>
                                                 <p className="text-xs text-muted-foreground">
-                                                    Tag this promo code with its partner learning center to identify sessions booked between that center&apos;s students and teachers.
+                                                    {t('promo.partner_center_desc')}
                                                 </p>
                                             </div>
                                             {form.partner_organization_ids.length > 0 && (
                                                 <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                                                    {form.partner_organization_ids.length} center(s) linked
+                                                    {t('promo.centers_linked', { count: form.partner_organization_ids.length })}
                                                 </span>
                                             )}
                                         </div>
@@ -703,7 +709,7 @@ export default function AdminPromoCodes({
                                             <div className="relative">
                                                 <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
                                                 <Input
-                                                    placeholder="Filter partner centers..."
+                                                    placeholder={t('promo.filter_centers')}
                                                     value={centerSearch}
                                                     onChange={(e) => setCenterSearch(e.target.value)}
                                                     className="pl-9"
@@ -746,15 +752,15 @@ export default function AdminPromoCodes({
                                     {/* Teacher Scope */}
                                     <div className="space-y-3 rounded-2xl border p-4">
                                         <div>
-                                            <Label className="text-sm font-semibold">Teacher Eligibility</Label>
+                                            <Label className="text-sm font-semibold">{t('promo.teacher_elig')}</Label>
                                             <p className="text-xs text-muted-foreground">
-                                                Students can only redeem this code with the selected teacher(s).
+                                                {t('promo.teacher_elig_desc')}
                                             </p>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             {[
-                                                { key: 'specific', label: 'Specific Teachers' },
-                                                { key: 'all', label: 'All Teachers' },
+                                                { key: 'specific', label: t('promo.scope_specific_teachers') },
+                                                { key: 'all', label: t('promo.scope_all_teachers') },
                                             ].map((opt) => (
                                                 <button
                                                     key={opt.key}
@@ -781,7 +787,7 @@ export default function AdminPromoCodes({
                                                 <div className="relative">
                                                     <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
                                                     <Input
-                                                        placeholder="Filter verified teachers..."
+                                                        placeholder={t('promo.filter_teachers')}
                                                         value={teacherSearch}
                                                         onChange={(e) => setTeacherSearch(e.target.value)}
                                                         className="pl-9"
@@ -790,7 +796,7 @@ export default function AdminPromoCodes({
                                                 <div className="max-h-48 space-y-1 overflow-y-auto rounded-2xl border p-2">
                                                     {filteredTeachers.length === 0 ? (
                                                         <p className="p-2 text-xs text-muted-foreground">
-                                                            No verified teachers found.
+                                                            {t('promo.no_teachers')}
                                                         </p>
                                                     ) : (
                                                         filteredTeachers.map((teacher) => {
@@ -832,7 +838,7 @@ export default function AdminPromoCodes({
                                                     )}
                                                 </div>
                                                 <p className="text-xs text-muted-foreground tabular-nums">
-                                                    {form.teacher_ids.length} teacher(s) selected
+                                                    {t('promo.teachers_selected', { count: form.teacher_ids.length })}
                                                 </p>
                                             </div>
                                         )}
@@ -900,15 +906,15 @@ export default function AdminPromoCodes({
                                     {/* Pupil Scope */}
                                     <div className="space-y-3 rounded-2xl border p-4">
                                         <div>
-                                            <Label className="text-sm font-semibold">Student Eligibility</Label>
+                                            <Label className="text-sm font-semibold">{t('promo.student_elig')}</Label>
                                             <p className="text-xs text-muted-foreground">
-                                                Allow any student who receives the code from the teacher, or pin specific students.
+                                                {t('promo.student_elig_desc')}
                                             </p>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             {[
-                                                { key: 'all', label: 'Any Student With Code' },
-                                                { key: 'specific', label: 'Specific Students Only' },
+                                                { key: 'all', label: t('promo.scope_any_student') },
+                                                { key: 'specific', label: t('promo.scope_specific_students') },
                                             ].map((opt) => (
                                                 <button
                                                     key={opt.key}
@@ -935,7 +941,7 @@ export default function AdminPromoCodes({
                                                 <div className="relative">
                                                     <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
                                                     <Input
-                                                        placeholder="Filter students by name or email..."
+                                                        placeholder={t('promo.filter_students')}
                                                         value={pupilSearch}
                                                         onChange={(e) => setPupilSearch(e.target.value)}
                                                         className="pl-9"
@@ -944,7 +950,7 @@ export default function AdminPromoCodes({
                                                 <div className="max-h-48 space-y-1 overflow-y-auto rounded-2xl border p-2">
                                                     {filteredPupils.length === 0 ? (
                                                         <p className="p-2 text-xs text-muted-foreground">
-                                                            No students match your search.
+                                                            {t('promo.no_students')}
                                                         </p>
                                                     ) : (
                                                         filteredPupils.map((pupil) => {
@@ -986,12 +992,12 @@ export default function AdminPromoCodes({
                                                     )}
                                                 </div>
                                                 <p className="text-xs text-muted-foreground tabular-nums">
-                                                    {form.pupil_ids.length} student(s) selected
+                                                    {t('promo.students_selected', { count: form.pupil_ids.length })}
                                                 </p>
                                             </div>
                                         ) : (
                                             <div className="rounded-2xl bg-muted/50 p-3 text-xs text-muted-foreground">
-                                                Assigned teachers will receive this promo code on their dashboard and Telegram so they can share it with their own students. It will still work only when booking the assigned teacher(s).
+                                                {t('promo.open_students_note')}
                                             </div>
                                         )}
                                     </div>
@@ -1000,12 +1006,12 @@ export default function AdminPromoCodes({
                                 {/* Row 4: Limits & Schedule */}
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                     <div className="space-y-2">
-                                        <Label htmlFor="max-uses-input">Total Usage Cap (optional)</Label>
+                                        <Label htmlFor="max-uses-input">{t('promo.max_uses')}</Label>
                                         <Input
                                             id="max-uses-input"
                                             type="number"
                                             min={1}
-                                            placeholder="Unlimited"
+                                            placeholder={t('promo.unlimited')}
                                             value={form.max_uses}
                                             onChange={(e) =>
                                                 setForm((prev) => ({ ...prev, max_uses: e.target.value }))
@@ -1014,13 +1020,13 @@ export default function AdminPromoCodes({
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="max-uses-pupil-input">Max Uses Per Student (optional)</Label>
+                                        <Label htmlFor="max-uses-pupil-input">{t('promo.max_uses_pupil')}</Label>
                                         <Input
                                             id="max-uses-pupil-input"
                                             type="number"
                                             min={1}
                                             max={100}
-                                            placeholder="Unlimited"
+                                            placeholder={t('promo.unlimited')}
                                             value={form.max_uses_per_pupil}
                                             onChange={(e) =>
                                                 setForm((prev) => ({
@@ -1032,7 +1038,7 @@ export default function AdminPromoCodes({
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="starts-at-input">Starts At (optional)</Label>
+                                        <Label htmlFor="starts-at-input">{t('promo.starts_at')}</Label>
                                         <Input
                                             id="starts-at-input"
                                             type="datetime-local"
@@ -1043,7 +1049,7 @@ export default function AdminPromoCodes({
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="expires-at-input">Expires At (optional)</Label>
+                                        <Label htmlFor="expires-at-input">{t('promo.expires_at')}</Label>
                                         <Input
                                             id="expires-at-input"
                                             type="datetime-local"
@@ -1070,7 +1076,7 @@ export default function AdminPromoCodes({
                                             className="rounded border-border"
                                         />
                                         <span>
-                                            Notify targeted teachers &amp; students immediately (in-app + Telegram)
+                                            {t('promo.notify_now')}
                                         </span>
                                     </label>
                                     <div className="flex items-center gap-2">
@@ -1079,11 +1085,11 @@ export default function AdminPromoCodes({
                                             variant="outline"
                                             onClick={() => setShowCreateForm(false)}
                                         >
-                                            Cancel
+                                            {t('partners.btn_cancel')}
                                         </Button>
                                         <Button type="submit" disabled={submitting} className="gap-2">
                                             <Ticket className="h-4 w-4" />
-                                            {submitting ? 'Creating...' : 'Create Promo Code'}
+                                            {submitting ? t('promo.btn_creating') : t('promo.btn_create')}
                                         </Button>
                                     </div>
                                 </div>
@@ -1096,16 +1102,16 @@ export default function AdminPromoCodes({
                 <Card>
                     <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <CardTitle>Promo Codes Directory</CardTitle>
+                            <CardTitle>{t('promo.dir_title')}</CardTitle>
                             <CardDescription>
-                                Manage active discounts, re-send share alerts, or pause redemptions at any time.
+                                {t('promo.dir_desc')}
                             </CardDescription>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <div className="relative">
                                 <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
                                 <Input
-                                    placeholder="Search code, teacher, center..."
+                                    placeholder={t('promo.search_ph')}
                                     value={listSearch}
                                     onChange={(e) => setListSearch(e.target.value)}
                                     className="w-56 pl-9"
@@ -1113,17 +1119,18 @@ export default function AdminPromoCodes({
                             </div>
                             <div className="flex rounded-xl border p-0.5 text-xs">
                                 {[
-                                    { key: 'all', label: 'All' },
-                                    { key: 'active', label: 'Active' },
-                                    { key: 'paused', label: 'Paused' },
-                                    { key: 'ended', label: 'Ended' },
+                                    { key: 'all', label: t('promo.filter_all') },
+                                    { key: 'active', label: t('promo.filter_active') },
+                                    { key: 'scheduled', label: t('promo.filter_scheduled') },
+                                    { key: 'paused', label: t('promo.filter_paused') },
+                                    { key: 'ended', label: t('promo.filter_ended') },
                                 ].map((tab) => (
                                     <button
                                         key={tab.key}
                                         type="button"
                                         onClick={() =>
                                             setStatusFilter(
-                                                tab.key as 'all' | 'active' | 'paused' | 'ended',
+                                                tab.key as 'all' | 'active' | 'scheduled' | 'paused' | 'ended',
                                             )
                                         }
                                         className={`rounded-lg px-2.5 py-1 font-medium transition ${
@@ -1142,9 +1149,9 @@ export default function AdminPromoCodes({
                         {filteredPromoCodes.length === 0 ? (
                             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-12 text-center">
                                 <Ticket className="mb-3 h-10 w-10 text-muted-foreground/60" />
-                                <p className="font-medium">No promo codes match your current view</p>
+                                <p className="font-medium">{t('promo.empty_title')}</p>
                                 <p className="mt-1 text-xs text-muted-foreground">
-                                    Create a targeted promo code for specific teachers, centers, or students to start sharing.
+                                    {t('promo.empty_desc')}
                                 </p>
                                 {!showCreateForm && (
                                     <Button
@@ -1154,7 +1161,7 @@ export default function AdminPromoCodes({
                                         onClick={() => setShowCreateForm(true)}
                                     >
                                         <Plus className="h-4 w-4" />
-                                        Create First Promo Code
+                                        {t('promo.btn_create_first')}
                                     </Button>
                                 )}
                             </div>
@@ -1191,22 +1198,26 @@ export default function AdminPromoCodes({
                                                         }
                                                     >
                                                         {promo.funding_mode === 'platform_funded'
-                                                            ? 'Platform-funded'
-                                                            : 'Shared split'}
+                                                            ? t('promo.badge_platform')
+                                                            : t('promo.badge_shared')}
                                                     </Badge>
                                                 )}
 
                                                 {promo.is_currently_available ? (
                                                     <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">
                                                         <CheckCircle2 className="mr-1 h-3 w-3" />
-                                                        Active
+                                                        {t('promo.badge_active')}
                                                     </Badge>
                                                 ) : !promo.is_active ? (
                                                     <Badge variant="outline" className="text-muted-foreground">
-                                                        Paused
+                                                        {t('promo.badge_paused')}
+                                                    </Badge>
+                                                ) : promo.is_scheduled ? (
+                                                    <Badge className="bg-sky-600 text-white hover:bg-sky-600">
+                                                        {t('promo.badge_scheduled')}
                                                     </Badge>
                                                 ) : (
-                                                    <Badge variant="destructive">Expired / Full</Badge>
+                                                    <Badge variant="destructive">{t('promo.badge_expired')}</Badge>
                                                 )}
 
                                                 {promo.title && (
@@ -1223,11 +1234,11 @@ export default function AdminPromoCodes({
                                                     ) : (
                                                         <Users className="h-3.5 w-3.5" />
                                                     )}
-                                                    {promo.teacher_scope === 'all' && 'All verified teachers'}
+                                                    {promo.teacher_scope === 'all' && t('promo.all_verified_teachers')}
                                                     {promo.teacher_scope === 'specific' &&
-                                                        `Teachers: ${promo.teachers.map((t) => t.full_name).join(', ')}`}
+                                                        `${t('partners.detail_col_teacher')}: ${promo.teachers.map((t) => t.full_name).join(', ')}`}
                                                     {promo.teacher_scope === 'centers' &&
-                                                        `Centers: ${promo.partner_organizations.map((o) => o.name).join(', ')}`}
+                                                        `${t('partners.col_ledger_center')}: ${promo.partner_organizations.map((o) => o.name).join(', ')}`}
                                                 </span>
 
                                                 {promo.partner_organizations.length > 0 && promo.teacher_scope !== 'centers' && (
@@ -1240,13 +1251,19 @@ export default function AdminPromoCodes({
                                                 <span>
                                                     Students:{' '}
                                                     {promo.pupil_scope === 'all'
-                                                        ? 'Open with code'
+                                                        ? t('promo.students_open')
                                                         : promo.pupils.map((p) => p.full_name).join(', ')}
                                                 </span>
 
                                                 <span className="tabular-nums">
                                                     Uses: {promo.used_count} / {promo.max_uses ?? '∞'} ({promo.max_uses_per_pupil ?? '∞'}/student)
                                                 </span>
+
+                                                {promo.starts_at && promo.is_scheduled && (
+                                                    <span className="tabular-nums">
+                                                        Starts: {formatDate(promo.starts_at)}
+                                                    </span>
+                                                )}
 
                                                 {promo.expires_at && (
                                                     <span className="tabular-nums">
@@ -1273,7 +1290,7 @@ export default function AdminPromoCodes({
                                                     className="gap-1.5"
                                                 >
                                                     <Send className="h-3.5 w-3.5" />
-                                                    Notify
+                                                    {t('promo.btn_notify')}
                                                 </Button>
                                             )}
 
@@ -1288,12 +1305,12 @@ export default function AdminPromoCodes({
                                                 {promo.is_active ? (
                                                     <>
                                                         <PauseCircle className="h-3.5 w-3.5" />
-                                                        Pause
+                                                        {t('promo.btn_pause')}
                                                     </>
                                                 ) : (
                                                     <>
                                                         <PlayCircle className="h-3.5 w-3.5" />
-                                                        Resume
+                                                        {t('promo.btn_resume')}
                                                     </>
                                                 )}
                                             </Button>

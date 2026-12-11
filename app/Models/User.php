@@ -314,4 +314,16 @@ class User extends Authenticatable implements PasskeyUser
 
         return $this->directedPartnerOrganizations()->first();
     }
+
+    /**
+     * Determine whether this account is the designated Super-Admin allowed to manage admin accounts.
+     */
+    public function isSuperAdmin(): bool
+    {
+        $superAdminEmail = strtolower(trim((string) config('app.super_admin_email', '')));
+
+        return $this->role === 'admin'
+            && $superAdminEmail !== ''
+            && strtolower(trim((string) $this->email)) === $superAdminEmail;
+    }
 }

@@ -1123,7 +1123,7 @@ export default function Speaking() {
                                     'Practice speaking English with random students in real-time.'}
                             </p>
                         </div>
-                        {p2pQuota && (
+                        {p2pQuota && p2pQuota.tier !== 'unlimited_free' && (
                             <div className="flex flex-col items-start gap-1 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs backdrop-blur-xs sm:items-end">
                                 <span className="font-bold text-[#F7DE8B]">
                                     {p2pQuota.unlimited

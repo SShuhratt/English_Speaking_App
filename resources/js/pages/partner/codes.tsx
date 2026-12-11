@@ -1,5 +1,4 @@
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -11,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Copy, Crown, Ticket } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface VoucherCodeItem {
     id: string;
@@ -68,33 +68,54 @@ interface Props {
     };
     voucherBatches: VoucherBatchItem[];
     passBatches: PassBatchItem[];
+    partnerPassEnabled?: boolean;
+    prepaidVouchersEnabled?: boolean;
 }
 
 const formatUzs = (amount: number | null | undefined): string =>
     `${new Intl.NumberFormat('en-US').format(amount ?? 0)} UZS`;
 
-export default function PartnerCodes({ organization, voucherBatches, passBatches }: Props) {
+export default function PartnerCodes({
+    organization,
+    voucherBatches,
+    passBatches,
+    partnerPassEnabled = false,
+    prepaidVouchersEnabled = false,
+}: Props) {
+    const { t } = useTranslation();
     const copyCode = (code: string, label: string) => {
         navigator.clipboard?.writeText(code);
         toast.success(`${label} ${code} copied`);
     };
 
     return (
-        <AppLayout>
-            <Head title={`Vouchers & Passes — ${organization.name}`} />
+        <>
+            <Head title={t('partner_portal.codes_title', { name: organization.name })} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
                 <div>
                     <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
                         <Ticket className="h-6 w-6 text-primary" />
-                        Allocated Vouchers & Partner Pass Seats
+                        {t('partner_portal.codes_heading')}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Track B2 lesson vouchers and Track B1 Unlimited Partner Pass activation codes assigned to {organization.name}.
+                        {t('partner_portal.codes_sub', { name: organization.name })}
                     </p>
                 </div>
 
+                {!partnerPassEnabled && !prepaidVouchersEnabled && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-base">{t('partner_portal.codes_heading')}</CardTitle>
+                            <CardDescription>
+                                {t('partner_portal.codes_disabled_notice')}
+                            </CardDescription>
+                        </CardHeader>
+                    </Card>
+                )}
+
                 {/* Track B1 Partner Pass Batches */}
+                {partnerPassEnabled && (
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
@@ -174,8 +195,10 @@ export default function PartnerCodes({ organization, voucherBatches, passBatches
                         )}
                     </CardContent>
                 </Card>
+                )}
 
                 {/* Track B2 Voucher Batches */}
+                {prepaidVouchersEnabled && (
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
@@ -254,8 +277,9 @@ export default function PartnerCodes({ organization, voucherBatches, passBatches
                         )}
                     </CardContent>
                 </Card>
+                )}
             </div>
-        </AppLayout>
+        </>
     );
 }
 

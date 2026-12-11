@@ -390,7 +390,7 @@ export default function TelegramWelcome() {
                                 </div>
                             )}
 
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="grid grid-cols-[100px_1fr] gap-2 sm:grid-cols-2">
                                 <div>
                                     <Label htmlFor="reg-age" className="text-xs font-semibold">
                                         Age

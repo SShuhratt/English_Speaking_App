@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -14,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AdminPagination, { PaginationLink } from '@/components/AdminPagination';
 import { Download, Filter, Wallet } from 'lucide-react';
+import { useTranslation } from '@/hooks/use-translation';
 import {
     exportLedgerCsv,
     payouts as payoutsRoute,
@@ -89,6 +89,7 @@ export default function PartnerPayouts({
     payouts,
     filters,
 }: Props) {
+    const { t } = useTranslation();
     const [status, setStatus] = useState(filters.status || 'all');
     const [fromDate, setFromDate] = useState(filters.from || '');
     const [toDate, setToDate] = useState(filters.to || '');
@@ -110,24 +111,24 @@ export default function PartnerPayouts({
     const csvHref = queryString ? `${exportLedgerCsv.url()}?${queryString}` : exportLedgerCsv.url();
 
     return (
-        <AppLayout>
-            <Head title={`Commissions & Payouts — ${organization.name}`} />
+        <>
+            <Head title={t('partner_portal.payouts_title', { name: organization.name })} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
                             <Wallet className="h-6 w-6 text-primary" />
-                            Commissions & Monthly Payouts
+                            {t('partner_portal.payouts_heading')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Transparent Net Cash commission ledger and Didox corporate settlement history for {organization.name}.
+                            {t('partner_portal.payouts_sub', { name: organization.name })}
                         </p>
                     </div>
                     <Button asChild className="gap-1.5">
                         <a href={csvHref}>
                             <Download className="h-4 w-4" />
-                            Export Filtered Ledger CSV
+                            {t('partner_portal.export_filtered_csv')}
                         </a>
                     </Button>
                 </div>
@@ -136,29 +137,29 @@ export default function PartnerPayouts({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Accrued (Next Payout Cycle)</CardDescription>
+                            <CardDescription>{t('partner_portal.accrued_next')}</CardDescription>
                             <CardTitle className="text-xl">{formatUzs(metrics.accrued_balance_uzs)}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Minimum transfer threshold: {formatUzs(metrics.minimum_payout_uzs)}
+                            {t('partner_portal.min_transfer_threshold', { amount: formatUzs(metrics.minimum_payout_uzs) })}
                         </CardContent>
                     </Card>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Pending Transfer (In Monthly Batch)</CardDescription>
+                            <CardDescription>{t('partner_portal.pending_transfer')}</CardDescription>
                             <CardTitle className="text-xl">{formatUzs(metrics.in_payout_balance_uzs)}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Awaiting Didox Act & bank confirmation
+                            {t('partner_portal.awaiting_didox')}
                         </CardContent>
                     </Card>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Total Settled</CardDescription>
+                            <CardDescription>{t('partner_portal.total_settled')}</CardDescription>
                             <CardTitle className="text-xl">{formatUzs(metrics.paid_total_uzs)}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Transferred to center corporate bank account
+                            {t('partner_portal.transferred_bank')}
                         </CardContent>
                     </Card>
                 </div>
@@ -166,25 +167,25 @@ export default function PartnerPayouts({
                 {/* Monthly Payout Batches */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">Monthly Corporate Payouts ({payouts.total})</CardTitle>
-                        <CardDescription>Monthly aggregated statements, Didox E-Faktura IDs, and payment references</CardDescription>
+                        <CardTitle className="text-base">{t('partner_portal.monthly_payouts', { count: payouts.total })}</CardTitle>
+                        <CardDescription>{t('partner_portal.monthly_payouts_desc')}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
                         {payouts.data.length === 0 ? (
                             <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                                No monthly corporate payout batches generated yet.
+                                {t('partner_portal.payouts_empty')}
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
                                     <thead>
                                         <tr className="border-b text-xs text-muted-foreground">
-                                            <th className="pb-2 font-medium">Period</th>
-                                            <th className="pb-2 font-medium">Events</th>
-                                            <th className="pb-2 font-medium">Net Cash GMV</th>
-                                            <th className="pb-2 font-medium">Payout Amount</th>
-                                            <th className="pb-2 font-medium">Didox / Transfer Ref</th>
-                                            <th className="pb-2 font-medium">Status</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_period')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_events')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_net_gmv')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_payout_amount')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_didox_ref')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_status')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
@@ -197,7 +198,7 @@ export default function PartnerPayouts({
                                                 <td className="py-3 pr-3 text-xs">{formatUzs(payout.total_net_cash_gmv)}</td>
                                                 <td className="py-3 pr-3 font-semibold">{formatUzs(payout.total_commission_amount)}</td>
                                                 <td className="py-3 pr-3 text-xs text-muted-foreground">
-                                                    {payout.didox_document_id || 'Pending Didox'}
+                                                    {payout.didox_document_id || t('partner_portal.pending_didox')}
                                                     {payout.payment_reference ? ` · ${payout.payment_reference}` : ''}
                                                 </td>
                                                 <td className="py-3">
@@ -225,56 +226,56 @@ export default function PartnerPayouts({
                 {/* Detailed Commission Ledger */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">Detailed Commission Ledger ({commissionEntries.total})</CardTitle>
-                        <CardDescription>Filter by commission status and accrual date range</CardDescription>
+                        <CardTitle className="text-base">{t('partner_portal.detailed_ledger', { count: commissionEntries.total })}</CardTitle>
+                        <CardDescription>{t('partner_portal.detailed_ledger_desc')}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <form onSubmit={handleFilter} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                             <div>
-                                <Label>Status</Label>
+                                <Label>{t('partner_portal.col_status')}</Label>
                                 <select
                                     value={status}
                                     onChange={(e) => setStatus(e.target.value)}
                                     className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
                                 >
-                                    <option value="all">All Statuses</option>
-                                    <option value="accrued">Pending Payout</option>
-                                    <option value="included_in_payout">In Monthly Batch</option>
-                                    <option value="paid">Paid</option>
-                                    <option value="voided">Voided</option>
+                                    <option value="all">{t('partner_portal.status_all')}</option>
+                                    <option value="accrued">{t('partner_portal.status_pending')}</option>
+                                    <option value="included_in_payout">{t('partner_portal.status_in_batch')}</option>
+                                    <option value="paid">{t('partner_portal.status_paid')}</option>
+                                    <option value="voided">{t('partner_portal.status_voided')}</option>
                                 </select>
                             </div>
                             <div>
-                                <Label>From Date</Label>
+                                <Label>{t('partner_portal.from_date')}</Label>
                                 <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
                             </div>
                             <div>
-                                <Label>To Date</Label>
+                                <Label>{t('partner_portal.to_date')}</Label>
                                 <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
                             </div>
                             <div className="flex items-end">
                                 <Button type="submit" variant="outline" className="w-full gap-1.5">
                                     <Filter className="h-4 w-4" />
-                                    Apply Filters
+                                    {t('partner_portal.apply_filters')}
                                 </Button>
                             </div>
                         </form>
 
                         {commissionEntries.data.length === 0 ? (
                             <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                                No commission entries match your selected filters.
+                                {t('partner_portal.entries_empty')}
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
                                     <thead>
                                         <tr className="border-b text-xs text-muted-foreground">
-                                            <th className="pb-2 font-medium">Date</th>
-                                            <th className="pb-2 font-medium">Student & Teacher</th>
-                                            <th className="pb-2 font-medium">Gross / Fee</th>
-                                            <th className="pb-2 font-medium">Net Cash Basis</th>
-                                            <th className="pb-2 font-medium">Partner Share</th>
-                                            <th className="pb-2 font-medium">Status</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_date')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_student_teacher')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_gross_fee')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_basis')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_share')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_status')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
@@ -322,7 +323,7 @@ export default function PartnerPayouts({
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

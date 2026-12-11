@@ -1,5 +1,4 @@
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -21,6 +20,7 @@ import {
     Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/use-translation';
 import {
     codes as codesRoute,
     exportLedgerCsv,
@@ -99,6 +99,8 @@ interface Props {
     recent_entries: CommissionEntryItem[];
     staff_members: StaffMemberItem[];
     staffRole?: string | null;
+    partnerPassEnabled?: boolean;
+    prepaidVouchersEnabled?: boolean;
 }
 
 const formatUzs = (amount: number | null | undefined): string =>
@@ -125,15 +127,25 @@ export default function PartnerDashboard({
     recent_entries,
     staff_members,
     staffRole,
+    partnerPassEnabled = false,
+    prepaidVouchersEnabled = false,
 }: Props) {
+    const { t } = useTranslation();
     const copyText = (value: string, label: string) => {
         navigator.clipboard?.writeText(value);
         toast.success(`${label} copied to clipboard`);
     };
 
+    const statusBadgeText = (status: CommissionEntryItem['status']): string => {
+        if (status === 'accrued') return t('partner_portal.status_pending');
+        if (status === 'included_in_payout') return t('partner_portal.status_in_batch');
+        if (status === 'paid') return t('partner_portal.status_paid');
+        return t('partner_portal.status_voided');
+    };
+
     return (
-        <AppLayout>
-            <Head title={`${organization.name} — Partner Portal`} />
+        <>
+            <Head title={t('partner_portal.title_suffix', { name: organization.name })} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
                 {/* Header */}
@@ -144,18 +156,20 @@ export default function PartnerDashboard({
                                 <Building2 className="h-6 w-6 text-primary" />
                                 {organization.name}
                             </h1>
-                            <Badge variant="default">Active Partner</Badge>
+                            <Badge variant="default">{t('partner_portal.active_partner')}</Badge>
                             {staffRole && (
                                 <Badge variant="outline" className="capitalize">
-                                    {staffRole} View
+                                    {t('partner_portal.role_view', { role: staffRole })}
                                 </Badge>
                             )}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
                             {organization.legal_name} ({organization.legal_type.toUpperCase()})
                             {organization.inn_stir ? ` · INN ${organization.inn_stir}` : ''}
-                            {organization.contract_number ? ` · Contract #${organization.contract_number}` : ''} · Partner Share:{' '}
-                            <span className="font-medium text-foreground">{organization.commission_rate_percent}% of Net Cash</span>
+                            {organization.contract_number ? ` · #${organization.contract_number}` : ''} · {t('partner_portal.partner_share')}{' '}
+                            <span className="font-medium text-foreground">
+                                {t('partner_portal.of_net_cash', { rate: organization.commission_rate_percent })}
+                            </span>
                         </p>
                     </div>
 
@@ -163,13 +177,13 @@ export default function PartnerDashboard({
                         <Button variant="outline" asChild className="gap-1.5">
                             <a href={exportStudentsCsv.url()}>
                                 <Download className="h-4 w-4" />
-                                Export Students CSV
+                                {t('partner_portal.export_students')}
                             </a>
                         </Button>
                         <Button variant="default" asChild className="gap-1.5">
                             <a href={exportLedgerCsv.url()}>
                                 <Download className="h-4 w-4" />
-                                Export Ledger CSV
+                                {t('partner_portal.export_ledger')}
                             </a>
                         </Button>
                     </div>
@@ -180,12 +194,10 @@ export default function PartnerDashboard({
                     <CardContent className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
                         <div className="space-y-1">
                             <div className="text-sm font-semibold">
-                                Center Referral Code: <span className="font-mono text-primary">{organization.partner_code}</span>
+                                {t('partner_portal.referral_code')} <span className="font-mono text-primary">{organization.partner_code}</span>
                             </div>
                             <div className="text-xs text-muted-foreground">
-                                Students who sign up via your link or enter this code within 24 hours unlock{' '}
-                                <span className="font-medium text-foreground">{metrics.attributed_daily_p2p_minutes} min/day</span>{' '}
-                                P2P speaking (2x standard) and attribute lifetime commissions to your center.
+                                {t('partner_portal.referral_desc')}
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -196,7 +208,7 @@ export default function PartnerDashboard({
                                 className="gap-1.5"
                             >
                                 <Copy className="h-3.5 w-3.5" />
-                                Copy Code
+                                {t('partner_portal.copy_code')}
                             </Button>
                             <Button
                                 size="sm"
@@ -205,7 +217,7 @@ export default function PartnerDashboard({
                                 className="gap-1.5"
                             >
                                 <Copy className="h-3.5 w-3.5" />
-                                Copy Referral Link
+                                {t('partner_portal.copy_link')}
                             </Button>
                         </div>
                     </CardContent>
@@ -216,65 +228,65 @@ export default function PartnerDashboard({
                     <Card>
                         <CardHeader className="pb-2">
                             <CardDescription className="flex items-center justify-between">
-                                <span>Attributed Students</span>
+                                <span>{t('partner_portal.kpi_students')}</span>
                                 <Users className="h-4 w-4 text-muted-foreground" />
                             </CardDescription>
                             <CardTitle className="text-2xl">{metrics.attributed_students_count}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            {metrics.active_pass_holders_count} active Unlimited Partner Pass holders
+                            {partnerPassEnabled
+                                ? `${metrics.active_pass_holders_count} active Unlimited Partner Pass holders`
+                                : t('partner_portal.kpi_students_note')}
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="pb-2">
                             <CardDescription className="flex items-center justify-between">
-                                <span>Completed Lessons</span>
+                                <span>{t('partner_portal.kpi_lessons')}</span>
                                 <CheckCircle2 className="h-4 w-4 text-muted-foreground" />
                             </CardDescription>
                             <CardTitle className="text-2xl">{metrics.completed_lessons_count}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Net Cash GMV: {formatUzs(metrics.total_net_cash_gmv_uzs)}
+                            {t('partner_portal.col_net_gmv')}: {formatUzs(metrics.total_net_cash_gmv_uzs)}
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="pb-2">
                             <CardDescription className="flex items-center justify-between">
-                                <span>Unpaid Accrued Balance</span>
+                                <span>{t('partner_portal.kpi_unpaid')}</span>
                                 <Wallet className="h-4 w-4 text-muted-foreground" />
                             </CardDescription>
                             <CardTitle className="text-2xl">{formatUzs(metrics.accrued_balance_uzs)}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            In monthly draft batch: {formatUzs(metrics.in_payout_balance_uzs)}
+                            {t('partner_portal.kpi_in_batch', { amount: formatUzs(metrics.in_payout_balance_uzs) })}
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="pb-2">
                             <CardDescription className="flex items-center justify-between">
-                                <span>Settled Corporate Payouts</span>
+                                <span>{t('partner_portal.kpi_settled')}</span>
                                 <Crown className="h-4 w-4 text-muted-foreground" />
                             </CardDescription>
                             <CardTitle className="text-2xl">{formatUzs(metrics.paid_total_uzs)}</CardTitle>
                         </CardHeader>
                         <CardContent className="text-xs text-muted-foreground">
-                            Lifetime earned: {formatUzs(metrics.total_earned_uzs)}
+                            {t('partner_portal.kpi_lifetime', { amount: formatUzs(metrics.total_earned_uzs) })}
                         </CardContent>
                     </Card>
                 </div>
 
                 {/* Monthly Payout Threshold Progress + Code Utilization */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                    <Card className="lg:col-span-2">
+                    <Card className={partnerPassEnabled || prepaidVouchersEnabled ? 'lg:col-span-2' : 'lg:col-span-3'}>
                         <CardHeader>
-                            <CardTitle className="text-base">Monthly Payout Threshold Progress</CardTitle>
+                            <CardTitle className="text-base">{t('partner_portal.threshold_title')}</CardTitle>
                             <CardDescription>
-                                Monthly corporate bank transfers trigger once unpaid accrued commission reaches{' '}
-                                <span className="font-medium text-foreground">{formatUzs(metrics.minimum_payout_uzs)}</span>. Balances
-                                below the threshold roll over automatically.
+                                {t('partner_portal.threshold_desc', { min: formatUzs(metrics.minimum_payout_uzs) })}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3">
@@ -293,48 +305,54 @@ export default function PartnerDashboard({
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                                 <span>
                                     {metrics.remaining_to_threshold_uzs === 0
-                                        ? 'Threshold met — eligible for the next monthly payout batch.'
-                                        : `${formatUzs(metrics.remaining_to_threshold_uzs)} remaining to qualify for next payout run.`}
+                                        ? t('partner_portal.threshold_met')
+                                        : t('partner_portal.threshold_remaining', { amount: formatUzs(metrics.remaining_to_threshold_uzs) })}
                                 </span>
                                 <Link href={payoutsRoute.url()} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-                                    View full ledger & payouts <ArrowRight className="h-3.5 w-3.5" />
+                                    {t('partner_portal.view_payouts')} <ArrowRight className="h-3.5 w-3.5" />
                                 </Link>
                             </div>
                         </CardContent>
                     </Card>
 
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <Ticket className="h-4 w-4 text-primary" />
-                                B2B Inventory Utilization
-                            </CardTitle>
-                            <CardDescription>Wholesale vouchers & Partner Pass seats</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-sm">
-                            <div className="flex items-center justify-between rounded-2xl border p-2.5">
-                                <div>
-                                    <div className="font-medium">Lesson Vouchers</div>
-                                    <div className="text-xs text-muted-foreground">
-                                        {vouchers_summary.available} available · {vouchers_summary.redeemed} redeemed
+                    {(partnerPassEnabled || prepaidVouchersEnabled) && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <Ticket className="h-4 w-4 text-primary" />
+                                    B2B Inventory Utilization
+                                </CardTitle>
+                                <CardDescription>Wholesale vouchers & Partner Pass seats</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-3 text-sm">
+                                {prepaidVouchersEnabled && (
+                                    <div className="flex items-center justify-between rounded-2xl border p-2.5">
+                                        <div>
+                                            <div className="font-medium">Lesson Vouchers</div>
+                                            <div className="text-xs text-muted-foreground">
+                                                {vouchers_summary.available} available · {vouchers_summary.redeemed} redeemed
+                                            </div>
+                                        </div>
+                                        <Badge variant="secondary">{vouchers_summary.total}</Badge>
                                     </div>
-                                </div>
-                                <Badge variant="secondary">{vouchers_summary.total}</Badge>
-                            </div>
-                            <div className="flex items-center justify-between rounded-2xl border p-2.5">
-                                <div>
-                                    <div className="font-medium">Partner Pass Seats</div>
-                                    <div className="text-xs text-muted-foreground">
-                                        {passes_summary.unclaimed} unclaimed · {passes_summary.active_b2b} active
+                                )}
+                                {partnerPassEnabled && (
+                                    <div className="flex items-center justify-between rounded-2xl border p-2.5">
+                                        <div>
+                                            <div className="font-medium">Partner Pass Seats</div>
+                                            <div className="text-xs text-muted-foreground">
+                                                {passes_summary.unclaimed} unclaimed · {passes_summary.active_b2b} active
+                                            </div>
+                                        </div>
+                                        <Badge variant="secondary">{passes_summary.total_b2b}</Badge>
                                     </div>
-                                </div>
-                                <Badge variant="secondary">{passes_summary.total_b2b}</Badge>
-                            </div>
-                            <Link href={codesRoute.url()} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                                Distribute & track codes <ArrowRight className="h-3.5 w-3.5" />
-                            </Link>
-                        </CardContent>
-                    </Card>
+                                )}
+                                <Link href={codesRoute.url()} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                                    Distribute & track codes <ArrowRight className="h-3.5 w-3.5" />
+                                </Link>
+                            </CardContent>
+                        </Card>
+                    )}
                 </div>
 
                 {/* Recent Commission Entries + Portal Staff */}
@@ -342,38 +360,38 @@ export default function PartnerDashboard({
                     <Card className="lg:col-span-2">
                         <CardHeader className="flex flex-row items-center justify-between gap-2">
                             <div>
-                                <CardTitle className="text-base">Recent Commission Activity</CardTitle>
-                                <CardDescription>Latest completed lessons and retail Partner Pass accruals</CardDescription>
+                                <CardTitle className="text-base">{t('partner_portal.recent_title')}</CardTitle>
+                                <CardDescription>{t('partner_portal.recent_desc')}</CardDescription>
                             </div>
                             <Button variant="outline" size="sm" asChild>
-                                <Link href={studentsRoute.url()}>View Students</Link>
+                                <Link href={studentsRoute.url()}>{t('partner_portal.view_students')}</Link>
                             </Button>
                         </CardHeader>
                         <CardContent>
                             {recent_entries.length === 0 ? (
                                 <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                                    No commission events recorded yet. Share your referral link to onboard students.
+                                    {t('partner_portal.recent_empty')}
                                 </p>
                             ) : (
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-sm">
                                         <thead>
                                             <tr className="border-b text-xs text-muted-foreground">
-                                                <th className="pb-2 font-medium">Student</th>
-                                                <th className="pb-2 font-medium">Type</th>
-                                                <th className="pb-2 font-medium">Net Cash</th>
-                                                <th className="pb-2 font-medium">Partner Share</th>
-                                                <th className="pb-2 font-medium">Status</th>
+                                                <th className="pb-2 font-medium">{t('partner_portal.col_student')}</th>
+                                                <th className="pb-2 font-medium">{t('partner_portal.col_type')}</th>
+                                                <th className="pb-2 font-medium">{t('partner_portal.col_net_cash')}</th>
+                                                <th className="pb-2 font-medium">{t('partner_portal.col_share')}</th>
+                                                <th className="pb-2 font-medium">{t('partner_portal.col_status')}</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y">
                                             {recent_entries.map((entry) => (
                                                 <tr key={entry.id}>
                                                     <td className="py-2.5 pr-3">
-                                                        <div className="font-medium">{entry.pupil?.full_name || 'Student'}</div>
+                                                        <div className="font-medium">{entry.pupil?.full_name || t('partner_portal.col_student')}</div>
                                                         <div className="text-xs text-muted-foreground">
                                                             {entry.teacher?.full_name
-                                                                ? `with ${entry.teacher.full_name}`
+                                                                ? entry.teacher.full_name
                                                                 : new Date(entry.accrued_at).toLocaleDateString()}
                                                         </div>
                                                     </td>
@@ -386,7 +404,7 @@ export default function PartnerDashboard({
                                                     </td>
                                                     <td className="py-2.5">
                                                         <Badge variant={entry.status === 'voided' ? 'destructive' : 'secondary'}>
-                                                            {statusLabel(entry.status)}
+                                                            {statusBadgeText(entry.status)}
                                                         </Badge>
                                                     </td>
                                                 </tr>
@@ -400,12 +418,12 @@ export default function PartnerDashboard({
 
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-base">Authorized Center Staff</CardTitle>
-                            <CardDescription>Team logins linked to {organization.name}</CardDescription>
+                            <CardTitle className="text-base">{t('partner_portal.staff_title')}</CardTitle>
+                            <CardDescription>{t('partner_portal.staff_desc', { name: organization.name })}</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-2.5">
                             {staff_members.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">Managed via primary center director access.</p>
+                                <p className="text-sm text-muted-foreground">{t('partner_portal.staff_fallback')}</p>
                             ) : (
                                 staff_members.map((member) => (
                                     <div key={member.id} className="rounded-lg border p-2.5 text-sm">
@@ -423,7 +441,7 @@ export default function PartnerDashboard({
                     </Card>
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

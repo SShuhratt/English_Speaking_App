@@ -24,11 +24,35 @@ class PartnerPortalController extends Controller
             return $this->renderUnavailable($context);
         }
 
+        $partnerPassEnabled = (bool) config('monetization.partner_pass_enabled', false);
+        $prepaidVouchersEnabled = (bool) config('monetization.prepaid_vouchers_enabled', false);
         $overview = $this->portalService->getOverviewData($context['organization']);
+
+        if (! $partnerPassEnabled && isset($overview['metrics'])) {
+            $overview['metrics']['active_pass_holders_count'] = 0;
+        }
+        if (! $partnerPassEnabled) {
+            $overview['passes_summary'] = [
+                'total_b2b' => 0,
+                'unclaimed' => 0,
+                'active_b2b' => 0,
+                'expired_b2b' => 0,
+            ];
+        }
+        if (! $prepaidVouchersEnabled) {
+            $overview['vouchers_summary'] = [
+                'total' => 0,
+                'available' => 0,
+                'redeemed' => 0,
+                'expired' => 0,
+            ];
+        }
 
         return Inertia::render('partner/dashboard', [
             ...$overview,
             'staffRole' => $context['staff_role'],
+            'partnerPassEnabled' => $partnerPassEnabled,
+            'prepaidVouchersEnabled' => $prepaidVouchersEnabled,
         ]);
     }
 
@@ -58,6 +82,7 @@ class PartnerPortalController extends Controller
             'students' => $students,
             'search' => is_string($search) ? $search : '',
             'staffRole' => $context['staff_role'],
+            'partnerPassEnabled' => (bool) config('monetization.partner_pass_enabled', false),
         ]);
     }
 
@@ -71,7 +96,11 @@ class PartnerPortalController extends Controller
             return $this->renderUnavailable($context);
         }
 
-        $data = $this->portalService->getCodesAndBatchesData($context['organization']);
+        $partnerPassEnabled = (bool) config('monetization.partner_pass_enabled', false);
+        $prepaidVouchersEnabled = (bool) config('monetization.prepaid_vouchers_enabled', false);
+        $data = ($partnerPassEnabled || $prepaidVouchersEnabled)
+            ? $this->portalService->getCodesAndBatchesData($context['organization'])
+            : ['voucherBatches' => [], 'passBatches' => []];
 
         return Inertia::render('partner/codes', [
             'organization' => [
@@ -79,8 +108,11 @@ class PartnerPortalController extends Controller
                 'name' => $context['organization']->name,
                 'partner_code' => $context['organization']->partner_code,
             ],
-            ...$data,
+            'voucherBatches' => $prepaidVouchersEnabled ? ($data['voucherBatches'] ?? []) : [],
+            'passBatches' => $partnerPassEnabled ? ($data['passBatches'] ?? []) : [],
             'staffRole' => $context['staff_role'],
+            'partnerPassEnabled' => $partnerPassEnabled,
+            'prepaidVouchersEnabled' => $prepaidVouchersEnabled,
         ]);
     }
 

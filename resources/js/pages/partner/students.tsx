@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import {
     Card,
     CardContent,
@@ -14,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import AdminPagination, { PaginationLink } from '@/components/AdminPagination';
 import { Copy, Download, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from '@/hooks/use-translation';
 import {
     exportStudentsCsv,
     students as studentsRoute,
@@ -54,6 +54,7 @@ interface Props {
     };
     students: Paginated<StudentRow>;
     search: string;
+    partnerPassEnabled?: boolean;
 }
 
 const formatUzs = (amount: number | null | undefined): string =>
@@ -65,7 +66,8 @@ const sourceBadge = (source: string): string => {
     return source.replaceAll('_', ' ');
 };
 
-export default function PartnerStudents({ organization, students, search }: Props) {
+export default function PartnerStudents({ organization, students, search, partnerPassEnabled = false }: Props) {
+    const { t } = useTranslation();
     const [searchInput, setSearchInput] = useState(search);
 
     const handleSearch = (e: React.FormEvent) => {
@@ -82,18 +84,18 @@ export default function PartnerStudents({ organization, students, search }: Prop
         : exportStudentsCsv.url();
 
     return (
-        <AppLayout>
-            <Head title={`Attributed Students — ${organization.name}`} />
+        <>
+            <Head title={t('partner_portal.students_title', { name: organization.name })} />
 
             <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
                             <Users className="h-6 w-6 text-primary" />
-                            Attributed Students
+                            {t('partner_portal.students_heading')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Full directory of students onboarded under {organization.name} ({students.total} total).
+                            {t('partner_portal.students_sub', { name: organization.name, code: organization.partner_code })}
                         </p>
                     </div>
 
@@ -107,12 +109,12 @@ export default function PartnerStudents({ organization, students, search }: Prop
                             className="gap-1.5"
                         >
                             <Copy className="h-4 w-4" />
-                            Copy Invite Link
+                            {t('partner_portal.copy_link')}
                         </Button>
                         <Button asChild className="gap-1.5">
                             <a href={exportHref}>
                                 <Download className="h-4 w-4" />
-                                Export Students CSV
+                                {t('partner_portal.export_students')}
                             </a>
                         </Button>
                     </div>
@@ -121,39 +123,39 @@ export default function PartnerStudents({ organization, students, search }: Prop
                 <Card>
                     <CardHeader className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                         <div>
-                            <CardTitle className="text-base">Student Roster & Revenue Attribution</CardTitle>
+                            <CardTitle className="text-base">{t('partner_portal.roster_title')}</CardTitle>
                             <CardDescription>
-                                Shows student contact details, P2P tier, active Partner Pass expiry, completed lessons, and commission earned.
+                                {t('partner_portal.roster_desc')}
                             </CardDescription>
                         </div>
                         <form onSubmit={handleSearch} className="flex w-full max-w-sm gap-2">
                             <Input
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
-                                placeholder="Search name, email, or phone..."
+                                placeholder={t('partner_portal.search_students_ph')}
                             />
                             <Button type="submit" variant="outline" className="gap-1.5">
                                 <Search className="h-4 w-4" />
-                                Search
+                                {t('partner_portal.search_btn')}
                             </Button>
                         </form>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {students.data.length === 0 ? (
                             <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                                No attributed students found matching your filter.
+                                {t('partner_portal.students_empty')}
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
                                     <thead>
                                         <tr className="border-b text-xs text-muted-foreground">
-                                            <th className="pb-2 font-medium">Student</th>
-                                            <th className="pb-2 font-medium">Attribution</th>
-                                            <th className="pb-2 font-medium">P2P Tier / Pass</th>
-                                            <th className="pb-2 font-medium">Lessons</th>
-                                            <th className="pb-2 font-medium">Net Cash GMV</th>
-                                            <th className="pb-2 font-medium">Center Share</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_student')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_attribution')}</th>
+                                            {partnerPassEnabled && <th className="pb-2 font-medium">P2P Tier / Pass</th>}
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_lessons')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_net_gmv')}</th>
+                                            <th className="pb-2 font-medium">{t('partner_portal.col_share')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
@@ -176,18 +178,20 @@ export default function PartnerStudents({ organization, students, search }: Prop
                                                             : '—'}
                                                     </div>
                                                 </td>
-                                                <td className="py-3 pr-3 text-xs">
-                                                    <Badge
-                                                        variant={student.p2p_tier === 'unlimited' ? 'default' : 'secondary'}
-                                                    >
-                                                        {student.p2p_tier_label}
-                                                    </Badge>
-                                                    {student.partner_pass_expires_at && (
-                                                        <div className="mt-1 text-muted-foreground">
-                                                            Expires {new Date(student.partner_pass_expires_at).toLocaleDateString()}
-                                                        </div>
-                                                    )}
-                                                </td>
+                                                {partnerPassEnabled && (
+                                                    <td className="py-3 pr-3 text-xs">
+                                                        <Badge
+                                                            variant={student.p2p_tier === 'unlimited' ? 'default' : 'secondary'}
+                                                        >
+                                                            {student.p2p_tier_label}
+                                                        </Badge>
+                                                        {student.partner_pass_expires_at && (
+                                                            <div className="mt-1 text-muted-foreground">
+                                                                Expires {new Date(student.partner_pass_expires_at).toLocaleDateString()}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                )}
                                                 <td className="py-3 pr-3 font-medium">{student.completed_lessons_count}</td>
                                                 <td className="py-3 pr-3 text-xs">{formatUzs(student.total_net_cash_uzs)}</td>
                                                 <td className="py-3 font-semibold text-emerald-600 dark:text-emerald-400">
@@ -211,7 +215,7 @@ export default function PartnerStudents({ organization, students, search }: Prop
                     </CardContent>
                 </Card>
             </div>
-        </AppLayout>
+        </>
     );
 }
 

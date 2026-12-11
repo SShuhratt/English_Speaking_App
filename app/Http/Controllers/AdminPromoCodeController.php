@@ -59,6 +59,7 @@ class AdminPromoCodeController extends Controller
                 'starts_at' => $promo->starts_at?->toIso8601String(),
                 'expires_at' => $promo->expires_at?->toIso8601String(),
                 'is_active' => $promo->is_active,
+                'is_scheduled' => $promo->isScheduled(),
                 'is_currently_available' => $promo->isCurrentlyAvailable(),
                 'last_shared_at' => $promo->last_shared_at?->toIso8601String(),
                 'created_at' => $promo->created_at?->toIso8601String(),
@@ -135,7 +136,7 @@ class AdminPromoCodeController extends Controller
         $maxDiscount = $discountType === 'percent' ? 100 : 10_000_000;
 
         $validated = $request->validate([
-            'code' => ['required', 'string', 'min:3', 'max:32', 'regex:/^[A-Z0-9_-]+$/', 'unique:promo_codes,code'],
+            'code' => ['required', 'string', 'min:3', 'max:32', 'regex:/^[A-Z0-9._!@#*:+\-\/]+$/', 'unique:promo_codes,code'],
             'title' => ['nullable', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
             'apply_discount' => ['nullable', 'boolean'],
@@ -166,15 +167,20 @@ class AdminPromoCodeController extends Controller
             ]);
         }
 
-        if (! empty($validated['starts_at']) && ! empty($validated['expires_at'])) {
-            if (Carbon::parse($validated['expires_at'])->lte(Carbon::parse($validated['starts_at']))) {
-                throw ValidationException::withMessages([
-                    'expires_at' => ['Expiration date must be after the start date.'],
-                ]);
-            }
+        $startsAtUtc = ! empty($validated['starts_at'])
+            ? Carbon::parse($validated['starts_at'], 'Asia/Tashkent')->utc()
+            : null;
+        $expiresAtUtc = ! empty($validated['expires_at'])
+            ? Carbon::parse($validated['expires_at'], 'Asia/Tashkent')->utc()
+            : null;
+
+        if ($startsAtUtc && $expiresAtUtc && $expiresAtUtc->lte($startsAtUtc)) {
+            throw ValidationException::withMessages([
+                'expires_at' => ['Expiration date must be after the start date.'],
+            ]);
         }
 
-        $promo = DB::transaction(function () use ($validated, $request, $applyDiscount, $discountType) {
+        $promo = DB::transaction(function () use ($validated, $request, $applyDiscount, $discountType, $startsAtUtc, $expiresAtUtc) {
             $promo = PromoCode::create([
                 'code' => $validated['code'],
                 'title' => ! empty($validated['title']) ? trim($validated['title']) : null,
@@ -188,8 +194,8 @@ class AdminPromoCodeController extends Controller
                 'max_uses' => isset($validated['max_uses']) ? (int) $validated['max_uses'] : null,
                 'max_uses_per_pupil' => isset($validated['max_uses_per_pupil']) ? (int) $validated['max_uses_per_pupil'] : null,
                 'used_count' => 0,
-                'starts_at' => ! empty($validated['starts_at']) ? Carbon::parse($validated['starts_at']) : null,
-                'expires_at' => ! empty($validated['expires_at']) ? Carbon::parse($validated['expires_at']) : null,
+                'starts_at' => $startsAtUtc,
+                'expires_at' => $expiresAtUtc,
                 'is_active' => true,
                 'created_by_admin_id' => $request->user()->id,
             ]);

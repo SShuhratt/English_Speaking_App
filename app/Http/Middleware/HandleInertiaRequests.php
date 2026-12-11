@@ -66,6 +66,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'auth' => [
                 'user' => $userShared,
+                'is_super_admin' => (bool) ($user && $user->isSuperAdmin()),
                 'pending_requests_count' => ($user && $user->role === 'teacher')
                     ? Appointment::where('teacher_id', $user->id)->where('status', 'pending')->count()
                     : 0,

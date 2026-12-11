@@ -24,6 +24,19 @@ class P2pQuotaService
      */
     public function getQuotaSummary(User $user): array
     {
+        if (! config('monetization.partner_pass_enabled', false)) {
+            return [
+                'tier' => 'unlimited_free',
+                'unlimited' => true,
+                'daily_limit_minutes' => null,
+                'used_seconds' => 0,
+                'remaining_seconds' => null,
+                'remaining_minutes' => null,
+                'partner_pass_expires_at' => null,
+                'partner_name' => null,
+            ];
+        }
+
         $config = PlatformSetting::monetizationConfig();
         $usedSeconds = $this->getUsedSecondsToday($user->id);
 
