@@ -149,7 +149,7 @@ export default function AdminReports({ reports, filters, stats }: Props) {
         <>
             <Head title={t('reports.page_title')} />
 
-            <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-7xl space-y-8 p-4 md:p-8">
                 {/* Header Banner */}
                 <div className="relative overflow-hidden rounded-3xl bg-brand-navy p-8 text-white shadow-xl shadow-brand-navy/10">
                     <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

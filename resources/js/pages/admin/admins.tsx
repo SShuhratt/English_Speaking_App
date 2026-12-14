@@ -129,7 +129,7 @@ export default function AdminAccountsPage({ admins, superAdminEmail }: Props) {
         <>
             <Head title={t('admins.page_title')} />
 
-            <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-5xl space-y-6 p-4 md:p-8">
                 <div className="relative overflow-hidden rounded-2xl bg-brand-navy p-6 text-white shadow-lg shadow-brand-navy/10 md:p-8">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-4">
