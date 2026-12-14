@@ -410,12 +410,24 @@ return '/admin/dashboard';
 
                 {/* ── Hero Section ── */}
                 <section className="overflow-hidden bg-[#FDF7E4] py-16 lg:py-24">
-                    <div className="mx-auto grid w-full max-w-[1220px] items-center gap-10 px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.08fr)] lg:gap-12">
+                    <div
+                        className={`mx-auto grid w-full max-w-[1220px] items-center gap-10 px-6 ${
+                            locale === 'uz'
+                                ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-16 xl:gap-20'
+                                : 'lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.08fr)] lg:gap-12'
+                        }`}
+                    >
                         <div>
                             <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#1E2A5A] shadow-sm">
                                 {t('welcome.hero_badge')}
                             </span>
-                            <h1 className="mb-5 text-4xl font-extrabold md:text-5xl lg:text-7xl">
+                            <h1
+                                className={`mb-5 text-4xl font-extrabold md:text-5xl ${
+                                    locale === 'uz'
+                                        ? 'lg:text-[3.5rem] xl:text-[4.05rem]'
+                                        : 'lg:text-7xl'
+                                }`}
+                            >
                                 {t('welcome.hero_title_prefix')}
                                 <span className="hero-hum">{t('welcome.hero_title_highlight1')}</span>
                                 {t('welcome.hero_title_mid')}
