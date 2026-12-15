@@ -3,6 +3,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/use-translation';
+import SpeakingTopicPickerModal, {
+    SpeakingTopicItem,
+    TopicAssistantContent,
+    resolveTopicText,
+} from '@/components/SpeakingTopicPickerModal';
 import {
     Mic,
     MicOff,
@@ -23,19 +28,7 @@ import {
     Shield,
 } from 'lucide-react';
 
-interface TopicItem {
-    id: string;
-    category: string;
-    category_key: string;
-    title_key: string;
-    default_title: string;
-    prompt_key: string;
-    default_prompt: string;
-    bullets_keys: string[];
-    default_bullets: string[];
-    is_challenge?: boolean;
-    challenge_bonus_xp?: number;
-}
+type TopicItem = SpeakingTopicItem;
 
 const DEFAULT_TOPICS: TopicItem[] = [
     {
@@ -1313,7 +1306,7 @@ export default function Speaking() {
                                             {t(currentTopicObj.category_key) || currentTopicObj.category}
                                         </span>
                                         <span className="text-xs font-bold text-[#1E2A5A] dark:text-white">
-                                            {t(currentTopicObj.title_key) || currentTopicObj.default_title}
+                                            {resolveTopicText(currentTopicObj.title_key, currentTopicObj.default_title, t)}
                                         </span>
                                     </div>
                                     <button
@@ -1336,23 +1329,11 @@ export default function Speaking() {
                                 </div>
 
                                 {!isCueCardCollapsed && (
-                                    <div className="mt-3 space-y-3 duration-200 animate-in fade-in">
-                                        <p className="text-xs font-medium leading-relaxed text-[#22284A] dark:text-slate-200">
-                                            {t(currentTopicObj.prompt_key) || currentTopicObj.default_prompt}
-                                        </p>
-                                        <div className="space-y-1.5 pt-1">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-[#6B7394] dark:text-[#A0A0B0]">
-                                                {t('speaking.talking_points') || 'Discussion Ideas'}
-                                            </span>
-                                            <ul className="space-y-1.5">
-                                                {currentTopicObj.bullets_keys?.map((bKey, idx) => (
-                                                    <li key={idx} className="flex items-start gap-2 text-xs text-[#45464f] dark:text-slate-300">
-                                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1E2A5A] dark:bg-[#F7DE8B]" />
-                                                        <span>{t(bKey) || currentTopicObj.default_bullets?.[idx]}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
+                                    <div className="mt-3 max-h-[340px] overflow-y-auto pr-1 duration-200 animate-in fade-in">
+                                        <TopicAssistantContent
+                                            topic={currentTopicObj}
+                                            compact
+                                        />
                                     </div>
                                 )}
                             </div>
@@ -1631,7 +1612,7 @@ export default function Speaking() {
                                                                 )}
                                                             </div>
                                                             <p className="mt-0.5 truncate text-xs font-extrabold text-[#1E2A5A] dark:text-white">
-                                                                {t(selectedTopicObj.title_key) || selectedTopicObj.default_title}
+                                                                {resolveTopicText(selectedTopicObj.title_key, selectedTopicObj.default_title, t)}
                                                             </p>
                                                         </div>
                                                         <button
@@ -1842,75 +1823,14 @@ export default function Speaking() {
                 {/* Hidden Audio element for remote WebRTC stream */}
                 <audio ref={remoteAudioRef} autoPlay />
 
-                {/* Topic Picker Modal */}
-                {showTopicPicker && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs duration-200 animate-in fade-in">
-                        <div className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#E6E9F2] bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#12131e]">
-                            <div className="flex items-center justify-between border-b border-[#E6E9F2] pb-4 dark:border-white/10">
-                                <div>
-                                    <h3 className="text-lg font-black text-[#1E2A5A] dark:text-white">
-                                        {t('topics.choose_topic') || 'Choose Conversation Topic'}
-                                    </h3>
-                                    <p className="text-xs text-[#6B7394] dark:text-[#A0A0B0]">
-                                        {t('topics.topic_optional') || 'Optional — Free talk selected by default'}
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowTopicPicker(false)}
-                                    className="cursor-pointer rounded-full p-1.5 text-[#6B7394] hover:bg-[#EEF4FB] hover:text-[#1E2A5A] dark:hover:bg-white/10 dark:hover:text-white"
-                                >
-                                    <X className="h-5 w-5" />
-                                </button>
-                            </div>
-
-                            <div className="mt-4 space-y-3">
-                                {topics.map((item) => {
-                                    const isSelected = item.id === selectedTopicKey;
-                                    return (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedTopicKey(item.id);
-                                                setShowTopicPicker(false);
-                                            }}
-                                            className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition-all duration-200 ${
-                                                isSelected
-                                                    ? 'border-[#1E2A5A] bg-[#EEF4FB]/60 shadow-xs dark:border-[#F7DE8B] dark:bg-white/10'
-                                                    : 'border-[#E6E9F2] bg-white hover:border-[#A9C6E8] dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20'
-                                            }`}
-                                        >
-                                            <div className="flex items-center justify-between gap-2">
-                                                <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="rounded-full bg-[#1E2A5A]/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#1E2A5A] dark:bg-[#F7DE8B]/20 dark:text-[#F7DE8B]">
-                                                        {t(item.category_key) || item.category}
-                                                    </span>
-                                                    {item.is_challenge && (
-                                                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white shadow-xs">
-                                                            🔥 {t('topics.challenge_badge', 'Weekly Challenge (+25 XP)')}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                {isSelected && (
-                                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1E2A5A] text-white dark:bg-[#F7DE8B] dark:text-[#1E2A5A]">
-                                                        <Check className="h-3 w-3 stroke-[3]" />
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <h4 className="mt-2 text-sm font-bold text-[#1E2A5A] dark:text-white">
-                                                {t(item.title_key) || item.default_title}
-                                            </h4>
-                                            <p className="mt-1 line-clamp-2 text-xs text-[#6B7394] dark:text-[#A0A0B0]">
-                                                {t(item.prompt_key) || item.default_prompt}
-                                            </p>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </div>
-                )}
+                {/* IELTS Speaking Assistant-Style Topic Picker Modal */}
+                <SpeakingTopicPickerModal
+                    open={showTopicPicker}
+                    topics={topics}
+                    selectedTopicKey={selectedTopicKey}
+                    onSelect={(topicId) => setSelectedTopicKey(topicId)}
+                    onClose={() => setShowTopicPicker(false)}
+                />
 
                 {/* Post-Call Endorsement Modal */}
                 {showEndorsementModal && lastCallSummary && (
