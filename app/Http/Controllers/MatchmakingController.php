@@ -199,9 +199,10 @@ class MatchmakingController extends Controller
         // Track presence
         $this->matchmakingService->setPupilOnline($userId);
 
-        // Fetch online users & incoming requests
+        // Fetch online users, incoming requests, and active outgoing requests
         $onlinePupils = $this->matchmakingService->getOnlinePupils($userId);
         $incomingRequests = $this->matchmakingService->getIncomingRequests($userId);
+        $outgoingRequestIds = $this->matchmakingService->getOutgoingRequestIds($userId);
 
         // Check if user is in an active session
         $sessionJson = Redis::get("active_speaking_session:{$userId}");
@@ -220,6 +221,7 @@ class MatchmakingController extends Controller
                     'reason' => 'partner_offline',
                     'online_pupils' => $onlinePupils,
                     'incoming_requests' => $incomingRequests,
+                    'outgoing_request_ids' => $outgoingRequestIds,
                     'quota' => $this->p2pQuotaService->checkAllowance($request->user()),
                 ]);
             }
@@ -240,6 +242,7 @@ class MatchmakingController extends Controller
                     'reason' => 'quota_exceeded',
                     'online_pupils' => $onlinePupils,
                     'incoming_requests' => $incomingRequests,
+                    'outgoing_request_ids' => $outgoingRequestIds,
                     'quota' => $quota,
                 ]);
             }
@@ -256,6 +259,7 @@ class MatchmakingController extends Controller
             'status' => 'alive',
             'online_pupils' => $onlinePupils,
             'incoming_requests' => $incomingRequests,
+            'outgoing_request_ids' => $outgoingRequestIds,
             'quota' => $this->p2pQuotaService->checkAllowance($request->user()),
         ]);
     }

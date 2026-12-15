@@ -856,37 +856,194 @@ return '/admin/dashboard';
 
                 {/* ── Footer ── */}
                 <footer className="border-t border-[#EAE4D2] bg-white py-10">
-                    <div className="wrap flex flex-col items-center justify-between gap-4 text-xs font-semibold text-[#5C6480] sm:flex-row">
-                        <p>
+                    <div className="wrap flex flex-col gap-6">
+                        <div className="flex flex-col items-center justify-between gap-6 border-b border-[#EAE4D2]/70 pb-6 md:flex-row">
+                            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-[#5C6480] md:justify-start">
+                                <a href="#why" className="hover:text-[#1E2A5A]">
+                                    {t('welcome.nav_why_humans')}
+                                </a>
+                                <a href="#how" className="hover:text-[#1E2A5A]">
+                                    {t('welcome.nav_how_it_works')}
+                                </a>
+                                <a
+                                    href="#teachers"
+                                    className="hover:text-[#1E2A5A]"
+                                >
+                                    {t('welcome.nav_teachers')}
+                                </a>
+                                <Link
+                                    href="/privacy"
+                                    className="hover:text-[#1E2A5A]"
+                                >
+                                    {t('welcome.footer_privacy')}
+                                </Link>
+                                <Link
+                                    href="/terms"
+                                    className="hover:text-[#1E2A5A]"
+                                >
+                                    {t('welcome.footer_terms')}
+                                </Link>
+                            </div>
+
+                            {/* Follow Us */}
+                            <div className="flex flex-col items-center gap-2.5 sm:flex-row sm:gap-3.5">
+                                <span className="text-xs font-bold tracking-wide text-[#1E2A5A] uppercase">
+                                    {t('welcome.footer_follow_us')}
+                                </span>
+                                <div className="flex items-center gap-2.5">
+                                    {/* Instagram */}
+                                    <a
+                                        href="https://www.instagram.com/convomate.uz?igsh=MWJ2djNjNGw0NHR1dA%3D%3D&utm_source=qr"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={t('welcome.social_instagram')}
+                                        title={t('welcome.social_instagram')}
+                                        className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2A5A]"
+                                    >
+                                        <svg
+                                            viewBox="0 0 40 40"
+                                            className="h-9 w-9"
+                                            aria-hidden="true"
+                                        >
+                                            <defs>
+                                                <radialGradient
+                                                    id="convomate-ig-grad"
+                                                    cx="30%"
+                                                    cy="107%"
+                                                    r="150%"
+                                                >
+                                                    <stop offset="0%" stopColor="#FDF497" />
+                                                    <stop offset="5%" stopColor="#FDF497" />
+                                                    <stop offset="45%" stopColor="#FD5949" />
+                                                    <stop offset="60%" stopColor="#D6249F" />
+                                                    <stop offset="90%" stopColor="#285AEB" />
+                                                </radialGradient>
+                                            </defs>
+                                            <rect
+                                                width="40"
+                                                height="40"
+                                                rx="11"
+                                                fill="url(#convomate-ig-grad)"
+                                            />
+                                            <rect
+                                                x="9.5"
+                                                y="9.5"
+                                                width="21"
+                                                height="21"
+                                                rx="6"
+                                                fill="none"
+                                                stroke="#FFFFFF"
+                                                strokeWidth="2.4"
+                                            />
+                                            <circle
+                                                cx="20"
+                                                cy="20"
+                                                r="5"
+                                                fill="none"
+                                                stroke="#FFFFFF"
+                                                strokeWidth="2.4"
+                                            />
+                                            <circle cx="26.2" cy="13.8" r="1.5" fill="#FFFFFF" />
+                                        </svg>
+                                    </a>
+
+                                    {/* Telegram Channel */}
+                                    <a
+                                        href="https://t.me/convomate_uz"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={t('welcome.social_telegram_channel')}
+                                        title={t('welcome.social_telegram_channel')}
+                                        className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2A5A]"
+                                    >
+                                        <svg
+                                            viewBox="0 0 40 40"
+                                            className="h-9 w-9"
+                                            aria-hidden="true"
+                                        >
+                                            <defs>
+                                                <linearGradient
+                                                    id="convomate-tg-grad"
+                                                    x1="50%"
+                                                    y1="0%"
+                                                    x2="50%"
+                                                    y2="100%"
+                                                >
+                                                    <stop offset="0%" stopColor="#2AABEE" />
+                                                    <stop offset="100%" stopColor="#229ED9" />
+                                                </linearGradient>
+                                            </defs>
+                                            <circle cx="20" cy="20" r="20" fill="url(#convomate-tg-grad)" />
+                                            <path
+                                                d="M28.6 12.2c.3-1.2-.5-1.7-1.6-1.3L10.3 17.3c-1.1.4-1.1 1.1-.2 1.4l4.3 1.3 10-6.3c.5-.3.9-.1.5.2l-8.1 7.3-.3 4.5c.4 0 .6-.2.9-.4l2.1-2 4.4 3.2c.8.4 1.4.2 1.6-.8l3.1-13.5z"
+                                                fill="#FFFFFF"
+                                            />
+                                        </svg>
+                                    </a>
+
+                                    {/* Telegram Bot (@ConvomateAdminBot) — Telegram circle with bot icon centered */}
+                                    <a
+                                        href="https://t.me/ConvomateAdminBot"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={t('welcome.social_telegram_bot')}
+                                        title={t('welcome.social_telegram_bot')}
+                                        className="inline-flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2A5A]"
+                                    >
+                                        <svg
+                                            viewBox="0 0 40 40"
+                                            className="h-9 w-9"
+                                            aria-hidden="true"
+                                        >
+                                            <defs>
+                                                <linearGradient
+                                                    id="convomate-tg-bot-grad"
+                                                    x1="50%"
+                                                    y1="0%"
+                                                    x2="50%"
+                                                    y2="100%"
+                                                >
+                                                    <stop offset="0%" stopColor="#2AABEE" />
+                                                    <stop offset="100%" stopColor="#229ED9" />
+                                                </linearGradient>
+                                            </defs>
+                                            <circle cx="20" cy="20" r="20" fill="url(#convomate-tg-bot-grad)" />
+                                            {/* Bot antenna */}
+                                            <line
+                                                x1="20"
+                                                y1="10"
+                                                x2="20"
+                                                y2="13.5"
+                                                stroke="#FFFFFF"
+                                                strokeWidth="2.2"
+                                                strokeLinecap="round"
+                                            />
+                                            <circle cx="20" cy="9" r="1.8" fill="#FFFFFF" />
+                                            {/* Bot ears */}
+                                            <rect x="8.2" y="18.2" width="2.3" height="5.6" rx="1.15" fill="#FFFFFF" />
+                                            <rect x="29.5" y="18.2" width="2.3" height="5.6" rx="1.15" fill="#FFFFFF" />
+                                            {/* Bot head */}
+                                            <rect x="11.5" y="13.5" width="17" height="14.5" rx="4.5" fill="#FFFFFF" />
+                                            {/* Bot visor / eyes */}
+                                            <circle cx="16.5" cy="19.5" r="2" fill="#229ED9" />
+                                            <circle cx="23.5" cy="19.5" r="2" fill="#229ED9" />
+                                            {/* Bot mouth */}
+                                            <path
+                                                d="M16.5 24h7"
+                                                stroke="#229ED9"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                            />
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p className="text-center text-xs font-semibold text-[#5C6480] md:text-left">
                             © {new Date().getFullYear()} ConvoMate.{' '}
                             {t('welcome.footer_rights_text')}
                         </p>
-                        <div className="flex flex-wrap items-center justify-center gap-6">
-                            <a href="#why" className="hover:text-[#1E2A5A]">
-                                {t('welcome.nav_why_humans')}
-                            </a>
-                            <a href="#how" className="hover:text-[#1E2A5A]">
-                                {t('welcome.nav_how_it_works')}
-                            </a>
-                            <a
-                                href="#teachers"
-                                className="hover:text-[#1E2A5A]"
-                            >
-                                {t('welcome.nav_teachers')}
-                            </a>
-                            <Link
-                                href="/privacy"
-                                className="hover:text-[#1E2A5A]"
-                            >
-                                {t('welcome.footer_privacy')}
-                            </Link>
-                            <Link
-                                href="/terms"
-                                className="hover:text-[#1E2A5A]"
-                            >
-                                {t('welcome.footer_terms')}
-                            </Link>
-                        </div>
                     </div>
                 </footer>
             </div>

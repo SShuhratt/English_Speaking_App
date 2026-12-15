@@ -172,13 +172,19 @@ export default function Speaking() {
     const localTalkUnitsRef = useRef<number>(0);
     const remoteTalkUnitsRef = useRef<number>(0);
     const [talkRatio, setTalkRatio] = useState<{ local: number; remote: number }>({ local: 50, remote: 50 });
+    const talkRatioRef = useRef<{ local: number; remote: number }>({ local: 50, remote: 50 });
+    const callTimeRef = useRef<number>(0);
+    const callStartedAtRef = useRef<number | null>(null);
+    const conversationTopicRef = useRef<string>('free_talk');
+    const callEndedHandledRef = useRef<boolean>(false);
+    const handleCallEndedRef = useRef<(options?: { notifyPeer?: boolean }) => void>(() => {});
 
     const activePartnerIdRef = useRef<string | number | null>(null);
     const activePartnerNameRef = useRef<string>('');
 
     const [onlinePupils, setOnlinePupils] = useState<any[]>([]);
     const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
-    const [requestedUserIds, setRequestedUserIds] = useState<number[]>([]);
+    const [requestedUserIds, setRequestedUserIds] = useState<string[]>([]);
     const [p2pQuota, setP2pQuota] = useState<{
         allowed?: boolean;
         tier?: string;
@@ -197,6 +203,10 @@ export default function Speaking() {
     useEffect(() => {
         statusRef.current = status;
     }, [status]);
+
+    useEffect(() => {
+        conversationTopicRef.current = conversationTopic;
+    }, [conversationTopic]);
 
     // WebRTC & WebSocket Refs
     const localStreamRef = useRef<MediaStream | null>(null);
@@ -267,6 +277,13 @@ export default function Speaking() {
                 if (response.data.incoming_requests) {
                     setIncomingRequests(response.data.incoming_requests);
                 }
+                if (Array.isArray(response.data.outgoing_request_ids)) {
+                    setRequestedUserIds(
+                        response.data.outgoing_request_ids.map((id: any) =>
+                            String(id),
+                        ),
+                    );
+                }
                 if (response.data.quota) {
                     setP2pQuota(response.data.quota);
                 }
@@ -286,7 +303,7 @@ export default function Speaking() {
                                 'Partner left the conversation.',
                         );
                     }
-                    handleCallEnded();
+                    handleCallEndedRef.current({ notifyPeer: false });
                 }
             } catch (err) {
                 console.error('Heartbeat error:', err);
@@ -432,7 +449,9 @@ export default function Speaking() {
                 const total = localTalkUnitsRef.current + remoteTalkUnitsRef.current;
                 if (total > 0) {
                     const localPct = Math.min(95, Math.max(5, Math.round((localTalkUnitsRef.current / total) * 100)));
-                    setTalkRatio({ local: localPct, remote: 100 - localPct });
+                    const nextRatio = { local: localPct, remote: 100 - localPct };
+                    talkRatioRef.current = nextRatio;
+                    setTalkRatio(nextRatio);
                 }
             }, 400);
         } catch (err) {
@@ -460,8 +479,14 @@ export default function Speaking() {
     // Handle call timer & talk-time meter
     useEffect(() => {
         if (status === 'connected') {
+            callStartedAtRef.current = Date.now();
+            callTimeRef.current = 0;
             callTimerRef.current = setInterval(() => {
-                setCallTime((prev) => prev + 1);
+                setCallTime((prev) => {
+                    const next = prev + 1;
+                    callTimeRef.current = next;
+                    return next;
+                });
             }, 1000);
             setupTalkMeter();
         } else {
@@ -470,6 +495,8 @@ export default function Speaking() {
             }
             cleanupTalkMeter();
             setCallTime(0);
+            callTimeRef.current = 0;
+            callStartedAtRef.current = null;
         }
 
         return () => {
@@ -494,8 +521,18 @@ export default function Speaking() {
             'Topic:',
             topic,
         );
+        callEndedHandledRef.current = false;
+        talkRatioRef.current = { local: 50, remote: 50 };
+        setTalkRatio({ local: 50, remote: 50 });
         activePartnerIdRef.current = partnerId;
+        setRequestedUserIds((prev) =>
+            prev.filter((id) => id !== String(partnerId)),
+        );
+        setIncomingRequests((prev) =>
+            prev.filter((r: any) => String(r.id) !== String(partnerId)),
+        );
         if (topic) {
+            conversationTopicRef.current = topic;
             setConversationTopic(topic);
         }
         setStatus('connecting');
@@ -568,7 +605,7 @@ export default function Speaking() {
                         t('speaking.partner_disconnected') ||
                             'Partner left the conversation.',
                     );
-                    handleCallEnded();
+                    handleCallEndedRef.current({ notifyPeer: false });
                 }
             })
             .listenForWhisper('signal', async (data: any) => {
@@ -577,6 +614,15 @@ export default function Speaking() {
                     data.type,
                     data,
                 );
+                if (data.type === 'hangup') {
+                    toast.info(
+                        t('speaking.partner_disconnected') ||
+                            'Partner left the conversation.',
+                    );
+                    handleCallEndedRef.current({ notifyPeer: false });
+                    return;
+                }
+
                 const pc = peerConnectionRef.current;
                 if (!pc) {
                     console.warn(
@@ -883,13 +929,34 @@ export default function Speaking() {
         stopLocalStream();
     };
 
-    const handleCallEnded = () => {
-        const finalDuration = callTime;
+    const handleCallEnded = (options?: { notifyPeer?: boolean }) => {
+        if (callEndedHandledRef.current) {
+            return;
+        }
+        callEndedHandledRef.current = true;
+
+        const notifyPeer = options?.notifyPeer ?? true;
+        const elapsedFromStart = callStartedAtRef.current
+            ? Math.max(0, Math.floor((Date.now() - callStartedAtRef.current) / 1000))
+            : 0;
+        const finalDuration = Math.max(callTimeRef.current, elapsedFromStart);
+        const wasConnected =
+            statusRef.current === 'connected' || callStartedAtRef.current !== null;
         const finalPartnerId = activePartnerIdRef.current;
         const finalPartnerName =
-            partnerName || activePartnerNameRef.current || 'Speaking Partner';
-        const finalTopic = conversationTopic;
-        const finalRatio = talkRatio.local;
+            activePartnerNameRef.current || partnerName || 'Speaking Partner';
+        const finalTopic = conversationTopicRef.current || conversationTopic;
+        const finalRatio = talkRatioRef.current.local;
+
+        if (notifyPeer && matchedRoomChannelRef.current) {
+            try {
+                matchedRoomChannelRef.current.whisper('signal', {
+                    type: 'hangup',
+                });
+            } catch {
+                // Best-effort peer hangup whisper; presence .leaving() and heartbeat act as fallbacks
+            }
+        }
 
         try {
             axios.post('/matchmaking/leave');
@@ -899,7 +966,7 @@ export default function Speaking() {
         cleanup();
         stopLocalStream();
 
-        if (finalDuration >= 15 && finalPartnerId) {
+        if (finalPartnerId && (wasConnected || finalDuration > 0)) {
             setLastCallSummary({
                 duration: finalDuration,
                 partnerId: finalPartnerId,
@@ -911,6 +978,8 @@ export default function Speaking() {
             setShowEndorsementModal(true);
         }
     };
+
+    handleCallEndedRef.current = handleCallEnded;
 
     const toggleTag = (tagKey: string) => {
         setSelectedTags((prev) =>
@@ -933,7 +1002,7 @@ export default function Speaking() {
                 tags: selectedTags,
                 duration_seconds: lastCallSummary.duration,
                 talk_time_ratio: lastCallSummary.talkTimeRatio,
-                topic: conversationTopic || selectedTopicKey,
+                topic: lastCallSummary.topic || conversationTopicRef.current || selectedTopicKey,
             });
             if (response.data?.challenge_bonus) {
                 toast.success(
@@ -966,12 +1035,15 @@ export default function Speaking() {
         setSelectedTags([]);
     };
 
-    const sendDirectRequest = async (receiverId: number) => {
+    const sendDirectRequest = async (receiverId: string | number) => {
         try {
             await axios.post('/matchmaking/request', {
                 receiver_id: receiverId,
             });
-            setRequestedUserIds((prev) => [...prev, receiverId]);
+            const normalizedId = String(receiverId);
+            setRequestedUserIds((prev) =>
+                prev.includes(normalizedId) ? prev : [...prev, normalizedId],
+            );
             toast.success('Speaking request sent!');
         } catch (err) {
             console.error('Failed to send speaking request:', err);
@@ -979,7 +1051,7 @@ export default function Speaking() {
         }
     };
 
-    const acceptDirectRequest = async (senderId: number) => {
+    const acceptDirectRequest = async (senderId: string | number) => {
         try {
             // Check microphone permission first within user gesture context
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -1000,6 +1072,13 @@ export default function Speaking() {
                 sender_id: senderId,
             });
             if (response.data.status === 'matched') {
+                const normalizedSenderId = String(senderId);
+                setIncomingRequests((prev) =>
+                    prev.filter((r: any) => String(r.id) !== normalizedSenderId),
+                );
+                setRequestedUserIds((prev) =>
+                    prev.filter((id) => id !== normalizedSenderId),
+                );
                 handleMatchFound(
                     response.data.room_id,
                     response.data.partner_id,
@@ -1020,11 +1099,11 @@ export default function Speaking() {
         }
     };
 
-    const declineDirectRequest = async (senderId: number) => {
+    const declineDirectRequest = async (senderId: string | number) => {
         try {
             await axios.post('/matchmaking/decline', { sender_id: senderId });
             setIncomingRequests((prev) =>
-                prev.filter((r: any) => r.id !== senderId),
+                prev.filter((r: any) => String(r.id) !== String(senderId)),
             );
             toast.info('Request declined.');
         } catch (err) {
@@ -1065,6 +1144,16 @@ export default function Speaking() {
 
     // Disconnect and clean WebRTC state
     const cleanup = () => {
+        const previousPartnerId = activePartnerIdRef.current;
+        if (previousPartnerId !== null) {
+            const normalizedPartnerId = String(previousPartnerId);
+            setRequestedUserIds((prev) =>
+                prev.filter((id) => id !== normalizedPartnerId),
+            );
+            setIncomingRequests((prev) =>
+                prev.filter((r: any) => String(r.id) !== normalizedPartnerId),
+            );
+        }
         setStatus('idle');
         setPartnerName('');
         activePartnerNameRef.current = '';
@@ -1290,7 +1379,7 @@ export default function Speaking() {
                                 </button>
 
                                 <button
-                                    onClick={handleCallEnded}
+                                    onClick={() => handleCallEnded({ notifyPeer: true })}
                                     className="flex cursor-pointer items-center gap-2 rounded-full border-0 bg-red-600 px-10 py-4 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:bg-red-700"
                                 >
                                     <PhoneOff className="h-4 w-4" />
@@ -1340,7 +1429,7 @@ export default function Speaking() {
                                         {onlinePupils.map((pupil) => {
                                             const hasRequested =
                                                 requestedUserIds.includes(
-                                                    pupil.id,
+                                                    String(pupil.id),
                                                 );
                                             return (
                                                 <div
