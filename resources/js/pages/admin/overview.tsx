@@ -248,7 +248,7 @@ export default function AdminOverview({
         <>
             <Head title={t('overview.title', 'Platform Overview & Monitoring')} />
 
-            <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-7xl space-y-8 p-4 md:p-8">
                 {/* Header with Title and Period Filter Bar */}
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>

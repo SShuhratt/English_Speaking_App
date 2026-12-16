@@ -272,42 +272,42 @@ export default function Bookings({ bookings }: Props) {
     return (
         <>
             <Head title={t('bookings.title')} />
-            <div className="mx-auto max-w-5xl space-y-8 p-6 md:p-8">
+            <div className="mx-auto max-w-5xl space-y-4 p-3.5 sm:space-y-6 sm:p-6 md:p-8">
                 {/* Header Section */}
-                <div className="relative overflow-hidden rounded-3xl bg-brand-navy p-8 text-white shadow-lg shadow-brand-navy/10">
+                <div className="relative overflow-hidden rounded-2xl bg-brand-navy p-5 text-white shadow-lg shadow-brand-navy/10 sm:rounded-3xl sm:p-7 dark:border dark:border-white/10 dark:bg-gradient-to-r dark:from-[#091334] dark:to-[#0d1b3e]">
                     <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-brand-lightblue/10 blur-xl" />
                     <div className="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-brand-yellow/10 blur-xl" />
 
-                    <div className="relative z-10 space-y-1.5">
+                    <div className="relative z-10 space-y-1">
                         <span className="text-[10px] font-black tracking-widest text-brand-yellow uppercase">
                             MY BOOKINGS
                         </span>
-                        <h1 className="text-3xl font-black tracking-tight text-white">
+                        <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
                             {t('bookings.title')}
                         </h1>
-                        <p className="text-sm font-medium text-brand-lightblue/80">
+                        <p className="text-xs font-medium text-brand-lightblue/80 sm:text-sm dark:text-slate-300">
                             {t('bookings.desc')}
                         </p>
                     </div>
                 </div>
 
                 {/* Booking List */}
-                <div className="grid gap-5">
+                <div className="grid gap-3 sm:gap-3.5">
                     {bookings.data.length > 0 ? (
                         bookings.data.map((apt) => {
                             const isPast = new Date(apt.end_at) < new Date();
                             return (
                                 <div
                                     key={apt.id}
-                                    className="group flex flex-col justify-between gap-6 rounded-3xl border border-border bg-card p-6 shadow-sm transition-shadow duration-300 hover:shadow-md md:flex-row md:items-center"
+                                    className="group flex flex-col justify-between gap-2.5 rounded-2xl border border-border bg-card p-3.5 shadow-xs transition-shadow duration-200 hover:shadow-md sm:p-4 md:flex-row md:items-center md:gap-4"
                                 >
-                                    <div className="flex items-center gap-4">
+                                    <div className="flex min-w-0 flex-1 items-start gap-3">
                                         {apt.teacher ? (
                                             <Link
                                                 href={`/profile/${apt.teacher.id}`}
                                                 className="shrink-0"
                                             >
-                                                <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-brand-lightblue text-brand-brown transition-transform group-hover:scale-105">
+                                                <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-brand-lightblue text-brand-brown transition-transform group-hover:scale-105 dark:bg-white/10 dark:text-white">
                                                     {apt.teacher?.avatar ? (
                                                         <img
                                                             src={
@@ -318,32 +318,54 @@ export default function Bookings({ bookings }: Props) {
                                                             alt="avatar"
                                                         />
                                                     ) : (
-                                                        <User className="h-6 w-6" />
+                                                        <User className="h-5 w-5" />
                                                     )}
                                                 </div>
                                             </Link>
                                         ) : (
-                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-lightblue text-brand-brown">
-                                                <User className="h-6 w-6" />
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-lightblue text-brand-brown dark:bg-white/10 dark:text-white">
+                                                <User className="h-5 w-5" />
                                             </div>
                                         )}
-                                        <div>
-                                            <h4 className="text-base font-bold text-foreground">
-                                                {t('bookings.teacher_label', {
-                                                    name: '',
-                                                })}
-                                                {apt.teacher ? (
-                                                    <Link
-                                                        href={`/profile/${apt.teacher.id}`}
-                                                        className="font-bold text-[#061445] hover:underline"
-                                                    >
-                                                        {apt.teacher.full_name}
-                                                    </Link>
-                                                ) : (
-                                                    'Expert'
-                                                )}
+                                        <div className="min-w-0 flex-1">
+                                            <h4 className="truncate text-sm font-bold text-foreground sm:text-base">
+                                                {(() => {
+                                                    const textWithPlaceholder =
+                                                        t(
+                                                            'bookings.teacher_label',
+                                                            {
+                                                                name: '__NAME__',
+                                                            },
+                                                        );
+                                                    const parts =
+                                                        textWithPlaceholder.split(
+                                                            '__NAME__',
+                                                        );
+                                                    const teacherLink =
+                                                        apt.teacher ? (
+                                                            <Link
+                                                                href={`/profile/${apt.teacher.id}`}
+                                                                className="font-bold text-[#061445] hover:underline dark:text-brand-yellow"
+                                                            >
+                                                                {
+                                                                    apt.teacher
+                                                                        .full_name
+                                                                }
+                                                            </Link>
+                                                        ) : (
+                                                            'Expert'
+                                                        );
+
+                                                    return (
+                                                        <>
+                                                            {parts[0]}
+                                                            {teacherLink}
+                                                            {parts[1] || ''}
+                                                        </>
+                                                    );
+                                                })()}
                                             </h4>
-                                            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground">
+                                            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-muted-foreground tabular-nums">
                                                 <span className="flex items-center gap-1">
                                                     <Calendar className="h-3.5 w-3.5 text-brand-brown" />
                                                     {new Date(
@@ -354,7 +376,7 @@ export default function Bookings({ bookings }: Props) {
                                                         year: 'numeric',
                                                     })}
                                                 </span>
-                                                <div className="hidden h-2 w-px bg-border sm:block" />
+                                                <span className="hidden h-2.5 w-px bg-border sm:inline-block" />
                                                 <span className="flex items-center gap-1">
                                                     <Clock className="h-3.5 w-3.5 text-brand-brown" />
                                                     {new Date(
@@ -376,7 +398,7 @@ export default function Bookings({ bookings }: Props) {
                                             {/* Topics Display */}
                                             {apt.topics &&
                                                 apt.topics.length > 0 && (
-                                                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                                    <div className="mt-1.5 flex flex-wrap gap-1">
                                                         {apt.topics.map(
                                                             (topic: string) => {
                                                                 const topicKey = `labels.${topic.toLowerCase().trim()}`;
@@ -385,7 +407,7 @@ export default function Bookings({ bookings }: Props) {
                                                                 return (
                                                                     <span
                                                                         key={topic}
-                                                                        className="rounded-lg bg-brand-lightblue px-2 py-0.5 text-[10px] font-bold text-brand-brown"
+                                                                        className="rounded-md bg-brand-lightblue px-2 py-0.5 text-[10px] font-bold text-brand-brown dark:bg-brand-lightblue/20 dark:text-brand-lightblue"
                                                                     >
                                                                         #{displayTopic}
                                                                     </span>
@@ -399,8 +421,8 @@ export default function Bookings({ bookings }: Props) {
                                             {(apt.status === 'cancelled' ||
                                                 apt.status === 'rejected') &&
                                                 apt.cancellation_reason && (
-                                                    <div className="mt-3 max-w-md rounded-2xl border border-red-100 bg-red-50/20 p-3 text-xs">
-                                                        <p className="font-extrabold text-red-800">
+                                                    <div className="mt-2 max-w-md rounded-lg border border-red-100 bg-red-50/20 p-2.5 text-xs dark:border-red-500/20 dark:bg-red-950/30">
+                                                        <p className="font-extrabold text-red-800 dark:text-red-300">
                                                             {apt.status ===
                                                             'rejected'
                                                                 ? t(
@@ -447,9 +469,9 @@ export default function Bookings({ bookings }: Props) {
                                         </div>
                                     </div>
 
-                                    <div className="flex flex-wrap items-center gap-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 md:shrink-0 md:justify-end md:border-t-0 md:pt-0">
                                         <span
-                                            className={`rounded-xl border px-3 py-1 text-[10px] font-extrabold tracking-wider uppercase ${
+                                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase ${
                                                 apt.status === 'confirmed'
                                                     ? 'border-emerald-200/50 bg-emerald-50 text-emerald-700'
                                                     : apt.status ===
@@ -484,7 +506,7 @@ export default function Bookings({ bookings }: Props) {
                                                     onClick={() =>
                                                         handleDelete(apt.id)
                                                     }
-                                                    className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-destructive/20 px-3 py-2 text-xs font-bold text-destructive transition-all duration-300 hover:bg-destructive hover:text-white"
+                                                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-destructive/20 px-3 py-1.5 text-xs font-bold text-destructive transition-all duration-200 hover:bg-destructive hover:text-white"
                                                 >
                                                     <Trash2 className="h-3.5 w-3.5" />{' '}
                                                     {t('bookings.delete')}
@@ -502,7 +524,7 @@ export default function Bookings({ bookings }: Props) {
                                                             onClick={() =>
                                                                 setActiveCompanionAptId(apt.id)
                                                             }
-                                                            className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-bold text-indigo-700 transition-all duration-300 hover:bg-indigo-100 hover:text-indigo-900"
+                                                            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs font-bold text-indigo-700 transition-all duration-200 hover:bg-indigo-100 hover:text-indigo-900"
                                                             title="Open Lesson Materials & Live Companion"
                                                         >
                                                             <Paperclip className="h-3.5 w-3.5 text-indigo-600" />
@@ -535,7 +557,7 @@ export default function Bookings({ bookings }: Props) {
                                                                 apt,
                                                             )
                                                         }
-                                                        className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-destructive/25 px-3.5 py-2.5 text-xs font-bold text-destructive transition-all duration-300 hover:bg-destructive hover:text-white"
+                                                        className="flex cursor-pointer items-center gap-1.5 rounded-full border border-destructive/25 px-3 py-1.5 text-xs font-bold text-destructive transition-all duration-200 hover:bg-destructive hover:text-white"
                                                     >
                                                         <XCircle className="h-3.5 w-3.5" />{' '}
                                                         {t(

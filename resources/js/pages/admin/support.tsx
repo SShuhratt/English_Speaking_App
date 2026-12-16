@@ -130,7 +130,7 @@ export default function AdminSupport({
         <>
             <Head title="Admin - Support & Announcements" />
 
-            <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 p-4 md:p-8">
                 {/* Header Banner */}
                 <div className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-900 to-purple-950 p-6 text-white shadow-xl md:flex-row md:items-center">
                     <div className="flex items-center gap-4">

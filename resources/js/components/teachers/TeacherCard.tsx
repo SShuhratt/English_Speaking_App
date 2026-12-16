@@ -115,12 +115,12 @@ export default function TeacherCard({ teacher }: TeacherProps) {
     return (
         <Link
             href={cardHref}
-            className="group flex h-full flex-col justify-between rounded-3xl border border-[#E6E9F2] bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#1E2A5A]/30 hover:shadow-lg"
+            className="group flex h-full min-w-0 flex-col justify-between rounded-2xl border border-[#E6E9F2] bg-card p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#1E2A5A]/30 hover:shadow-lg sm:rounded-3xl sm:p-6 dark:border-white/10 dark:hover:border-white/20"
         >
-            <div>
+            <div className="min-w-0">
                 {/* Header Profile Section */}
-                <div className="flex items-center gap-3.5">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F7DE8B] text-sm font-bold text-[#1E2A5A] shadow-sm transition-transform duration-300 group-hover:scale-105">
+                <div className="flex items-center gap-2 sm:gap-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F7DE8B] text-xs font-bold text-[#1E2A5A] shadow-sm transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12 sm:text-sm dark:bg-brand-yellow dark:text-[#061445]">
                         {teacher.avatar ? (
                             <img
                                 src={teacher.avatar}
@@ -131,35 +131,37 @@ export default function TeacherCard({ teacher }: TeacherProps) {
                             initials
                         )}
                     </div>
-                    <div>
-                        <h3 className="text-base font-bold text-[#1E2A5A] transition-colors group-hover:text-[#061445]">
+                    <div className="min-w-0 flex-1">
+                        <h3 className="line-clamp-2 text-[13px] leading-tight font-bold text-[#1E2A5A] transition-colors group-hover:text-[#061445] sm:line-clamp-none sm:text-base dark:text-white dark:group-hover:text-brand-yellow">
                             {teacher.full_name}
                         </h3>
-                        <div className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#1D9E75]">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>{bandText}</span>
+                        <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[10px] font-semibold text-[#1D9E75] sm:text-xs dark:text-emerald-400">
+                            <CheckCircle2 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                            <span className="truncate">{bandText}</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Subtitle / Headline */}
-                <p className="mt-3.5 text-xs font-medium text-muted-foreground">
+                <p className="mt-2 line-clamp-2 text-[11px] leading-snug font-medium text-muted-foreground sm:mt-3.5 sm:line-clamp-3 sm:text-xs">
                     {headlineText}
                 </p>
 
                 {/* Tags / Labels */}
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-1 sm:mt-3 sm:gap-1.5">
                     {teacher.teacher_profile?.is_verified && (
-                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800">
-                            Verified Teacher
+                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 sm:px-3 sm:py-1 sm:text-[11px] dark:border dark:border-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-300">
+                            Verified
+                            <span className="hidden sm:inline">&nbsp;Teacher</span>
                         </span>
                     )}
                     {teacher.is_new && (
-                        <span className="inline-flex items-center rounded-full bg-[#D0E4FF] px-3 py-1 text-[11px] font-bold text-[#1E2A5A]">
-                            New Teacher
+                        <span className="inline-flex items-center rounded-full bg-[#D0E4FF] px-2 py-0.5 text-[10px] font-bold text-[#1E2A5A] sm:px-3 sm:py-1 sm:text-[11px] dark:border dark:border-sky-500/20 dark:bg-sky-950/70 dark:text-sky-300">
+                            New
+                            <span className="hidden sm:inline">&nbsp;Teacher</span>
                         </span>
                     )}
-                    <span className="inline-flex items-center rounded-full bg-[#F7DE8B] px-3 py-1 text-[11px] font-bold text-[#1E2A5A]">
+                    <span className="hidden items-center rounded-full bg-[#F7DE8B] px-2 py-0.5 text-[10px] font-bold text-[#1E2A5A] sm:inline-flex sm:px-3 sm:py-1 sm:text-[11px] dark:border dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-brand-yellow">
                         {t('teachers.freestyle_talk')}
                     </span>
                     {labels.slice(0, 2).map((label) => {
@@ -168,7 +170,7 @@ export default function TeacherCard({ teacher }: TeacherProps) {
                         return (
                             <span
                                 key={label}
-                                className="inline-flex items-center rounded-full bg-secondary/80 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
+                                className="hidden items-center rounded-full bg-secondary/80 px-2.5 py-1 text-[11px] font-semibold text-muted-foreground sm:inline-flex"
                             >
                                 {labelText}
                             </span>
@@ -178,23 +180,23 @@ export default function TeacherCard({ teacher }: TeacherProps) {
             </div>
 
             {/* Divider & Footer */}
-            <div className="mt-5 border-t border-[#E6E9F2] pt-4">
-                <div className="flex items-end justify-between">
-                    <div>
-                        <div className="text-sm font-extrabold text-[#1E2A5A]">
+            <div className="mt-3 border-t border-[#E6E9F2] pt-2.5 sm:mt-5 sm:pt-4 dark:border-white/10">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="min-w-0">
+                        <div className="truncate text-xs font-extrabold text-[#1E2A5A] tabular-nums sm:text-sm dark:text-white">
                             {teacher.teacher_profile?.price
                                 ? `${Number(teacher.teacher_profile.price).toLocaleString('ru-RU').replace(/,/g, ' ')} so'm`
                                 : "0 so'm"}{' '}
-                            <span className="text-xs font-normal text-muted-foreground">
+                            <span className="text-[10px] font-normal text-muted-foreground sm:text-xs">
                                 / hour
                             </span>
                         </div>
-                        <div className="mt-0.5 text-xs font-semibold text-[#1D9E75]">
+                        <div className="mt-0.5 truncate text-[10px] font-semibold text-[#1D9E75] sm:text-xs dark:text-emerald-400">
                             {formatNextSlot(teacher.next_slot)}
                         </div>
                     </div>
 
-                    <div className="inline-flex items-center justify-center rounded-full bg-[#1E2A5A] px-5 py-2 text-xs font-bold text-white shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#061445]">
+                    <div className="inline-flex w-full items-center justify-center rounded-full bg-[#1E2A5A] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#061445] sm:w-auto sm:px-5 sm:py-2 sm:text-xs dark:bg-brand-yellow dark:text-[#061445] dark:group-hover:bg-brand-yellow/90">
                         {isTeacher
                             ? t('teachers.view') || 'View'
                             : t('teachers.book') || 'Book'}

@@ -69,3 +69,24 @@ cloudflared
 /Gamification_System_Overview.pdf
 *gamification*overview*.pdf
 *Gamification*Overview*.pdf
+
+# Telegram Session Files
+*.session
+*.session-journal
+
+# Off-Platform Violation Defence Documentation
+Off_Platform_Violation_Defence*
+*off_platform_violation*
+*Off_Platform_Violation*
+
+# Application & Demonstration Notes
+convomate_att.md
+*convomate_att*
+
+# Monetization Strategy Documentation (Local)
+ConvoMate_monetization_strategy*
+*ConvoMate_monetization_strategy*
+
+# Local Instructional Videos & Captions
+/videos/
+convomate_student_guide_*

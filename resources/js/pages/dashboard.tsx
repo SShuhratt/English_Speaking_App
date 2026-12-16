@@ -9,6 +9,7 @@ import {
     TrendingUp,
     CheckCircle2,
     Users,
+    ChevronDown,
     ChevronRight,
     Bell,
     Sparkles,
@@ -186,6 +187,7 @@ function PupilDashboard({
     const [externalPipWindow, setExternalPipWindow] = useState<Window | null>(null);
     const [companionMeetLink, setCompanionMeetLink] = useState<string | null>(null);
     const [companionMeetWindow, setCompanionMeetWindow] = useState<Window | null>(null);
+    const [packsExpanded, setPacksExpanded] = useState(false);
 
     const handleAcknowledgeLevel = async (level: number) => {
         try {
@@ -340,6 +342,208 @@ function PupilDashboard({
         }
     };
 
+    const renderUpcomingSessions = (extraWrapperClass = '') => (
+        <div
+            className={`shadow-ambient rounded-2xl bg-white sm:rounded-3xl dark:border dark:border-white/10 dark:bg-card ${
+                appointments.length > 0 ? 'p-5 md:p-8' : 'p-4 sm:p-5'
+            } ${extraWrapperClass}`}
+        >
+            <h2
+                className={`flex items-center space-x-2 font-bold tracking-tight text-[#1b1b1f] dark:text-white ${
+                    appointments.length > 0
+                        ? 'mb-5 text-lg'
+                        : 'mb-3 text-base sm:text-lg'
+                }`}
+            >
+                <span className="inline-block h-5 w-2.5 rounded-sm bg-[#061445] dark:bg-brand-yellow"></span>
+                <span>{t('dashboard.upcoming_sessions')}</span>
+            </h2>
+
+            {appointments.length > 0 ? (
+                <div className="flex flex-col gap-5">
+                    {appointments.map((apt) => (
+                        <div
+                            key={apt.id}
+                            className="group hover:shadow-ambient-md overflow-hidden rounded-3xl border border-[#c6c5d0]/35 bg-white shadow-sm transition-all duration-300 hover:border-[#061445]/20 dark:border-white/10 dark:bg-[#070e24] dark:hover:border-white/20"
+                        >
+                            <div className="flex flex-col justify-between gap-4 border-b border-[#c6c5d0]/35 p-6 sm:flex-row sm:items-center dark:border-white/10">
+                                <div className="flex items-center gap-4">
+                                    {apt.teacher ? (
+                                        <Link
+                                            href={`/profile/${apt.teacher.id}`}
+                                            className="shrink-0"
+                                        >
+                                            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-[#d0e4ff] text-[#061445] transition-transform group-hover:scale-105 dark:bg-brand-yellow/15 dark:text-brand-yellow">
+                                                {apt.teacher?.avatar ? (
+                                                    <img
+                                                        src={
+                                                            apt.teacher
+                                                                .avatar
+                                                        }
+                                                        className="h-full w-full object-cover"
+                                                        alt="avatar"
+                                                    />
+                                                ) : (
+                                                    <Mic className="h-6 w-6" />
+                                                )}
+                                            </div>
+                                        </Link>
+                                    ) : (
+                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#d0e4ff] text-[#061445] dark:bg-brand-yellow/15 dark:text-brand-yellow">
+                                            <Mic className="h-6 w-6" />
+                                        </div>
+                                    )}
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h4 className="text-base font-bold text-[#1b1b1f] dark:text-white">
+                                                {t(
+                                                    'dashboard.speaking_practice',
+                                                )}
+                                            </h4>
+                                            {apt.status === 'accepted' && (
+                                                <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-amber-800 uppercase dark:border-amber-500/30 dark:bg-amber-950/60 dark:text-amber-300">
+                                                    {t('bookings.status_accepted')}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <p className="text-sm font-medium text-[#45464f] dark:text-muted-foreground">
+                                            {(() => {
+                                                const textWithPlaceholder =
+                                                    t(
+                                                        'dashboard.with_teacher',
+                                                        {
+                                                            name: '__NAME__',
+                                                        },
+                                                    );
+                                                const parts =
+                                                    textWithPlaceholder.split(
+                                                        '__NAME__',
+                                                    );
+                                                const teacherLink =
+                                                    apt.teacher ? (
+                                                        <Link
+                                                            href={`/profile/${apt.teacher.id}`}
+                                                            className="font-bold text-[#061445] dark:text-brand-yellow hover:underline"
+                                                        >
+                                                            {
+                                                                apt
+                                                                    .teacher
+                                                                    .full_name
+                                                            }
+                                                        </Link>
+                                                    ) : null;
+
+                                                return (
+                                                    <>
+                                                        {parts[0]}
+                                                        {teacherLink}
+                                                        {parts[1] ||
+                                                            ''}
+                                                    </>
+                                                );
+                                            })()}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col sm:text-right">
+                                    <span className="font-bold text-[#061445] dark:text-white">
+                                        {new Date(
+                                            apt.start_at,
+                                        ).toLocaleDateString(locale, {
+                                            month: 'long',
+                                            day: 'numeric',
+                                            year: 'numeric',
+                                        })}
+                                    </span>
+                                    <span className="mt-0.5 text-xs font-semibold text-[#45464f] dark:text-slate-400">
+                                        {new Date(
+                                            apt.start_at,
+                                        ).toLocaleTimeString(locale, {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        })}{' '}
+                                        -{' '}
+                                        {new Date(
+                                            apt.end_at,
+                                        ).toLocaleTimeString(locale, {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                        })}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-end gap-3 bg-brand-lightblue/20 px-6 py-4 dark:bg-white/5">
+                                {apt.status === 'accepted' ? (
+                                    <>
+                                        <span className="mr-auto text-xs font-bold text-amber-800 dark:text-amber-300">
+                                            {t('dashboard.awaiting_payment_desc') ||
+                                                'Awaiting payment & admin confirmation'}
+                                        </span>
+                                        <button
+                                            onClick={() =>
+                                                setPaymentBooking(apt)
+                                            }
+                                            className="flex animate-pulse cursor-pointer items-center gap-2 rounded-full bg-brand-button px-4 py-2.5 text-xs font-bold text-brand-brown shadow-md shadow-brand-button/20 transition-all hover:-translate-y-0.5 hover:bg-brand-button-hover dark:bg-brand-yellow dark:text-[#061445]"
+                                        >
+                                            💳{' '}
+                                            {t('booking.pay_now') ||
+                                                'Pay Now'}
+                                        </button>
+                                        <button
+                                            onClick={() =>
+                                                handleCancel(apt.id)
+                                            }
+                                            className="cursor-pointer rounded-full border border-destructive/20 px-4 py-2.5 text-xs font-bold text-destructive transition-all hover:bg-destructive hover:text-white"
+                                        >
+                                            {t('dashboard.cancel_button')}
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button
+                                            onClick={() =>
+                                                handleCancel(apt.id)
+                                            }
+                                            className="cursor-pointer rounded-full border border-destructive/20 px-4 py-2.5 text-xs font-bold text-destructive transition-all hover:bg-destructive hover:text-white"
+                                        >
+                                            {t('dashboard.cancel_button')}
+                                        </button>
+                                        <PupilMeetingButton
+                                            apt={apt}
+                                            handleJoin={handleJoin}
+                                        />
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="flex flex-col gap-3 rounded-2xl border border-[#E6E9F2]/80 bg-[#FAFBFD] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4 dark:border-white/10 dark:bg-[#070e24]">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#d0e4ff] text-xl shadow-inner dark:bg-white/10">
+                            🎙️
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                            <h3 className="text-sm font-bold text-[#1b1b1f] sm:text-base dark:text-white">
+                                {t('dashboard.no_upcoming')}
+                            </h3>
+                            <p className="line-clamp-2 text-xs leading-snug text-[#45464f] dark:text-slate-400">
+                                {t('dashboard.no_upcoming_sub')}
+                            </p>
+                        </div>
+                    </div>
+
+                    <Link
+                        href="/pupil/teachers"
+                        className="shrink-0 rounded-full bg-[#061445] px-5 py-2 text-center text-xs font-bold text-white shadow-sm shadow-[#061445]/10 transition-all duration-150 hover:scale-[1.01] hover:bg-[#061445]/90 active:scale-[0.99] sm:text-sm dark:bg-brand-yellow dark:text-[#061445] dark:hover:bg-brand-yellow/90"
+                    >
+                        {t('dashboard.book_now')}
+                    </Link>
+                </div>
+            )}
+        </div>
+    );
     return (
         <div className="flex h-full flex-1 flex-col gap-8 p-4 md:p-8">
             {/* Header / Welcome Back Banner */}
@@ -621,291 +825,208 @@ function PupilDashboard({
                     </div>
                 ) : null;
 
-                const activePacksSection = activePackages && activePackages.length > 0 ? (
-                    <div className="shadow-ambient rounded-3xl bg-white p-6 md:p-8">
-                        <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                            <div>
-                                <h2 className="flex items-center space-x-2 text-lg font-bold tracking-tight text-[#1b1b1f]">
-                                    <span className="inline-block h-5 w-2.5 rounded-sm bg-emerald-600"></span>
-                                    <span>{t('packages.active_packs_title') || 'Active Conversation Packs'}</span>
-                                </h2>
-                                <p className="mt-1 text-xs text-[#6B7394]">
-                                    {t('packages.total_available_balance') || 'Total Available Balance'}:{' '}
-                                    <span className="font-bold text-emerald-700">
-                                        {formatDuration(
-                                            activePackages.reduce((acc: number, p: any) => acc + (p.remaining_minutes || 0), 0),
-                                            locale
-                                        )}
-                                    </span>
-                                </p>
-                            </div>
-                            <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
-                                <Package className="h-3.5 w-3.5" />
-                                {activePackages.length === 1
-                                    ? t('packages.hour_remaining_across_packs', {
-                                          hours: formatDuration(activePackages[0].remaining_minutes, locale),
-                                          count: 1,
-                                      }) || `${formatDuration(activePackages[0].remaining_minutes, locale)} left`
-                                    : `${activePackages.length} active packs`}
-                            </span>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {activePackages.map((pack: any) => {
-                                const teacher = pack.teacher;
-                                const teacherName = teacher?.full_name || 'Teacher';
-                                const packHoursTotal = Math.round((pack.total_minutes || 0) / 60);
-                                const packHoursLeft = formatDuration(pack.remaining_minutes, locale);
-                                const percentLeft = pack.total_minutes > 0
-                                    ? Math.min(100, Math.max(0, Math.round((pack.remaining_minutes / pack.total_minutes) * 100)))
-                                    : 0;
-
-                                return (
-                                    <div
-                                        key={pack.id}
-                                        className="flex flex-col justify-between rounded-2xl border border-emerald-100 bg-[#FAFBFD] p-4 transition-all hover:border-emerald-300 hover:bg-white hover:shadow-md"
-                                    >
-                                        <div>
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-emerald-100 text-emerald-700 font-bold">
-                                                    {teacher?.avatar ? (
-                                                        <img
-                                                            src={teacher.avatar}
-                                                            alt={teacherName}
-                                                            className="h-full w-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        teacherName.charAt(0)
-                                                    )}
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <h4 className="truncate text-sm font-bold text-[#1E2A5A]">
-                                                        {teacherName}
-                                                    </h4>
-                                                    <p className="truncate text-xs font-medium text-[#6B7394]">
-                                                        {pack.package_title}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="mt-4 space-y-1.5">
-                                                <div className="flex items-center justify-between text-xs">
-                                                    <span className="font-semibold text-emerald-900">
-                                                        {packHoursLeft} left
-                                                    </span>
-                                                    <span className="text-[11px] text-[#6B7394]">
-                                                        of {packHoursTotal}h total
-                                                    </span>
-                                                </div>
-                                                <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100">
-                                                    <div
-                                                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                                                        style={{ width: `${percentLeft}%` }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-4 pt-3 border-t border-emerald-50">
-                                            <Link
-                                                href={`/pupil/teachers/${pack.teacher_id}`}
-                                                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-98"
-                                            >
-                                                <span>{t('packages.book_with_teacher', { name: teacherName }) || `Book with ${teacherName}`}</span>
-                                                <ChevronRight className="h-3.5 w-3.5" />
-                                            </Link>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                ) : null;
-
-                const upcomingSessionsSection = (
-                    <div className="shadow-ambient rounded-3xl bg-white p-6 md:p-10">
-                        <h2 className="mb-6 flex items-center space-x-2 text-lg font-bold tracking-tight text-[#1b1b1f]">
-                            <span className="inline-block h-5 w-2.5 rounded-sm bg-[#061445]"></span>
-                            <span>{t('dashboard.upcoming_sessions')}</span>
-                        </h2>
-
-                        {appointments.length > 0 ? (
-                            <div className="flex flex-col gap-5">
-                                {appointments.map((apt) => (
-                                    <div
-                                        key={apt.id}
-                                        className="group hover:shadow-ambient-md overflow-hidden rounded-3xl border border-[#c6c5d0]/35 bg-white shadow-sm transition-all duration-300 hover:border-[#061445]/20"
-                                    >
-                                        <div className="flex flex-col justify-between gap-4 border-b border-[#c6c5d0]/35 p-6 sm:flex-row sm:items-center">
-                                            <div className="flex items-center gap-4">
-                                                {apt.teacher ? (
-                                                    <Link
-                                                        href={`/profile/${apt.teacher.id}`}
-                                                        className="shrink-0"
-                                                    >
-                                                        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-[#d0e4ff] text-[#061445] transition-transform group-hover:scale-105">
-                                                            {apt.teacher?.avatar ? (
-                                                                <img
-                                                                    src={
-                                                                        apt.teacher
-                                                                            .avatar
-                                                                    }
-                                                                    className="h-full w-full object-cover"
-                                                                    alt="avatar"
-                                                                />
-                                                            ) : (
-                                                                <Mic className="h-6 w-6" />
-                                                            )}
-                                                        </div>
-                                                    </Link>
-                                                ) : (
-                                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#d0e4ff] text-[#061445]">
-                                                        <Mic className="h-6 w-6" />
-                                                    </div>
-                                                )}
-                                                <div>
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <h4 className="text-base font-bold text-[#1b1b1f]">
-                                                            {t(
-                                                                'dashboard.speaking_practice',
-                                                            )}
-                                                        </h4>
-                                                        {apt.status === 'accepted' && (
-                                                            <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-amber-800 uppercase">
-                                                                {t('bookings.status_accepted')}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <p className="text-sm font-medium text-[#45464f]">
-                                                        {t('dashboard.with_teacher', {
-                                                            name: '',
-                                                        })}
-                                                        {apt.teacher ? (
-                                                            <Link
-                                                                href={`/profile/${apt.teacher.id}`}
-                                                                className="font-bold text-[#061445] hover:underline"
-                                                            >
-                                                                {apt.teacher.full_name}
-                                                            </Link>
-                                                        ) : (
-                                                            ''
-                                                        )}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex flex-col sm:text-right">
-                                                <span className="font-bold text-[#061445]">
-                                                    {new Date(
-                                                        apt.start_at,
-                                                    ).toLocaleDateString(locale, {
-                                                        month: 'long',
-                                                        day: 'numeric',
-                                                        year: 'numeric',
-                                                    })}
-                                                </span>
-                                                <span className="mt-0.5 text-xs font-semibold text-[#45464f]">
-                                                    {new Date(
-                                                        apt.start_at,
-                                                    ).toLocaleTimeString(locale, {
-                                                        hour: '2-digit',
-                                                        minute: '2-digit',
-                                                    })}{' '}
-                                                    -{' '}
-                                                    {new Date(
-                                                        apt.end_at,
-                                                    ).toLocaleTimeString(locale, {
-                                                        hour: '2-digit',
-                                                        minute: '2-digit',
-                                                    })}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center justify-end gap-3 bg-brand-lightblue/20 px-6 py-4">
-                                            {apt.status === 'accepted' ? (
-                                                <>
-                                                    <span className="mr-auto text-xs font-bold text-amber-800">
-                                                        {t('dashboard.awaiting_payment_desc') ||
-                                                            'Awaiting payment & admin confirmation'}
-                                                    </span>
-                                                    <button
-                                                        onClick={() =>
-                                                            setPaymentBooking(apt)
-                                                        }
-                                                        className="flex animate-pulse cursor-pointer items-center gap-2 rounded-full bg-brand-button px-4 py-2.5 text-xs font-bold text-brand-brown shadow-md shadow-brand-button/20 transition-all hover:-translate-y-0.5 hover:bg-brand-button-hover"
-                                                    >
-                                                        💳{' '}
-                                                        {t('booking.pay_now') ||
-                                                            'Pay Now'}
-                                                    </button>
-                                                    <button
-                                                        onClick={() =>
-                                                            handleCancel(apt.id)
-                                                        }
-                                                        className="cursor-pointer rounded-full border border-destructive/20 px-4 py-2.5 text-xs font-bold text-destructive transition-all hover:bg-destructive hover:text-white"
-                                                    >
-                                                        {t('dashboard.cancel_button')}
-                                                    </button>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <button
-                                                        onClick={() =>
-                                                            handleCancel(apt.id)
-                                                        }
-                                                        className="cursor-pointer rounded-full border border-destructive/20 px-4 py-2.5 text-xs font-bold text-destructive transition-all hover:bg-destructive hover:text-white"
-                                                    >
-                                                        {t('dashboard.cancel_button')}
-                                                    </button>
-                                                    <PupilMeetingButton
-                                                        apt={apt}
-                                                        handleJoin={handleJoin}
-                                                    />
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="mx-auto flex max-w-md flex-col items-center space-y-5 px-4 py-8 text-center">
-                                <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-[#d0e4ff] text-4xl shadow-inner">
-                                    🎙️
-                                    <div className="absolute -right-1 -bottom-1 flex h-8 w-8 animate-bounce items-center justify-center rounded-full bg-amber-400 text-sm shadow-sm">
-                                        ✨
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <h3 className="text-xl font-bold text-[#1b1b1f]">
-                                        {t('dashboard.no_upcoming')}
-                                    </h3>
-                                    <p className="text-sm leading-relaxed text-[#45464f]">
-                                        {t('dashboard.no_upcoming_sub')}
-                                    </p>
-                                </div>
-
-                                <Link
-                                    href="/pupil/teachers"
-                                    className="block rounded-full bg-[#061445] px-6 py-3 text-center font-bold text-white shadow-md shadow-[#061445]/10 transition-all duration-150 hover:scale-[1.01] hover:bg-[#061445]/90 active:scale-[0.99]"
-                                >
-                                    {t('dashboard.book_now')}
-                                </Link>
-                            </div>
-                        )}
-                    </div>
+                const totalRemainingMinutes = activePackages.reduce(
+                    (acc: number, p: any) => acc + (p.remaining_minutes || 0),
+                    0,
                 );
+                const activePacksSection =
+                    activePackages && activePackages.length > 0 ? (
+                        <div className="shadow-ambient overflow-hidden rounded-2xl bg-white sm:rounded-3xl dark:border dark:border-white/10 dark:bg-card">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setPacksExpanded((prev) => !prev)
+                                }
+                                aria-expanded={packsExpanded}
+                                className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-emerald-50/40 sm:px-6 sm:py-5 dark:hover:bg-white/[0.03]"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <h2 className="flex items-center space-x-2 text-base font-bold tracking-tight text-[#1b1b1f] sm:text-lg dark:text-white">
+                                        <span className="inline-block h-5 w-2.5 shrink-0 rounded-sm bg-emerald-600"></span>
+                                        <span>
+                                            {t('packages.active_packs_title') ||
+                                                'Active Conversation Packs'}
+                                        </span>
+                                    </h2>
+                                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                        <p className="text-xs text-[#6B7394] dark:text-slate-400">
+                                            {t('packages.total_available_balance') ||
+                                                'Total Available Balance'}
+                                            :{' '}
+                                            <span className="font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                {formatDuration(
+                                                    totalRemainingMinutes,
+                                                    locale,
+                                                )}
+                                            </span>
+                                        </p>
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 tabular-nums sm:hidden dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                            <Package className="h-3 w-3" />
+                                            {t('packages.active_packs_count', {
+                                                count: activePackages.length,
+                                            }) ||
+                                                `${activePackages.length} active packs`}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-2">
+                                    <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 tabular-nums sm:inline-flex dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        <Package className="h-3.5 w-3.5" />
+                                        {t('packages.active_packs_count', {
+                                            count: activePackages.length,
+                                        }) ||
+                                            `${activePackages.length} active packs`}
+                                    </span>
+                                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200/80 bg-emerald-50/70 text-emerald-700 transition-colors dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                        <ChevronDown
+                                            className={`h-4 w-4 transition-transform duration-200 ${
+                                                packsExpanded
+                                                    ? 'rotate-180'
+                                                    : ''
+                                            }`}
+                                        />
+                                    </span>
+                                </div>
+                            </button>
+
+                            {packsExpanded && (
+                                <div className="max-h-[420px] overflow-y-auto border-t border-emerald-100/80 p-4 sm:px-6 sm:pb-6 dark:border-white/10">
+                                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                        {activePackages.map((pack: any) => {
+                                            const teacher = pack.teacher;
+                                            const teacherName =
+                                                teacher?.full_name || 'Teacher';
+                                            const packHoursTotal = Math.round(
+                                                (pack.total_minutes || 0) / 60,
+                                            );
+                                            const packHoursLeft =
+                                                formatDuration(
+                                                    pack.remaining_minutes,
+                                                    locale,
+                                                );
+                                            const percentLeft =
+                                                pack.total_minutes > 0
+                                                    ? Math.min(
+                                                          100,
+                                                          Math.max(
+                                                              0,
+                                                              Math.round(
+                                                                  (pack.remaining_minutes /
+                                                                      pack.total_minutes) *
+                                                                      100,
+                                                              ),
+                                                          ),
+                                                      )
+                                                    : 0;
+
+                                            return (
+                                                <div
+                                                    key={pack.id}
+                                                    className="flex flex-col justify-between rounded-2xl border border-emerald-100 bg-[#FAFBFD] p-3.5 transition-all hover:border-emerald-300 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-[#070e24] dark:hover:border-emerald-500/30 dark:hover:bg-[#0a1638]"
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center gap-2.5">
+                                                            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                                                {teacher?.avatar ? (
+                                                                    <img
+                                                                        src={
+                                                                            teacher.avatar
+                                                                        }
+                                                                        alt={
+                                                                            teacherName
+                                                                        }
+                                                                        className="h-full w-full object-cover"
+                                                                    />
+                                                                ) : (
+                                                                    teacherName.charAt(
+                                                                        0,
+                                                                    )
+                                                                )}
+                                                            </div>
+                                                            <div className="min-w-0 flex-1">
+                                                                <h4 className="truncate text-sm font-bold text-[#1E2A5A] dark:text-white">
+                                                                    {
+                                                                        teacherName
+                                                                    }
+                                                                </h4>
+                                                                <p className="truncate text-xs font-medium text-[#6B7394] dark:text-slate-400">
+                                                                    {
+                                                                        pack.package_title
+                                                                    }
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="mt-3 space-y-1.5">
+                                                            <div className="flex items-center justify-between text-xs tabular-nums">
+                                                                <span className="font-semibold text-emerald-900 dark:text-emerald-300">
+                                                                    {t(
+                                                                        'packages.pack_left',
+                                                                        {
+                                                                            time: packHoursLeft,
+                                                                        },
+                                                                    ) ||
+                                                                        `${packHoursLeft} left`}
+                                                                </span>
+                                                                <span className="text-[11px] text-[#6B7394] dark:text-slate-400">
+                                                                    {t(
+                                                                        'packages.pack_of_total',
+                                                                        {
+                                                                            hours: packHoursTotal,
+                                                                        },
+                                                                    ) ||
+                                                                        `of ${packHoursTotal}h total`}
+                                                                </span>
+                                                            </div>
+                                                            <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950">
+                                                                <div
+                                                                    className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                                                                    style={{
+                                                                        width: `${percentLeft}%`,
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mt-3 border-t border-emerald-50 pt-2.5 dark:border-white/10">
+                                                        <Link
+                                                            href={`/pupil/teachers/${pack.teacher_id}`}
+                                                            className="flex w-full items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-[0.98]"
+                                                        >
+                                                            <span className="truncate">
+                                                                {t(
+                                                                    'packages.book_with_teacher',
+                                                                    {
+                                                                        name: teacherName,
+                                                                    },
+                                                                ) ||
+                                                                    `Book with ${teacherName}`}
+                                                            </span>
+                                                            <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    ) : null;
 
                 return appointments.length > 0 ? (
                     <>
                         {activePacksSection}
-                        {upcomingSessionsSection}
+                        {renderUpcomingSessions()}
                         {gamificationSection}
                     </>
                 ) : (
                     <>
                         {activePacksSection}
                         {gamificationSection}
-                        {upcomingSessionsSection}
+                        {renderUpcomingSessions()}
                     </>
                 );
             })()}
