@@ -360,7 +360,7 @@ export default function AdminTeachers({
         <>
             <Head title={t('admin.teachers_title')} />
 
-            <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-7xl space-y-8 p-4 md:p-8">
                 {/* Header Banner */}
                 <div className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 text-white shadow-xl">
                     <div className="flex items-center gap-4">
