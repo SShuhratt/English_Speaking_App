@@ -126,6 +126,16 @@ export default function Speaking() {
     const [status, setStatus] = useState<
         'idle' | 'searching' | 'connecting' | 'connected'
     >('idle');
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        document.body.dataset.speakingLive = status !== 'idle' ? 'true' : 'false';
+        window.dispatchEvent(new Event('speaking-live-change'));
+        return () => {
+            document.body.dataset.speakingLive = 'false';
+            window.dispatchEvent(new Event('speaking-live-change'));
+        };
+    }, [status]);
     const [searchTime, setSearchTime] = useState<number>(0);
     const [callTime, setCallTime] = useState<number>(0);
     const [partnerName, setPartnerName] = useState<string>('');

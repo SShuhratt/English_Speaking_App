@@ -9,6 +9,7 @@ import {
     TrendingUp,
     CheckCircle2,
     Users,
+    ChevronDown,
     ChevronRight,
     Bell,
     Sparkles,
@@ -164,6 +165,7 @@ function PupilDashboard({
     const { t, locale } = useTranslation();
     const [paymentBooking, setPaymentBooking] = useState<any | null>(null);
     const [isConnectingTelegram, setIsConnectingTelegram] = useState(false);
+    const [packsExpanded, setPacksExpanded] = useState(false);
 
     const handleConnectTelegram = async () => {
         setIsConnectingTelegram(true);
@@ -275,8 +277,18 @@ function PupilDashboard({
     };
 
     const renderUpcomingSessions = (extraWrapperClass = '') => (
-        <div className={`shadow-ambient rounded-3xl bg-white p-6 md:p-10 dark:border dark:border-white/10 dark:bg-card ${extraWrapperClass}`}>
-            <h2 className="mb-6 flex items-center space-x-2 text-lg font-bold tracking-tight text-[#1b1b1f] dark:text-white">
+        <div
+            className={`shadow-ambient rounded-2xl bg-white sm:rounded-3xl dark:border dark:border-white/10 dark:bg-card ${
+                appointments.length > 0 ? 'p-5 md:p-8' : 'p-4 sm:p-5'
+            } ${extraWrapperClass}`}
+        >
+            <h2
+                className={`flex items-center space-x-2 font-bold tracking-tight text-[#1b1b1f] dark:text-white ${
+                    appointments.length > 0
+                        ? 'mb-5 text-lg'
+                        : 'mb-3 text-base sm:text-lg'
+                }`}
+            >
                 <span className="inline-block h-5 w-2.5 rounded-sm bg-[#061445] dark:bg-brand-yellow"></span>
                 <span>{t('dashboard.upcoming_sessions')}</span>
             </h2>
@@ -441,26 +453,24 @@ function PupilDashboard({
                     ))}
                 </div>
             ) : (
-                <div className="mx-auto flex max-w-md flex-col items-center space-y-5 px-4 py-8 text-center">
-                    <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-[#d0e4ff] text-4xl shadow-inner dark:bg-white/10">
-                        🎙️
-                        <div className="absolute -right-1 -bottom-1 flex h-8 w-8 animate-bounce items-center justify-center rounded-full bg-amber-400 text-sm shadow-sm">
-                            ✨
+                <div className="flex flex-col gap-3 rounded-2xl border border-[#E6E9F2]/80 bg-[#FAFBFD] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4 dark:border-white/10 dark:bg-[#070e24]">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#d0e4ff] text-xl shadow-inner dark:bg-white/10">
+                            🎙️
                         </div>
-                    </div>
-
-                    <div className="space-y-2">
-                        <h3 className="text-xl font-bold text-[#1b1b1f] dark:text-white">
-                            {t('dashboard.no_upcoming')}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-[#45464f] dark:text-slate-400">
-                            {t('dashboard.no_upcoming_sub')}
-                        </p>
+                        <div className="min-w-0 space-y-0.5">
+                            <h3 className="text-sm font-bold text-[#1b1b1f] sm:text-base dark:text-white">
+                                {t('dashboard.no_upcoming')}
+                            </h3>
+                            <p className="line-clamp-2 text-xs leading-snug text-[#45464f] dark:text-slate-400">
+                                {t('dashboard.no_upcoming_sub')}
+                            </p>
+                        </div>
                     </div>
 
                     <Link
                         href="/pupil/teachers"
-                        className="block rounded-full bg-[#061445] px-6 py-3 text-center font-bold text-white shadow-md shadow-[#061445]/10 transition-all duration-150 hover:scale-[1.01] hover:bg-[#061445]/90 active:scale-[0.99] dark:bg-brand-yellow dark:text-[#061445] dark:hover:bg-brand-yellow/90"
+                        className="shrink-0 rounded-full bg-[#061445] px-5 py-2 text-center text-xs font-bold text-white shadow-sm shadow-[#061445]/10 transition-all duration-150 hover:scale-[1.01] hover:bg-[#061445]/90 active:scale-[0.99] sm:text-sm dark:bg-brand-yellow dark:text-[#061445] dark:hover:bg-brand-yellow/90"
                     >
                         {t('dashboard.book_now')}
                     </Link>
@@ -657,106 +667,196 @@ function PupilDashboard({
 
             {/* Active Packs & Upcoming Sessions Sections */}
             {(() => {
-                const activePacksSection = activePackages && activePackages.length > 0 ? (
-                    <div className="shadow-ambient rounded-3xl bg-white p-6 md:p-8 dark:border dark:border-white/10 dark:bg-card">
-                        <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                            <div>
-                                <h2 className="flex items-center space-x-2 text-lg font-bold tracking-tight text-[#1b1b1f] dark:text-white">
-                                    <span className="inline-block h-5 w-2.5 rounded-sm bg-emerald-600"></span>
-                                    <span>{t('packages.active_packs_title') || 'Active Conversation Packs'}</span>
-                                </h2>
-                                <p className="mt-1 text-xs text-[#6B7394] dark:text-slate-400">
-                                    {t('packages.total_available_balance') || 'Total Available Balance'}:{' '}
-                                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                                        {formatDuration(
-                                            activePackages.reduce((acc: number, p: any) => acc + (p.remaining_minutes || 0), 0),
-                                            locale
-                                        )}
-                                    </span>
-                                </p>
-                            </div>
-                            <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                <Package className="h-3.5 w-3.5" />
-                                {activePackages.length === 1
-                                    ? t('packages.hour_remaining_across_packs', {
-                                          hours: formatDuration(activePackages[0].remaining_minutes, locale),
-                                          count: 1,
-                                      }) || `${formatDuration(activePackages[0].remaining_minutes, locale)} left`
-                                    : `${activePackages.length} active packs`}
-                            </span>
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {activePackages.map((pack: any) => {
-                                const teacher = pack.teacher;
-                                const teacherName = teacher?.full_name || 'Teacher';
-                                const packHoursTotal = Math.round((pack.total_minutes || 0) / 60);
-                                const packHoursLeft = formatDuration(pack.remaining_minutes, locale);
-                                const percentLeft = pack.total_minutes > 0
-                                    ? Math.min(100, Math.max(0, Math.round((pack.remaining_minutes / pack.total_minutes) * 100)))
-                                    : 0;
-
-                                return (
-                                    <div
-                                        key={pack.id}
-                                        className="flex flex-col justify-between rounded-2xl border border-emerald-100 bg-[#FAFBFD] p-4 transition-all hover:border-emerald-300 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-[#070e24] dark:hover:border-emerald-500/30 dark:hover:bg-[#0a1638]"
-                                    >
-                                        <div>
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl bg-emerald-100 text-emerald-700 font-bold dark:bg-emerald-950 dark:text-emerald-300">
-                                                    {teacher?.avatar ? (
-                                                        <img
-                                                            src={teacher.avatar}
-                                                            alt={teacherName}
-                                                            className="h-full w-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        teacherName.charAt(0)
-                                                    )}
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <h4 className="truncate text-sm font-bold text-[#1E2A5A] dark:text-white">
-                                                        {teacherName}
-                                                    </h4>
-                                                    <p className="truncate text-xs font-medium text-[#6B7394] dark:text-slate-400">
-                                                        {pack.package_title}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="mt-4 space-y-1.5">
-                                                <div className="flex items-center justify-between text-xs">
-                                                    <span className="font-semibold text-emerald-900 dark:text-emerald-300">
-                                                        {packHoursLeft} left
-                                                    </span>
-                                                    <span className="text-[11px] text-[#6B7394] dark:text-slate-400">
-                                                        of {packHoursTotal}h total
-                                                    </span>
-                                                </div>
-                                                <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950">
-                                                    <div
-                                                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                                                        style={{ width: `${percentLeft}%` }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="mt-4 pt-3 border-t border-emerald-50 dark:border-white/10">
-                                            <Link
-                                                href={`/pupil/teachers/${pack.teacher_id}`}
-                                                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-98"
-                                            >
-                                                <span>{t('packages.book_with_teacher', { name: teacherName }) || `Book with ${teacherName}`}</span>
-                                                <ChevronRight className="h-3.5 w-3.5" />
-                                            </Link>
-                                        </div>
+                const totalRemainingMinutes = activePackages.reduce(
+                    (acc: number, p: any) => acc + (p.remaining_minutes || 0),
+                    0,
+                );
+                const activePacksSection =
+                    activePackages && activePackages.length > 0 ? (
+                        <div className="shadow-ambient overflow-hidden rounded-2xl bg-white sm:rounded-3xl dark:border dark:border-white/10 dark:bg-card">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setPacksExpanded((prev) => !prev)
+                                }
+                                aria-expanded={packsExpanded}
+                                className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-emerald-50/40 sm:px-6 sm:py-5 dark:hover:bg-white/[0.03]"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <h2 className="flex items-center space-x-2 text-base font-bold tracking-tight text-[#1b1b1f] sm:text-lg dark:text-white">
+                                        <span className="inline-block h-5 w-2.5 shrink-0 rounded-sm bg-emerald-600"></span>
+                                        <span>
+                                            {t('packages.active_packs_title') ||
+                                                'Active Conversation Packs'}
+                                        </span>
+                                    </h2>
+                                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                        <p className="text-xs text-[#6B7394] dark:text-slate-400">
+                                            {t('packages.total_available_balance') ||
+                                                'Total Available Balance'}
+                                            :{' '}
+                                            <span className="font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                                                {formatDuration(
+                                                    totalRemainingMinutes,
+                                                    locale,
+                                                )}
+                                            </span>
+                                        </p>
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 tabular-nums sm:hidden dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                            <Package className="h-3 w-3" />
+                                            {t('packages.active_packs_count', {
+                                                count: activePackages.length,
+                                            }) ||
+                                                `${activePackages.length} active packs`}
+                                        </span>
                                     </div>
-                                );
-                            })}
+                                </div>
+
+                                <div className="flex shrink-0 items-center gap-2">
+                                    <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 tabular-nums sm:inline-flex dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        <Package className="h-3.5 w-3.5" />
+                                        {t('packages.active_packs_count', {
+                                            count: activePackages.length,
+                                        }) ||
+                                            `${activePackages.length} active packs`}
+                                    </span>
+                                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200/80 bg-emerald-50/70 text-emerald-700 transition-colors dark:border-emerald-500/30 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                        <ChevronDown
+                                            className={`h-4 w-4 transition-transform duration-200 ${
+                                                packsExpanded
+                                                    ? 'rotate-180'
+                                                    : ''
+                                            }`}
+                                        />
+                                    </span>
+                                </div>
+                            </button>
+
+                            {packsExpanded && (
+                                <div className="max-h-[420px] overflow-y-auto border-t border-emerald-100/80 p-4 sm:px-6 sm:pb-6 dark:border-white/10">
+                                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                        {activePackages.map((pack: any) => {
+                                            const teacher = pack.teacher;
+                                            const teacherName =
+                                                teacher?.full_name || 'Teacher';
+                                            const packHoursTotal = Math.round(
+                                                (pack.total_minutes || 0) / 60,
+                                            );
+                                            const packHoursLeft =
+                                                formatDuration(
+                                                    pack.remaining_minutes,
+                                                    locale,
+                                                );
+                                            const percentLeft =
+                                                pack.total_minutes > 0
+                                                    ? Math.min(
+                                                          100,
+                                                          Math.max(
+                                                              0,
+                                                              Math.round(
+                                                                  (pack.remaining_minutes /
+                                                                      pack.total_minutes) *
+                                                                      100,
+                                                              ),
+                                                          ),
+                                                      )
+                                                    : 0;
+
+                                            return (
+                                                <div
+                                                    key={pack.id}
+                                                    className="flex flex-col justify-between rounded-2xl border border-emerald-100 bg-[#FAFBFD] p-3.5 transition-all hover:border-emerald-300 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-[#070e24] dark:hover:border-emerald-500/30 dark:hover:bg-[#0a1638]"
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center gap-2.5">
+                                                            <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                                                                {teacher?.avatar ? (
+                                                                    <img
+                                                                        src={
+                                                                            teacher.avatar
+                                                                        }
+                                                                        alt={
+                                                                            teacherName
+                                                                        }
+                                                                        className="h-full w-full object-cover"
+                                                                    />
+                                                                ) : (
+                                                                    teacherName.charAt(
+                                                                        0,
+                                                                    )
+                                                                )}
+                                                            </div>
+                                                            <div className="min-w-0 flex-1">
+                                                                <h4 className="truncate text-sm font-bold text-[#1E2A5A] dark:text-white">
+                                                                    {
+                                                                        teacherName
+                                                                    }
+                                                                </h4>
+                                                                <p className="truncate text-xs font-medium text-[#6B7394] dark:text-slate-400">
+                                                                    {
+                                                                        pack.package_title
+                                                                    }
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="mt-3 space-y-1.5">
+                                                            <div className="flex items-center justify-between text-xs tabular-nums">
+                                                                <span className="font-semibold text-emerald-900 dark:text-emerald-300">
+                                                                    {t(
+                                                                        'packages.pack_left',
+                                                                        {
+                                                                            time: packHoursLeft,
+                                                                        },
+                                                                    ) ||
+                                                                        `${packHoursLeft} left`}
+                                                                </span>
+                                                                <span className="text-[11px] text-[#6B7394] dark:text-slate-400">
+                                                                    {t(
+                                                                        'packages.pack_of_total',
+                                                                        {
+                                                                            hours: packHoursTotal,
+                                                                        },
+                                                                    ) ||
+                                                                        `of ${packHoursTotal}h total`}
+                                                                </span>
+                                                            </div>
+                                                            <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-950">
+                                                                <div
+                                                                    className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                                                                    style={{
+                                                                        width: `${percentLeft}%`,
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="mt-3 border-t border-emerald-50 pt-2.5 dark:border-white/10">
+                                                        <Link
+                                                            href={`/pupil/teachers/${pack.teacher_id}`}
+                                                            className="flex w-full items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-[0.98]"
+                                                        >
+                                                            <span className="truncate">
+                                                                {t(
+                                                                    'packages.book_with_teacher',
+                                                                    {
+                                                                        name: teacherName,
+                                                                    },
+                                                                ) ||
+                                                                    `Book with ${teacherName}`}
+                                                            </span>
+                                                            <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                                                        </Link>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                    </div>
-                ) : null;
+                    ) : null;
 
                 return (
                     <>
