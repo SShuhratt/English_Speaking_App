@@ -1,0 +1,2419 @@
+[
+  {
+    "id": "free_talk",
+    "part": "general",
+    "category": "general",
+    "category_key": "topics.cat_general",
+    "title_key": "topics.free_talk_title",
+    "default_title": "Free Talk & Casual Conversation",
+    "prompt_key": "topics.free_talk_prompt",
+    "default_prompt": "Speak freely about your day, personal interests, or any topic of mutual curiosity.",
+    "bullets_keys": [
+      "topics.free_talk_b1",
+      "topics.free_talk_b2",
+      "topics.free_talk_b3"
+    ],
+    "default_bullets": [
+      "Break the ice with a warm introduction",
+      "Ask open-ended follow-up questions",
+      "Share a real personal story or opinion"
+    ],
+    "tips": [
+      "Keep the conversation balanced — ask your partner a follow-up question after every 2–3 sentences.",
+      "Use natural fillers like 'Actually...', 'To be honest...', or 'That reminds me...' instead of pausing silently."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "catch up on",
+        "meaning": "talk about recent events in your life"
+      },
+      {
+        "phrase": "hit it off",
+        "meaning": "immediately get along well with someone"
+      },
+      {
+        "phrase": "wind down",
+        "meaning": "relax after a busy day"
+      },
+      {
+        "phrase": "on the same wavelength",
+        "meaning": "share similar thoughts or understanding"
+      }
+    ],
+    "questions": [
+      {
+        "q": "What has been the highlight of your week so far?",
+        "hints": [
+          "Mention one specific event (work, study, or hanging out with friends).",
+          "Explain how it made you feel and why it stood out."
+        ],
+        "sample_answer": "Honestly, the highlight of my week was finally finishing a tough project I had been putting off for days. Once I submitted it, I met up with a couple of close friends for coffee to wind down, which felt really rewarding."
+      },
+      {
+        "q": "What is something new you would love to try this year?",
+        "hints": [
+          "Pick a realistic skill, hobby, or travel destination.",
+          "Say what inspired you to try it."
+        ],
+        "sample_answer": "I have been meaning to take up swimming regularly. I spend most of my day sitting in front of a screen, so I think it would be a brilliant way to stay fit and clear my head at the same time."
+      },
+      {
+        "q": "If you could spend a free weekend anywhere without worrying about cost, where would you go?",
+        "hints": [
+          "Choose either a relaxing nature spot or a vibrant city.",
+          "Describe one activity you would do there."
+        ],
+        "sample_answer": "I would probably head straight to the mountains with a few friends, rent a cozy cabin, and spend the weekend hiking and cooking outdoors with no phone notifications at all."
+      },
+      {
+        "q": "What kind of conversations do you enjoy most when meeting someone new?",
+        "hints": [
+          "Contrast small talk with deeper topics like travel, books, or ambitions."
+        ],
+        "sample_answer": "I love moving past basic small talk and hearing about what people are genuinely passionate about — whether it is a book they recently read, a skill they are learning, or a place they dream of visiting."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_hometown",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "topics.p1_hometown_title",
+    "default_title": "Hometown & Living Area",
+    "prompt_key": "topics.p1_hometown_prompt",
+    "default_prompt": "Answer short, natural Part 1 questions about where you live, what you like about it, and how it has changed.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Give a direct answer + reason + concrete local detail",
+      "Contrast past and present with 'used to' and present perfect"
+    ],
+    "tips": [
+      "In Part 1, avoid one-word answers: aim for 3–4 natural sentences with one specific detail.",
+      "Use vivid location adjectives: bustling, leafy, well-connected, close-knit."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "bustling metropolis",
+        "meaning": "a lively, busy major city"
+      },
+      {
+        "phrase": "a stone's throw away",
+        "meaning": "very close by"
+      },
+      {
+        "phrase": "close-knit community",
+        "meaning": "neighbors who know and support each other"
+      },
+      {
+        "phrase": "undergo rapid development",
+        "meaning": "grow and modernize very quickly"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Where is your hometown, and what do you like most about it?",
+        "hints": [
+          "Name your city/town and where it is located.",
+          "Highlight 1–2 standout features (food, hospitality, parks, or culture)."
+        ],
+        "sample_answer": "I come from Tashkent, the capital of Uzbekistan. What I love most about it is the blend of modern cafés and peaceful tree-lined parks — plus, the people are genuinely warm and welcoming, so it always feels like home."
+      },
+      {
+        "q": "Has your hometown changed much over the past few years?",
+        "hints": [
+          "Compare what it looked like 5–10 years ago vs. today.",
+          "Mention infrastructure, transport, or new buildings."
+        ],
+        "sample_answer": "It has undergone rapid development recently. When I was a child, my neighborhood was mostly quiet residential streets, whereas now there are new metro stations, shopping centers, and co-working spaces just a stone's throw away."
+      },
+      {
+        "q": "Is your neighborhood a good place for young people to live?",
+        "hints": [
+          "Mention cafés, gyms, study spots, transport, or safety."
+        ],
+        "sample_answer": "Definitely, because it is really well-connected by public transport and packed with affordable cafés where students can study together. The only downside is the evening rush-hour traffic."
+      },
+      {
+        "q": "Do you think you will continue living there in the future?",
+        "hints": [
+          "Use balanced phrasing: 'For the foreseeable future...' or 'I wouldn't rule out...'"
+        ],
+        "sample_answer": "For the foreseeable future, yes, because my family and closest friends are all here. That said, I wouldn't rule out spending a couple of years abroad to gain international work experience before eventually settling back home."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_work_study",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "topics.p1_work_study_title",
+    "default_title": "Work, Study & Daily Routine",
+    "prompt_key": "topics.p1_work_study_prompt",
+    "default_prompt": "Discuss your current studies or job, your favorite part of the day, and how you stay organized.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Explain why you chose your major or profession",
+      "Describe your most productive time of day"
+    ],
+    "tips": [
+      "Use natural collocations like 'heavy workload', 'early bird', 'night owl', and 'meet tight deadlines'.",
+      "Vary grammar with conditionals: 'If I could change one thing, I would...'"
+    ],
+    "vocabulary": [
+      {
+        "phrase": "juggle multiple tasks",
+        "meaning": "manage several responsibilities at once"
+      },
+      {
+        "phrase": "early bird / night owl",
+        "meaning": "morning person / late-night person"
+      },
+      {
+        "phrase": "steep learning curve",
+        "meaning": "something challenging to learn quickly at first"
+      },
+      {
+        "phrase": "meet tight deadlines",
+        "meaning": "finish work on time under pressure"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Do you work or are you a student?",
+        "hints": [
+          "State your field or major clearly.",
+          "Add one detail about what you enjoy or find challenging."
+        ],
+        "sample_answer": "I'm currently a university student majoring in economics and IT management. It can be a steep learning curve when exam season hits, but I genuinely enjoy how practical the subjects are."
+      },
+      {
+        "q": "Why did you choose that particular subject or career path?",
+        "hints": [
+          "Mention personal interest, long-term career prospects, or someone who inspired you."
+        ],
+        "sample_answer": "I've always been fascinated by how technology shapes modern businesses, so combining IT with management felt like the ideal fit. It also opens doors to plenty of international career opportunities."
+      },
+      {
+        "q": "What part of the day are you most productive?",
+        "hints": [
+          "Mention whether you are an early bird or a night owl.",
+          "Explain why that time works best for you."
+        ],
+        "sample_answer": "I'm definitely more of an early bird. My mind feels freshest right after breakfast, and there are fewer distractions, so I always try to tackle my hardest tasks before noon."
+      },
+      {
+        "q": "Is there anything you would like to change about your daily routine?",
+        "hints": [
+          "Pick one realistic habit (sleep, exercise, screen time).",
+          "Explain the expected benefit."
+        ],
+        "sample_answer": "If I could change one thing, I'd cut down on scrolling through my phone late at night. Getting an extra hour of proper sleep would make a huge difference to my focus the next morning."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_food",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "topics.p1_food_title",
+    "default_title": "Food, Cooking & Eating Out",
+    "prompt_key": "topics.p1_food_prompt",
+    "default_prompt": "Talk about your favorite dishes, whether you prefer home-cooked meals or restaurants, and trying new cuisines.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Describe flavors and textures instead of just 'delicious'",
+      "Contrast home-cooked comfort food with dining out"
+    ],
+    "tips": [
+      "Replace 'tasty/good' with richer adjectives: savory, aromatic, mouth-watering, hearty."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "mouth-watering",
+        "meaning": "looking or smelling extremely delicious"
+      },
+      {
+        "phrase": "home-cooked meal",
+        "meaning": "food freshly prepared at home"
+      },
+      {
+        "phrase": "have a sweet tooth",
+        "meaning": "love eating sweet desserts"
+      },
+      {
+        "phrase": "easy on the wallet",
+        "meaning": "affordable / not expensive"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Do you prefer eating at home or going out to restaurants?",
+        "hints": [
+          "Compare cost, healthiness, and convenience.",
+          "Mention special occasions when you like dining out."
+        ],
+        "sample_answer": "Most days I prefer a hearty home-cooked meal because it's healthier and much easier on the wallet. However, on weekends I love dining out with friends to try new dishes without worrying about the washing-up."
+      },
+      {
+        "q": "Do you enjoy cooking?",
+        "hints": [
+          "Be honest — you can say you only know a few signature dishes.",
+          "Name one dish you can cook well."
+        ],
+        "sample_answer": "I wouldn't call myself a master chef, but I do enjoy cooking when I'm not in a rush. Making a quick pasta or traditional plov with my family is actually quite relaxing."
+      },
+      {
+        "q": "Are you open to trying unfamiliar foreign cuisines?",
+        "hints": [
+          "Give an example of a foreign dish you tried or want to try."
+        ],
+        "sample_answer": "Absolutely — I love experimenting with different flavors. Last month I tried Korean bibimbap for the first time, and the mix of spicy sauce and crispy vegetables completely won me over."
+      },
+      {
+        "q": "What kinds of snacks or desserts do you usually like?",
+        "hints": [
+          "Mention whether you have a sweet tooth or prefer savory snacks."
+        ],
+        "sample_answer": "I definitely have a bit of a sweet tooth, so I'm a sucker for dark chocolate or honey cake with green tea, though during busy study sessions I try to stick to nuts and fruit."
+      }
+    ]
+  },
+  {
+    "id": "hobbies_lifestyle",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "topics.hobbies_title",
+    "default_title": "Hobbies & Free Time",
+    "prompt_key": "topics.hobbies_prompt",
+    "default_prompt": "Talk about what you do to relax, how your hobbies changed since childhood, and balancing free time.",
+    "bullets_keys": [
+      "topics.hobbies_b1",
+      "topics.hobbies_b2",
+      "topics.hobbies_b3"
+    ],
+    "default_bullets": [
+      "Connect hobbies to mental clarity or stress relief",
+      "Compare childhood hobbies with current ones"
+    ],
+    "tips": [
+      "Avoid just listing hobbies — explain HOW a hobby makes you feel."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "recharge my batteries",
+        "meaning": "rest and regain energy"
+      },
+      {
+        "phrase": "stick to a routine",
+        "meaning": "follow a habit consistently"
+      },
+      {
+        "phrase": "work-life balance",
+        "meaning": "healthy division between work/study and personal time"
+      },
+      {
+        "phrase": "take up a hobby",
+        "meaning": "start doing a new leisure activity"
+      }
+    ],
+    "questions": [
+      {
+        "q": "What do you like to do in your free time to relax?",
+        "hints": [
+          "Name 1–2 specific hobbies (walking, reading, sports, music).",
+          "Explain how they help you recharge."
+        ],
+        "sample_answer": "Whenever I get a free evening, I love going for a brisk walk in the park while listening to English podcasts. It helps me recharge my batteries after a long day and keeps my listening skills sharp at the same time."
+      },
+      {
+        "q": "Did you have different hobbies when you were a child?",
+        "hints": [
+          "Use 'used to' to contrast childhood play with adult hobbies."
+        ],
+        "sample_answer": "Definitely. As a kid I used to spend hours drawing cartoons and playing football outside until dark, whereas nowadays my hobbies are much calmer and mostly centered around reading and fitness."
+      },
+      {
+        "q": "Do you prefer spending free time alone or with other people?",
+        "hints": [
+          "Give a nuanced 'it depends' answer based on your mood/week."
+        ],
+        "sample_answer": "It really depends on how hectic my week has been. After a socially exhausting week, I crave quiet alone time, but on weekends I love catching up with friends over dinner."
+      },
+      {
+        "q": "Do you think people have enough free time nowadays?",
+        "hints": [
+          "Mention fast-paced modern lifestyles and digital distractions."
+        ],
+        "sample_answer": "Not really — even when people finish work or classes, many of us spend our spare hours glued to our phones, which doesn't feel truly restful. Protecting offline time is essential for a healthy work-life balance."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_weather",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Weather & Seasons",
+    "prompt_key": "",
+    "default_prompt": "Talk about your favorite season, the climate in your country, and how weather affects your mood and plans.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Use expressive weather collocations (scorching heat, crisp breeze)",
+      "Explain how weather changes your daily habits"
+    ],
+    "tips": [
+      "Avoid overusing 'hot' and 'cold' — use 'scorching', 'mild', 'chilly', 'crisp', 'sweltering'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "scorching heat",
+        "meaning": "extremely hot summer weather"
+      },
+      {
+        "phrase": "crisp autumn air",
+        "meaning": "cool, fresh, pleasant autumn air"
+      },
+      {
+        "phrase": "under the weather",
+        "meaning": "feeling slightly unwell or low-energy"
+      },
+      {
+        "phrase": "brighten up my mood",
+        "meaning": "make me feel noticeably happier"
+      }
+    ],
+    "questions": [
+      {
+        "q": "What kind of weather do you like best?",
+        "hints": [
+          "Pick mild spring or crisp autumn weather and explain why."
+        ],
+        "sample_answer": "I'm a huge fan of mild spring weather when it's around 20 degrees with a gentle breeze. It's comfortable enough to walk everywhere without sweating in scorching heat or layering up in heavy coats."
+      },
+      {
+        "q": "What is the weather usually like in your hometown?",
+        "hints": [
+          "Mention sharp contrast between hot summers and chilly winters."
+        ],
+        "sample_answer": "We experience all four distinct seasons. Summers can get pretty scorching, often hitting 40 degrees, while winters are fairly short and chilly with occasional snowfall."
+      },
+      {
+        "q": "Does the weather affect your mood or productivity?",
+        "hints": [
+          "Compare sunny mornings vs. gloomy rainy days."
+        ],
+        "sample_answer": "Surprisingly, yes. Clear blue skies instantly brighten up my mood and make me feel more energetic, whereas several grey, rainy days in a row tend to make me feel a bit sluggish."
+      },
+      {
+        "q": "Do you check the weather forecast every day?",
+        "hints": [
+          "Explain when you check it (before commuting, trips, or changing seasons)."
+        ],
+        "sample_answer": "Usually only during spring and autumn when the temperature can swing dramatically from morning to evening. In mid-summer, you already know it's going to be sunny without checking an app!"
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_music",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Music & Concerts",
+    "prompt_key": "",
+    "default_prompt": "Discuss the genres you listen to, when you listen to music, and whether you enjoy live concerts.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Name specific genres and moods",
+      "Compare recorded music with live performances"
+    ],
+    "tips": [
+      "Use vivid music phrases: 'catchy melody', 'upbeat tracks', 'mellow acoustic', 'electric atmosphere'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "upbeat tracks",
+        "meaning": "energetic, lively songs"
+      },
+      {
+        "phrase": "put me in the zone",
+        "meaning": "help me focus deeply"
+      },
+      {
+        "phrase": "electric atmosphere",
+        "meaning": "thrilling, high-energy crowd vibe"
+      },
+      {
+        "phrase": "broaden my musical taste",
+        "meaning": "explore new styles of music"
+      }
+    ],
+    "questions": [
+      {
+        "q": "What kind of music do you usually listen to?",
+        "hints": [
+          "Mention 1–2 genres depending on activity (studying vs. commuting)."
+        ],
+        "sample_answer": "My playlist is quite eclectic. When I'm studying, I put on mellow lo-fi or instrumental tracks to get in the zone, while at the gym I prefer upbeat pop and indie rock to keep my energy high."
+      },
+      {
+        "q": "When and where do you mostly listen to music?",
+        "hints": [
+          "Mention commuting, exercising, or doing chores."
+        ],
+        "sample_answer": "Mostly while commuting on the metro or walking to class. Popping in my earphones turns an otherwise boring 30-minute ride into the most relaxing part of my morning."
+      },
+      {
+        "q": "Have you ever been to a live concert?",
+        "hints": [
+          "Describe the energy of the crowd or say which artist you'd love to see live."
+        ],
+        "sample_answer": "Yes, I went to an outdoor live concert last summer, and the electric atmosphere was unforgettable. Hearing thousands of people sing along to the chorus gives you goosebumps in a way headphones never can."
+      },
+      {
+        "q": "Have you ever learned to play a musical instrument?",
+        "hints": [
+          "Talk about an instrument you played or wish you had learned."
+        ],
+        "sample_answer": "I tried learning the acoustic guitar for a few months in high school, though I didn't stick with it long enough to master barre chords. I'd still love to pick it back up someday."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_reading",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Reading & Books",
+    "prompt_key": "",
+    "default_prompt": "Share your reading habits, preferred genres, and whether you choose paper books or e-books.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Contrast fiction vs. non-fiction",
+      "Compare physical books with digital/audio formats"
+    ],
+    "tips": [
+      "Use book collocations: 'page-turner', 'avid reader', 'get lost in a story', 'broaden my vocabulary'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "page-turner",
+        "meaning": "an exciting book you cannot put down"
+      },
+      {
+        "phrase": "avid reader",
+        "meaning": "someone who reads very frequently and enthusiastically"
+      },
+      {
+        "phrase": "skim through",
+        "meaning": "read quickly to get the main idea"
+      },
+      {
+        "phrase": "tactile experience",
+        "meaning": "physical sensation of holding real paper pages"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Do you enjoy reading books in your spare time?",
+        "hints": [
+          "Mention what kind of books grab your attention."
+        ],
+        "sample_answer": "Yes, I try to read at least 15 pages before bed every night. It's a much healthier way to unwind than staring at a bright phone screen, and it naturally expands my vocabulary."
+      },
+      {
+        "q": "What types of books do you prefer: fiction or non-fiction?",
+        "hints": [
+          "Give a clear preference and name a favorite example or topic."
+        ],
+        "sample_answer": "I lean towards non-fiction — especially biographies and books on psychology — because I love picking up practical insights I can apply to real life, though I still enjoy a good mystery novel on holiday."
+      },
+      {
+        "q": "Do you prefer reading printed books or e-books?",
+        "hints": [
+          "Compare the tactile feel of paper with the portability of e-books."
+        ],
+        "sample_answer": "Nothing beats the tactile experience of turning real paper pages and jotting notes in the margins. That said, e-books are unbeatable when traveling since you can carry an entire library in your pocket."
+      },
+      {
+        "q": "Did you read a lot when you were a child?",
+        "hints": [
+          "Mention fairy tales, adventure stories, or comic books."
+        ],
+        "sample_answer": "I was actually an avid reader as a kid — my parents used to catch me reading adventure stories under the blanket with a flashlight way past my bedtime."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_sports",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Sports & Staying Active",
+    "prompt_key": "",
+    "default_prompt": "Talk about physical activities you enjoy, watching sports, and how you stay fit.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Distinguish playing sports vs. watching sports",
+      "Mention mental health benefits of exercise"
+    ],
+    "tips": [
+      "Use active verbs: 'work out', 'blow off steam', 'stay in shape', 'keep fit'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "blow off steam",
+        "meaning": "release built-up stress through physical activity"
+      },
+      {
+        "phrase": "stay in shape",
+        "meaning": "maintain good physical fitness"
+      },
+      {
+        "phrase": "sedentary lifestyle",
+        "meaning": "a lifestyle with lots of sitting and little movement"
+      },
+      {
+        "phrase": "team spirit",
+        "meaning": "camaraderie and cooperation among teammates"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Do you play any sports or exercise regularly?",
+        "hints": [
+          "Mention gym, jogging, football, or swimming + frequency."
+        ],
+        "sample_answer": "I try to hit the gym or go for a run three times a week. Because I spend hours studying at a desk, working out is the fastest way for me to blow off steam and avoid a sedentary lifestyle."
+      },
+      {
+        "q": "Do you prefer playing sports or watching them on TV?",
+        "hints": [
+          "Explain which is more engaging and why."
+        ],
+        "sample_answer": "I definitely prefer playing over watching, because you actually get the adrenaline rush and health benefits. Still, I never miss major football tournaments when friends gather to watch together."
+      },
+      {
+        "q": "What is the most popular sport in your country?",
+        "hints": [
+          "Mention football, boxing, or wrestling and why people love it."
+        ],
+        "sample_answer": "Football is easily the most widely played sport among young people, while boxing and judo are huge points of national pride whenever our athletes compete at the Olympics."
+      },
+      {
+        "q": "Is there a sport you would like to try in the future?",
+        "hints": [
+          "Pick something interesting like tennis, rock climbing, or skiing."
+        ],
+        "sample_answer": "I'd really love to try tennis. It looks like a fantastic full-body workout that also sharpens your reflexes and strategic thinking."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_shopping",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Shopping & Online Buying",
+    "prompt_key": "",
+    "default_prompt": "Discuss your shopping habits, online vs. in-store shopping, and how you make buying decisions.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Compare convenience of online shopping vs. trying things on in person",
+      "Mention budgeting or reading reviews"
+    ],
+    "tips": [
+      "Use shopping expressions: 'impulse buy', 'hunt for bargains', 'window shopping', 'value for money'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "impulse buy",
+        "meaning": "buying something suddenly without planning"
+      },
+      {
+        "phrase": "value for money",
+        "meaning": "worth the price paid"
+      },
+      {
+        "phrase": "window shopping",
+        "meaning": "looking at items in shops without buying"
+      },
+      {
+        "phrase": "doorstep delivery",
+        "meaning": "having online orders brought straight to your home"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Do you enjoy going shopping?",
+        "hints": [
+          "Say whether you shop with a clear list or enjoy browsing."
+        ],
+        "sample_answer": "I don't mind shopping when I know exactly what I need, but wandering through crowded malls for hours quickly wears me out. I prefer quick, focused trips."
+      },
+      {
+        "q": "Do you prefer shopping online or in physical stores?",
+        "hints": [
+          "Differentiate by product type (electronics/books online vs. clothes/shoes in store)."
+        ],
+        "sample_answer": "For books, gadgets, and everyday essentials, online shopping wins hands down thanks to customer reviews and doorstep delivery. For clothes and shoes, though, I still prefer physical stores so I can check the fabric and fit."
+      },
+      {
+        "q": "Do you usually compare prices before buying something expensive?",
+        "hints": [
+          "Mention checking reviews, specs, and discounts."
+        ],
+        "sample_answer": "Always. Whenever I'm buying electronics or anything pricey, I spend a day or two reading honest user reviews and comparing offers to make sure I'm getting genuine value for money."
+      },
+      {
+        "q": "Have you ever bought something you later regretted?",
+        "hints": [
+          "Share a relatable impulse-buy story briefly."
+        ],
+        "sample_answer": "Yes, a couple of years ago I made an impulse buy on a pair of flashy sneakers that looked amazing online but turned out to be painfully uncomfortable after twenty minutes of walking."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_transport",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Transport & Commuting",
+    "prompt_key": "",
+    "default_prompt": "Talk about how you get around your city, public transport quality, and traffic issues.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Compare metro, buses, taxis, and walking",
+      "Mention rush hour and punctuality"
+    ],
+    "tips": [
+      "Use transport collocations: 'rush hour', 'get stuck in traffic', 'reliable public transit', 'commute'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "rush hour",
+        "meaning": "busiest commuting times of the day"
+      },
+      {
+        "phrase": "get stuck in bumper-to-bumper traffic",
+        "meaning": "be delayed in heavy, slow-moving traffic"
+      },
+      {
+        "phrase": "cost-effective",
+        "meaning": "giving good results for a low price"
+      },
+      {
+        "phrase": "commute",
+        "meaning": "travel regularly between home and work/university"
+      }
+    ],
+    "questions": [
+      {
+        "q": "How do you usually travel around your city?",
+        "hints": [
+          "Mention your primary mode (metro, bus, ride-hailing) and why."
+        ],
+        "sample_answer": "I mostly take the metro because it's punctual, cost-effective, and lets me bypass the rush-hour gridlock. If I'm carrying heavy bags or running late, I'll book a taxi via an app."
+      },
+      {
+        "q": "What is the public transport system like where you live?",
+        "hints": [
+          "Give one strength and one area that could improve."
+        ],
+        "sample_answer": "Overall it has improved tremendously — the metro lines have expanded and buses are much cleaner now. The only drawback is that trains can get quite packed during peak morning hours."
+      },
+      {
+        "q": "Do you prefer traveling by train or by car for long journeys?",
+        "hints": [
+          "Compare legroom, safety, scenery, and flexibility."
+        ],
+        "sample_answer": "For long intercity trips, I much prefer high-speed trains because you can stretch your legs, read, or nap comfortably without worrying about road fatigue."
+      },
+      {
+        "q": "How could traffic congestion be reduced in big cities?",
+        "hints": [
+          "Mention better public transport, bike lanes, or carpooling."
+        ],
+        "sample_answer": "Making public transport faster and more comfortable is the biggest factor — when the metro is genuinely quicker than driving, people naturally leave their cars at home."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_social_media",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Smartphones & Social Media",
+    "prompt_key": "",
+    "default_prompt": "Talk about how you use your smartphone, your favorite apps, and managing screen time.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Balance useful productivity apps with social media distractions"
+    ],
+    "tips": [
+      "Use digital-age vocabulary: 'stay in the loop', 'mindless scrolling', 'digital detox', 'indispensable tool'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "indispensable tool",
+        "meaning": "something so useful you cannot manage without it"
+      },
+      {
+        "phrase": "mindless scrolling",
+        "meaning": "browsing feeds aimlessly without noticing time pass"
+      },
+      {
+        "phrase": "stay in the loop",
+        "meaning": "keep informed about news and friends"
+      },
+      {
+        "phrase": "digital detox",
+        "meaning": "a planned break from screens and social apps"
+      }
+    ],
+    "questions": [
+      {
+        "q": "How much time do you spend on your smartphone each day?",
+        "hints": [
+          "Give an honest estimate and distinguish study/work use from entertainment."
+        ],
+        "sample_answer": "Probably around three to four hours a day, though a big chunk of that is actually productive — messaging classmates, listening to English podcasts, and managing my schedule."
+      },
+      {
+        "q": "Which apps do you use most frequently?",
+        "hints": [
+          "Name 2–3 apps (Telegram, calendar, language learning) and why."
+        ],
+        "sample_answer": "Telegram is easily my most-used app because almost all university announcements, study groups, and daily chats with friends happen there. After that, I rely heavily on YouTube and calendar apps."
+      },
+      {
+        "q": "Do you think people rely too heavily on social media today?",
+        "hints": [
+          "Acknowledge connection benefits, then mention distraction or comparison."
+        ],
+        "sample_answer": "To some extent, yes. While it's brilliant for staying in the loop, it's way too easy to fall into mindless scrolling and lose an entire evening without realizing it."
+      },
+      {
+        "q": "Have you ever tried taking a break from social media?",
+        "hints": [
+          "Describe turning off notifications or taking a weekend digital detox."
+        ],
+        "sample_answer": "Yes, right before my last major exam I muted all non-essential notifications for a week. It felt strange on the first day, but by day three my concentration was noticeably sharper."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p1_friends_family",
+    "part": "part1",
+    "category": "ielts_part1",
+    "category_key": "topics.cat_ielts_part1",
+    "title_key": "",
+    "default_title": "Friends & Family",
+    "prompt_key": "",
+    "default_prompt": "Discuss spending time with family, what makes a great friend, and staying in touch.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Use relationship idioms naturally (get along like a house on fire, through thick and thin)"
+    ],
+    "tips": [
+      "Be warm and personal — specific anecdotes make Part 1 answers sound effortlessly Band 8+."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "through thick and thin",
+        "meaning": "in both good times and difficult times"
+      },
+      {
+        "phrase": "drift apart",
+        "meaning": "gradually become less close over time"
+      },
+      {
+        "phrase": "have a lot in common",
+        "meaning": "share similar interests and values"
+      },
+      {
+        "phrase": "quality time",
+        "meaning": "undivided, meaningful time spent together"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Do you prefer having a small circle of close friends or a large group of acquaintances?",
+        "hints": [
+          "Give a clear preference and explain why trust/depth matters."
+        ],
+        "sample_answer": "I definitely value a small, tight-knit circle of close friends over hundreds of casual acquaintances. Knowing you have three or four people you can genuinely count on through thick and thin means far more to me."
+      },
+      {
+        "q": "What qualities do you look for in a good friend?",
+        "hints": [
+          "Pick 2–3 traits like honesty, loyalty, and a good sense of humor."
+        ],
+        "sample_answer": "Above all, honesty and reliability. I appreciate friends who can make me laugh on a rough day, but also aren't afraid to give me honest advice when I need to hear it."
+      },
+      {
+        "q": "How often do you spend quality time with your family?",
+        "hints": [
+          "Mention family dinners, weekend visits, or phone calls."
+        ],
+        "sample_answer": "Even when everyone is swamped during the week, we make a point of sitting down together for dinner on Sunday evenings. It's a simple tradition, but it keeps us all closely connected."
+      },
+      {
+        "q": "Are you still in touch with friends from your childhood?",
+        "hints": [
+          "Mention 1–2 friends you still meet or message despite busy lives."
+        ],
+        "sample_answer": "Yes, my best friend from primary school and I still catch up every couple of weeks. Even though we chose completely different career paths, we pick up right where we left off every time we meet."
+      }
+    ]
+  },
+  {
+    "id": "ielts_travel",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "topics.travel_title",
+    "default_title": "IELTS Part 2: A Memorable Journey",
+    "prompt_key": "topics.travel_prompt",
+    "default_prompt": "Describe a memorable trip you took. Explain where you went, why you went, and why it left such a strong impression.",
+    "bullets_keys": [
+      "topics.travel_b1",
+      "topics.travel_b2",
+      "topics.travel_b3"
+    ],
+    "default_bullets": [
+      "Destination & mode of transportation",
+      "Who accompanied you and what you explored",
+      "Unforgettable highlights or unexpected surprises"
+    ],
+    "tips": [
+      "Spend 15s setting the scene (when, where, who), 60s telling the story, and 30s reflecting on why it was unforgettable.",
+      "Mix past simple, past continuous, and past perfect for high grammatical range."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "off the beaten track",
+        "meaning": "away from crowded tourist spots"
+      },
+      {
+        "phrase": "breathtaking scenery",
+        "meaning": "stunning natural views"
+      },
+      {
+        "phrase": "soak up the atmosphere",
+        "meaning": "fully enjoy the mood of a place"
+      },
+      {
+        "phrase": "broaden one's horizons",
+        "meaning": "expand your perspective through new experiences"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a memorable journey you took. You should say: where you went, how you traveled there, who you went with, and explain why it was so memorable.",
+        "hints": [
+          "Start with: 'One journey that really stands out in my memory is...'",
+          "Include one sensory detail (mountain air, historic architecture, or local food).",
+          "End with what you learned or why you would return."
+        ],
+        "sample_answer": "One journey that really stands out in my memory is a weekend trip I took to Samarkand with two close friends last spring. We hopped on the high-speed Afrosiyob train early in the morning, which was super comfortable and gave us plenty of time to chat. Once we arrived, we spent hours wandering around Registan Square, soaking up the atmosphere and admiring the intricate blue tiles glowing in the sunset. What made it truly unforgettable was stumbling upon a tiny family-run teahouse off the beaten track, where the owner shared stories about the city's history over green tea and freshly baked bread. That trip reminded me how much travel broadens your horizons, even within your own country."
+      },
+      {
+        "q": "Follow-up 1: Would you like to visit that place again in the future?",
+        "hints": [
+          "Give a clear yes/no and mention a different season or companion."
+        ],
+        "sample_answer": "Without a doubt! I'd love to go back in autumn when the weather is cooler and take my parents along so they can experience that same teahouse."
+      },
+      {
+        "q": "Follow-up 2: Do you prefer planning every detail of a trip or traveling spontaneously?",
+        "hints": [
+          "Balance booking essentials (tickets/hotel) with spontaneous exploration."
+        ],
+        "sample_answer": "I like booking transport and accommodation ahead of time so there's no stress, but leaving my afternoons completely unscheduled so I can discover hidden cafés spontaneously."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_person",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "topics.p2_person_title",
+    "default_title": "IELTS Part 2: A Person Who Inspired You",
+    "prompt_key": "topics.p2_person_prompt",
+    "default_prompt": "Describe a teacher, mentor, or family member who positively influenced your life and explain what you learned from them.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Who this person is and how you met them",
+      "What qualities make them admirable",
+      "A specific moment when they helped you"
+    ],
+    "tips": [
+      "Avoid generic praise ('he is nice') — back up every personality trait with a real mini-story."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "lead by example",
+        "meaning": "inspire others through your own actions"
+      },
+      {
+        "phrase": "unwavering support",
+        "meaning": "constant, reliable encouragement"
+      },
+      {
+        "phrase": "leave a lasting impression",
+        "meaning": "stay in your memory for a long time"
+      },
+      {
+        "phrase": "push me out of my comfort zone",
+        "meaning": "encourage me to try challenging new things"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe someone who has had a strong positive influence on you. You should say: who the person is, how you know them, what qualities they have, and explain how they influenced you.",
+        "hints": [
+          "Choose someone you genuinely know (a mentor, older sibling, or coach).",
+          "Describe a specific moment when they encouraged you."
+        ],
+        "sample_answer": "The person who has inspired me the most is my former English mentor, whom I met during high school. Unlike strict teachers who only focused on memorizing grammar rules, she led by example and made every class feel like a real conversation. I remember feeling terrified before my first speaking presentation, and she stayed after class to practice with me until I felt genuinely confident. Her unwavering support taught me that making mistakes is simply part of progress, and that mindset still helps me tackle new challenges today."
+      },
+      {
+        "q": "Follow-up 1: Are you still in contact with this person today?",
+        "hints": [
+          "Mention how you stay in touch or share milestones with them."
+        ],
+        "sample_answer": "Yes, I still message her every Teachers' Day and update her whenever I hit a big academic milestone — she's always the first to celebrate my progress."
+      },
+      {
+        "q": "Follow-up 2: Do you think role models are more important for children or adults?",
+        "hints": [
+          "Explain why both benefit, though children absorb habits more easily."
+        ],
+        "sample_answer": "They matter at every stage of life, though they are especially crucial for children and teenagers who are still forming their values and confidence."
+      }
+    ]
+  },
+  {
+    "id": "career_challenge",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_career",
+    "title_key": "topics.career_title",
+    "default_title": "IELTS Part 2: Overcoming a Challenge",
+    "prompt_key": "topics.career_prompt",
+    "default_prompt": "Describe a difficult professional or academic problem you faced and the steps you took to resolve it.",
+    "bullets_keys": [
+      "topics.career_b1",
+      "topics.career_b2",
+      "topics.career_b3"
+    ],
+    "default_bullets": [
+      "The initial obstacle",
+      "The concrete steps you took",
+      "The final outcome and lesson learned"
+    ],
+    "tips": [
+      "Use the S.T.A.R. storytelling method: Situation → Task → Action → Result."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "rise to the occasion",
+        "meaning": "perform well under pressure"
+      },
+      {
+        "phrase": "bite-sized daily goals",
+        "meaning": "small, manageable targets"
+      },
+      {
+        "phrase": "pay off in the long run",
+        "meaning": "bring valuable rewards later"
+      },
+      {
+        "phrase": "last-minute cramming",
+        "meaning": "studying frantically right before a deadline"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a difficult challenge you overcame in your studies or work. You should say: what the challenge was, why it was difficult, how you handled it, and what you learned.",
+        "hints": [
+          "Mention a tight deadline, tough exam, or team miscommunication.",
+          "Explain the exact strategy you used to solve it."
+        ],
+        "sample_answer": "A couple of years ago, I had to prepare for both my university finals and an IELTS exam within the exact same month. At first I felt completely overwhelmed because there simply weren't enough hours in the day. Instead of panicking, I broke my syllabus down into bite-sized daily goals and practiced speaking for 20 minutes every evening with a study partner. It took real discipline, but I managed to rise to the occasion and passed both exams — teaching me that steady consistency beats last-minute cramming every time."
+      },
+      {
+        "q": "Follow-up 1: Did anyone help you during that difficult period?",
+        "hints": [
+          "Credit a study partner, mentor, or family member."
+        ],
+        "sample_answer": "Yes, my speaking partner kept me accountable every single evening, and my family made sure I had a quiet space to study without distractions."
+      },
+      {
+        "q": "Follow-up 2: Would you handle a similar situation differently next time?",
+        "hints": [
+          "Mention starting earlier or scheduling rest breaks."
+        ],
+        "sample_answer": "Definitely — I'd start planning at least two months in advance and build in short rest days so I don't risk burning out."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_book_movie",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: A Book or Movie You Loved",
+    "prompt_key": "",
+    "default_prompt": "Describe a book or film that left a strong impression on you, what it was about, and why you would recommend it.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Brief plot summary without spoiling everything",
+      "Why the message or characters resonated with you"
+    ],
+    "tips": [
+      "Spend only 20 seconds summarizing the plot — spend the rest explaining WHY it affected you."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "thought-provoking",
+        "meaning": "making you think deeply about an issue"
+      },
+      {
+        "phrase": "gripping storyline",
+        "meaning": "a plot so exciting you stay hooked"
+      },
+      {
+        "phrase": "struck a chord with me",
+        "meaning": "felt deeply relatable and meaningful"
+      },
+      {
+        "phrase": "well-crafted characters",
+        "meaning": "realistic, believable characters"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a book or movie that made a strong impression on you. You should say: what it was called, when you read or watched it, what it was about, and explain why it impressed you.",
+        "hints": [
+          "Pick a story you know well (e.g., Atomic Habits, The Pursuit of Happyness, Interstellar).",
+          "Focus on its core theme and emotional impact."
+        ],
+        "sample_answer": "One book that genuinely changed how I approach my daily habits is 'Atomic Habits' by James Clear, which I read last winter on a friend's recommendation. Rather than preaching dramatic overnight transformations, the book explains how tiny 1% daily improvements compound into remarkable results over time. What really struck a chord with me were the practical examples of how our environment shapes our willpower — like putting a book on your pillow so you automatically read before sleep. It was both thought-provoking and immediately actionable, and I've recommended it to almost everyone in my study group."
+      },
+      {
+        "q": "Follow-up 1: Do you enjoy re-reading books or re-watching movies?",
+        "hints": [
+          "Explain how you notice new details the second time around."
+        ],
+        "sample_answer": "Only my absolute favorites. Whenever I revisit a great book a year later, I always pick up on subtle lessons I completely missed the first time."
+      },
+      {
+        "q": "Follow-up 2: Do you think movies are ever better than the books they are based on?",
+        "hints": [
+          "Compare visual immersion with the deeper inner thoughts in books."
+        ],
+        "sample_answer": "In most cases books win because they let you inside the characters' minds, though occasionally a film's soundtrack and cinematography elevate a story to a whole new level."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_skill",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: A Useful Skill You Learned",
+    "prompt_key": "",
+    "default_prompt": "Describe a practical skill you learned outside school (e.g., public speaking, coding, driving, or cooking) and how it helps you.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "How you learned it and who taught you",
+      "Challenges you faced early on",
+      "How you use it today"
+    ],
+    "tips": [
+      "Show progression: 'At first I struggled with...', 'After a few weeks of practice...', 'Now it feels like second nature.'"
+    ],
+    "vocabulary": [
+      {
+        "phrase": "second nature",
+        "meaning": "so well practiced it feels automatic"
+      },
+      {
+        "phrase": "trial and error",
+        "meaning": "learning by trying different approaches and fixing mistakes"
+      },
+      {
+        "phrase": "get the hang of it",
+        "meaning": "finally understand how to do something well"
+      },
+      {
+        "phrase": "invaluable asset",
+        "meaning": "an extremely useful skill or quality"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a useful skill you learned. You should say: what the skill is, how and where you learned it, how difficult it was, and explain why it is useful to you.",
+        "hints": [
+          "Choose a genuine skill (touch-typing, English speaking, Excel, video editing, or driving).",
+          "Highlight how practicing regularly helped you get the hang of it."
+        ],
+        "sample_answer": "One of the most useful skills I've taught myself is confident English conversation. Even though I had studied English grammar for years at school, I used to freeze up whenever I had to speak spontaneously. About a year ago, I committed to practicing live 15-minute conversations online every evening. Through plenty of trial and error — and getting over my fear of making small mistakes — I gradually got the hang of thinking directly in English. Today it's an invaluable asset that helps me ace university presentations, connect with international peers, and prepare smoothly for IELTS."
+      },
+      {
+        "q": "Follow-up 1: How long did it take before you felt comfortable using this skill?",
+        "hints": [
+          "Give a realistic timeframe and mention consistent daily practice."
+        ],
+        "sample_answer": "It took roughly two to three months of steady practice before the nervousness faded and speaking started feeling natural."
+      },
+      {
+        "q": "Follow-up 2: Would you like to teach this skill to someone else?",
+        "hints": [
+          "Explain how teaching reinforces your own mastery."
+        ],
+        "sample_answer": "I'd love to — in fact, I already help my younger cousin practice speaking on weekends, and explaining tips to him makes my own English even sharper."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_technology",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: A Piece of Technology You Rely On",
+    "prompt_key": "",
+    "default_prompt": "Describe an electronic device or app you find especially useful in daily life and explain why you couldn't easily do without it.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "What it is and when you got it",
+      "Key features you use daily",
+      "How it saves time or improves productivity"
+    ],
+    "tips": [
+      "Avoid just listing tech specs — explain real-life scenarios where the device saves you time."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "game-changer",
+        "meaning": "something that dramatically improves how you do things"
+      },
+      {
+        "phrase": "user-friendly interface",
+        "meaning": "easy and intuitive to operate"
+      },
+      {
+        "phrase": "streamline my workflow",
+        "meaning": "make my study or work process much smoother"
+      },
+      {
+        "phrase": "worth every penny",
+        "meaning": "completely worth its cost"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a piece of technology you find very useful. You should say: what it is, when you started using it, what you use it for, and explain why it is so important to you.",
+        "hints": [
+          "Pick a laptop, noise-cancelling headphones, tablet, or smartwatch.",
+          "Give 2–3 concrete daily use cases."
+        ],
+        "sample_answer": "A piece of technology that has been an absolute game-changer for me is my pair of wireless noise-cancelling headphones, which I saved up to buy last autumn. Because I often study in busy cafés or commute on the noisy metro, being able to block out background chatter with a single tap immediately puts me in focus mode. I use them every single day for listening to IELTS podcasts, attending online speaking sessions, and reviewing lecture recordings without disturbing anyone around me. They weren't cheap, but considering how much they've streamlined my study routine, they were worth every penny."
+      },
+      {
+        "q": "Follow-up 1: Do you think you could live comfortably without it for a week?",
+        "hints": [
+          "Be realistic — inconvenient, not impossible."
+        ],
+        "sample_answer": "I'd survive, of course, though commuting and concentrating in noisy places would definitely feel much more tiring."
+      },
+      {
+        "q": "Follow-up 2: Do you tend to upgrade your gadgets frequently?",
+        "hints": [
+          "Explain that you only upgrade when performance noticeably drops."
+        ],
+        "sample_answer": "Not really — I prefer buying durable devices and using them for three or four years until the battery or speed genuinely holds me back."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_decision",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: An Important Decision",
+    "prompt_key": "",
+    "default_prompt": "Describe a major decision you made (about studies, career, or lifestyle), who advised you, and how it turned out.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Options you weighed",
+      "Pros and cons you considered",
+      "The long-term impact of your choice"
+    ],
+    "tips": [
+      "Use decision-making idioms: 'weigh up the pros and cons', 'in two minds', 'take the plunge'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "weigh up the pros and cons",
+        "meaning": "carefully compare advantages and disadvantages"
+      },
+      {
+        "phrase": "in two minds",
+        "meaning": "unsure which option to choose"
+      },
+      {
+        "phrase": "take the plunge",
+        "meaning": "commit boldly to a big decision"
+      },
+      {
+        "phrase": "in hindsight",
+        "meaning": "looking back at a past decision with today's knowledge"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe an important decision you made. You should say: what the decision was, when you made it, who helped you decide, and explain why it was important.",
+        "hints": [
+          "Pick choosing your university major, starting IELTS prep seriously, or taking an internship."
+        ],
+        "sample_answer": "One of the biggest decisions I've made was choosing my university major two years ago. For months I was in two minds between studying pure computer science or combining IT with business management. I spent weeks weighing up the pros and cons and talking to older students who were already working in tech startups. Eventually I took the plunge and chose the combined program because I wanted both technical skills and communication abilities. In hindsight, it was one of the smartest choices I've ever made — I genuinely love my courses and feel much clearer about my future career."
+      },
+      {
+        "q": "Follow-up 1: Do you usually ask others for advice before making big decisions?",
+        "hints": [
+          "Explain how gathering outside perspectives helps spot blind spots."
+        ],
+        "sample_answer": "Yes, I always run big choices past my parents or a trusted mentor — even if I make the final call myself, their perspective helps me spot risks I hadn't considered."
+      },
+      {
+        "q": "Follow-up 2: Why do some people struggle to make decisions quickly?",
+        "hints": [
+          "Mention fear of regret or having too many choices (choice overload)."
+        ],
+        "sample_answer": "Usually out of fear of making the wrong choice — especially nowadays when we have endless options and constantly compare our paths with other people online."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_historical_place",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: A Historic Place or Building",
+    "prompt_key": "",
+    "default_prompt": "Describe an ancient monument, historic district, or landmark you visited and explain why it is culturally significant.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Architectural style and atmosphere",
+      "Historical background",
+      "What visitors can experience there"
+    ],
+    "tips": [
+      "Use descriptive architectural vocabulary: 'intricate tilework', 'centuries-old', 'cultural heritage', 'preserved'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "architectural masterpiece",
+        "meaning": "an extraordinarily designed building"
+      },
+      {
+        "phrase": "steeped in history",
+        "meaning": "rich with historical stories and heritage"
+      },
+      {
+        "phrase": "step back in time",
+        "meaning": "feel as if you are visiting a past era"
+      },
+      {
+        "phrase": "cultural heritage",
+        "meaning": "traditions and monuments passed down through generations"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a historic place you have visited. You should say: where it is, what it looks like, what you learned there, and explain why you found it interesting.",
+        "hints": [
+          "Talk about Itchan Kala in Khiva, Registan, Bukhara's old town, or a famous museum."
+        ],
+        "sample_answer": "A historic place that completely captivated me is Bukhara's old town, which I visited with my family last autumn. Walking through its narrow clay-walled lanes and seeing the towering Kalyan Minaret genuinely makes you feel like you've stepped back in time. The entire district is steeped in Silk Road history, and our local guide explained how merchants, scholars, and artisans from across Asia used to gather in those exact courtyards centuries ago. What impressed me most was how alive the place still feels — it's not a sterile museum, but a vibrant living piece of cultural heritage."
+      },
+      {
+        "q": "Follow-up 1: Should governments spend public money preserving old buildings?",
+        "hints": [
+          "Connect preservation to cultural identity and tourism revenue."
+        ],
+        "sample_answer": "Absolutely — once historic architecture is lost, you can never truly replace it, and well-preserved landmarks also attract sustainable tourism that supports local communities."
+      },
+      {
+        "q": "Follow-up 2: How can historic sites be made more engaging for young visitors?",
+        "hints": [
+          "Mention interactive audio guides, AR reconstructions, or storytelling tours."
+        ],
+        "sample_answer": "Adding interactive mobile audio guides or augmented-reality previews showing how the buildings looked centuries ago would bring history to life for younger generations."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_gift",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: A Special Gift You Gave or Received",
+    "prompt_key": "",
+    "default_prompt": "Describe a memorable present you gave someone (or received), the occasion, and why it meant so much.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "The occasion and person",
+      "Why you chose it",
+      "Their emotional reaction"
+    ],
+    "tips": [
+      "Focus on sentimental value rather than price — examiners love heartfelt, specific stories."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "sentimental value",
+        "meaning": "emotional importance beyond money"
+      },
+      {
+        "phrase": "thoughtful gesture",
+        "meaning": "a kind, considerate action"
+      },
+      {
+        "phrase": "light up with joy",
+        "meaning": "suddenly look extremely happy"
+      },
+      {
+        "phrase": "tailored to someone's taste",
+        "meaning": "chosen specifically for what that person loves"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a special gift you gave to someone. You should say: who you gave it to, what the gift was, why you chose it, and how they reacted.",
+        "hints": [
+          "Pick a personalized gift (a handwritten photo album, a book they wanted, or a watch)."
+        ],
+        "sample_answer": "Last year for my mother's birthday, I put together a custom printed photo book capturing our family's favorite moments from the past ten years, complete with little handwritten notes under each picture. I spent several evenings secretly collecting old photos from relatives and arranging them chronologically. Because she always says memories matter more than expensive gadgets, I knew something tailored to her heart would mean the world. When she opened it, her face instantly lit up with joy and she actually teared up — proving that sentimental value beats price tags every time."
+      },
+      {
+        "q": "Follow-up 1: Are you good at choosing gifts for other people?",
+        "hints": [
+          "Mention listening for small clues throughout the year."
+        ],
+        "sample_answer": "I've gotten much better at it — I keep a little note on my phone whenever a friend casually mentions something they'd love to own, so I'm never stuck guessing right before their birthday."
+      },
+      {
+        "q": "Follow-up 2: Is it better to give money or a physical present?",
+        "hints": [
+          "Contrast practicality with thoughtfulness depending on who it's for."
+        ],
+        "sample_answer": "Money is certainly practical for big occasions like weddings, but for close friends and family, a thoughtful physical gift shows you actually took the time to understand them."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_celebration",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: A Memorable Celebration",
+    "prompt_key": "",
+    "default_prompt": "Describe a festival, holiday, or family celebration you really enjoyed and explain what made it special.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Traditional food, music, and decorations",
+      "Who attended",
+      "Favorite memory from the day"
+    ],
+    "tips": [
+      "Use vivid sensory words (aroma, laughter, vibrant colors) to paint a clear picture."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "festive atmosphere",
+        "meaning": "joyful, celebratory mood"
+      },
+      {
+        "phrase": "bring everyone under one roof",
+        "meaning": "gather the whole family together"
+      },
+      {
+        "phrase": "time-honored tradition",
+        "meaning": "a custom respected for generations"
+      },
+      {
+        "phrase": "cherished memory",
+        "meaning": "a memory you hold dear"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a celebration or festival you really enjoyed. You should say: what the celebration was, where it took place, what people did, and explain why you enjoyed it so much.",
+        "hints": [
+          "Describe Navruz, a graduation party, or a family wedding."
+        ],
+        "sample_answer": "One celebration I always look forward to is Navruz, our traditional spring festival in March. Last year our extended family gathered at my grandparents' house, bringing everyone under one roof for the first time in months. The courtyard was filled with the aroma of freshly cooked sumalak and festive plov, while neighbors stopped by with plates of sweets and warm wishes. What made it such a cherished memory was watching three generations laughing, playing music, and celebrating the arrival of spring together — a time-honored tradition that reminds us to slow down and appreciate community."
+      },
+      {
+        "q": "Follow-up 1: Do you prefer big lively celebrations or small intimate gatherings?",
+        "hints": [
+          "Compare festive energy with deeper conversations."
+        ],
+        "sample_answer": "For national festivals like Navruz I love a lively crowd, whereas for birthdays I much prefer a cozy dinner with five or six close friends where you can actually talk."
+      },
+      {
+        "q": "Follow-up 2: Have traditional celebrations changed compared to the past?",
+        "hints": [
+          "Mention social media photos, modern venues, and busier schedules."
+        ],
+        "sample_answer": "Slightly — people celebrate in restaurants more often now instead of cooking everything at home, though the core spirit of hospitality and family unity hasn't changed at all."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_dream_job",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: Your Dream Job or Business Idea",
+    "prompt_key": "",
+    "default_prompt": "Describe an ideal career or business you would love to build in the future and the skills required to succeed.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "What the role or business does",
+      "Skills and qualifications needed",
+      "Why it feels personally fulfilling"
+    ],
+    "tips": [
+      "Use future & conditional structures: 'I envision myself...', 'What appeals to me most is...', 'It would allow me to...'"
+    ],
+    "vocabulary": [
+      {
+        "phrase": "personally fulfilling",
+        "meaning": "deeply satisfying and meaningful"
+      },
+      {
+        "phrase": "make a tangible impact",
+        "meaning": "create real, visible positive change"
+      },
+      {
+        "phrase": "entrepreneurial mindset",
+        "meaning": "creative, proactive business thinking"
+      },
+      {
+        "phrase": "climb the career ladder",
+        "meaning": "advance to higher positions over time"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a job or business you would like to have in the future. You should say: what it is, what skills it requires, why it interests you, and how you plan to achieve it.",
+        "hints": [
+          "Talk about founding an ed-tech startup, working as a product manager, or becoming an international consultant."
+        ],
+        "sample_answer": "My dream is to work as a product manager at an innovative educational technology company — or eventually launch my own platform helping students across Central Asia master global skills. What appeals to me most about this role is that it sits right at the intersection of technology, design, and human psychology. It demands strong analytical thinking, empathy for users, and crystal-clear English communication to collaborate with international teams. To get there, I'm focusing on building real projects during university, sharpening my speaking fluency, and learning from experienced mentors in the industry."
+      },
+      {
+        "q": "Follow-up 1: Which matters more to you in a job: high salary or job satisfaction?",
+        "hints": [
+          "Give a balanced view — fair pay covers stability, satisfaction drives long-term growth."
+        ],
+        "sample_answer": "Both matter, of course, because financial stability gives you peace of mind. Beyond a comfortable baseline, though, job satisfaction and learning opportunities mean much more to me than chasing the highest paycheck."
+      },
+      {
+        "q": "Follow-up 2: Would you rather work for a large multinational company or a small startup?",
+        "hints": [
+          "Compare structured mentorship at big firms vs. fast ownership at startups."
+        ],
+        "sample_answer": "Starting out in a fast-paced startup sounds exciting because you wear many hats and learn rapidly, though working at a global company later would be great for learning large-scale systems."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p2_helped_someone",
+    "part": "part2",
+    "category": "ielts_part2",
+    "category_key": "topics.cat_ielts_part2",
+    "title_key": "",
+    "default_title": "IELTS Part 2: A Time You Helped Someone",
+    "prompt_key": "",
+    "default_prompt": "Describe a situation when you helped a friend, stranger, or family member and how it made both of you feel.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Who needed help and why",
+      "Exactly what you did",
+      "How they reacted and how you felt"
+    ],
+    "tips": [
+      "Keep the story authentic and humble — everyday kindness makes a far better answer than an exaggerated story."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "lend a helping hand",
+        "meaning": "assist someone in need"
+      },
+      {
+        "phrase": "go out of my way",
+        "meaning": "make a special extra effort"
+      },
+      {
+        "phrase": "sense of fulfillment",
+        "meaning": "warm feeling of satisfaction from doing good"
+      },
+      {
+        "phrase": "pay it forward",
+        "meaning": "pass kindness on to someone else"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Cue Card: Describe a time when you helped someone. You should say: who you helped, why they needed help, how you helped them, and explain how you felt afterwards.",
+        "hints": [
+          "Describe helping a lost tourist with directions/translation or tutoring a classmate before an exam."
+        ],
+        "sample_answer": "A couple of months ago, I noticed two foreign tourists looking completely baffled outside a metro station because their translation app wasn't working and they couldn't figure out which line led to Chorsu Bazaar. I went out of my way to walk over, greeted them in English, and helped them buy transit tokens from the kiosk. Since I was heading in the same direction anyway, I rode two stops with them and pointed out the right exit. They were genuinely relieved and thanked me warmly — and walking away, I felt a wonderful sense of fulfillment knowing that a five-minute act of kindness made their trip so much smoother."
+      },
+      {
+        "q": "Follow-up 1: Do you think people in big cities are less willing to help strangers?",
+        "hints": [
+          "Mention being rushed, yet most people still help when asked directly."
+        ],
+        "sample_answer": "People in big cities often look busy because everyone is rushing somewhere, but in my experience, the moment you actually stop and ask politely, most people are surprisingly eager to lend a hand."
+      },
+      {
+        "q": "Follow-up 2: Should children be encouraged to do volunteer work at school?",
+        "hints": [
+          "Connect volunteering to empathy, teamwork, and civic responsibility."
+        ],
+        "sample_answer": "Definitely — simple community projects teach kids empathy and teamwork far better than any textbook lesson ever could."
+      }
+    ]
+  },
+  {
+    "id": "ielts_technology",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "topics.tech_title",
+    "default_title": "IELTS Part 3: AI & The Future of Work",
+    "is_challenge": true,
+    "challenge_bonus_xp": 25,
+    "challenge_badge_key": "topics.challenge_badge",
+    "challenge_badge_default": "Weekly Challenge (+25 XP)",
+    "prompt_key": "topics.tech_prompt",
+    "default_prompt": "How will artificial intelligence and automation change careers and human communication over the next decade?",
+    "bullets_keys": [
+      "topics.tech_b1",
+      "topics.tech_b2",
+      "topics.tech_b3"
+    ],
+    "default_bullets": [
+      "Productivity gains vs. loss of human touch",
+      "Professions most impacted",
+      "Skills future students need"
+    ],
+    "tips": [
+      "In Part 3, speak generally about society ('In many industries...', 'From a broader perspective...') rather than only about yourself.",
+      "Show balanced critical thinking: 'On the one hand... On the other hand...'"
+    ],
+    "vocabulary": [
+      {
+        "phrase": "double-edged sword",
+        "meaning": "something with both major benefits and drawbacks"
+      },
+      {
+        "phrase": "irreplaceable human touch",
+        "meaning": "empathy and nuance machines cannot replicate"
+      },
+      {
+        "phrase": "adaptability and lifelong learning",
+        "meaning": "continuously updating your skills"
+      },
+      {
+        "phrase": "automate repetitive tasks",
+        "meaning": "use technology to handle routine work"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Do you think artificial intelligence will replace more jobs than it creates?",
+        "hints": [
+          "Acknowledge routine jobs at risk (data entry, basic translation).",
+          "Contrast with new roles requiring creativity, empathy, and oversight."
+        ],
+        "sample_answer": "I see AI as a double-edged sword. On the one hand, it will inevitably automate repetitive tasks in fields like bookkeeping and basic customer support. On the other hand, history shows that major technological shifts also create brand-new industries, so people who combine technical fluency with strong communication skills will remain in high demand."
+      },
+      {
+        "q": "Can AI ever replace real human teachers for language learning?",
+        "hints": [
+          "Mention what AI is good at (drills, 24/7 access) vs. real human nuance and accountability."
+        ],
+        "sample_answer": "While AI apps are handy for reviewing vocabulary on the go, I don't believe they can replace real human mentors. Language is fundamentally about human connection — reacting to tone, humor, and subtle body language — and that irreplaceable human touch is what truly builds confidence in real-life conversations."
+      },
+      {
+        "q": "Should governments regulate how companies use artificial intelligence?",
+        "hints": [
+          "Mention data privacy, deepfakes, and fair hiring algorithms."
+        ],
+        "sample_answer": "Yes, sensible regulation is essential to protect citizens' privacy and prevent biased algorithms, though rules need to be balanced carefully so they don't stifle genuine scientific innovation."
+      },
+      {
+        "q": "How should young people prepare for an automated job market?",
+        "hints": [
+          "Focus on adaptability, critical thinking, and learning how to use AI tools effectively."
+        ],
+        "sample_answer": "Rather than competing with machines at memorization, young people should cultivate adaptability, emotional intelligence, and hands-on fluency with AI tools so they can treat technology as a productivity multiplier."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_education",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "topics.p3_education_title",
+    "default_title": "IELTS Part 3: Education & Online Learning",
+    "prompt_key": "topics.p3_education_prompt",
+    "default_prompt": "Compare traditional classrooms with online learning and discuss what skills schools should prioritize today.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Flexibility vs. self-discipline",
+      "Critical thinking vs. rote memorization"
+    ],
+    "tips": [
+      "Use academic hedging: 'It seems likely that...', 'To a large extent...', 'While that may be true...'"
+    ],
+    "vocabulary": [
+      {
+        "phrase": "rote memorization",
+        "meaning": "learning purely by repetition without deep understanding"
+      },
+      {
+        "phrase": "bridge the geographical gap",
+        "meaning": "connect learners regardless of where they live"
+      },
+      {
+        "phrase": "self-directed learning",
+        "meaning": "taking personal initiative to study independently"
+      },
+      {
+        "phrase": "standardized testing",
+        "meaning": "uniform exams given to all students"
+      }
+    ],
+    "questions": [
+      {
+        "q": "What are the main advantages and disadvantages of online learning compared to traditional classrooms?",
+        "hints": [
+          "Advantage: global access to mentors & flexible hours. Disadvantage: self-discipline & screen fatigue."
+        ],
+        "sample_answer": "The biggest strength of online learning is that it bridges the geographical gap — a student in a small town can now learn directly from an experienced mentor anywhere in the world. The main drawback, however, is that it demands far more self-discipline, since distractions at home are only one click away."
+      },
+      {
+        "q": "What skills should schools focus on more in the modern world?",
+        "hints": [
+          "Contrast memorizing facts with critical thinking, financial literacy, and public speaking."
+        ],
+        "sample_answer": "Since factual information is instantly searchable today, schools should move away from rote memorization and focus heavily on critical thinking, financial literacy, and clear spoken communication."
+      },
+      {
+        "q": "Is a university degree still as valuable today as it was twenty years ago?",
+        "hints": [
+          "Distinguish regulated professions (medicine/engineering) from skill-based fields (design/coding)."
+        ],
+        "sample_answer": "For regulated fields like medicine, law, and engineering, a degree remains indispensable. In creative and tech sectors, however, employers increasingly value a strong portfolio and proven problem-solving skills just as much as a diploma."
+      },
+      {
+        "q": "Should university education be free for everyone?",
+        "hints": [
+          "Discuss equal opportunity vs. public funding sustainability."
+        ],
+        "sample_answer": "Ideally, higher education should be heavily subsidized or merit-based so talented students from lower-income families aren't locked out, while still ensuring universities have enough funding to maintain high teaching quality."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_environment",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "topics.p3_env_title",
+    "default_title": "IELTS Part 3: Cities & Environment",
+    "prompt_key": "topics.p3_env_prompt",
+    "default_prompt": "Discuss how rapid urbanization affects air quality, green spaces, and environmental responsibility.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Individual habits vs. government policy",
+      "Public transport and green urban planning"
+    ],
+    "tips": [
+      "Structure Part 3 answers clearly: Point → Explanation → Real-world Example."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "carbon footprint",
+        "meaning": "total greenhouse gases caused by an individual or organization"
+      },
+      {
+        "phrase": "green urban spaces",
+        "meaning": "parks and tree-lined areas inside a city"
+      },
+      {
+        "phrase": "joint effort",
+        "meaning": "cooperation between multiple groups"
+      },
+      {
+        "phrase": "sustainable urban planning",
+        "meaning": "designing cities that protect the environment long-term"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Who should bear greater responsibility for protecting the environment: individuals or governments?",
+        "hints": [
+          "Argue for a joint effort, then explain why government regulation creates scale."
+        ],
+        "sample_answer": "Ultimately it has to be a joint effort, though governments hold the bigger lever. Individuals can reduce their carbon footprint by using public transport and cutting down on plastic, yet lasting change only happens when authorities invest in reliable transit and enforce strict rules on industrial pollution."
+      },
+      {
+        "q": "Why are green parks and trees so important in modern cities?",
+        "hints": [
+          "Mention air purification, lowering summer temperatures, and mental well-being."
+        ],
+        "sample_answer": "Green urban spaces act as the lungs of a city — they filter dust, dramatically cool down streets during scorching summers, and give stressed residents a free place to walk and decompress."
+      },
+      {
+        "q": "How can schools encourage children to care more about nature?",
+        "hints": [
+          "Hands-on tree planting, recycling projects, and outdoor field trips."
+        ],
+        "sample_answer": "Hands-on experiences work far better than lectures. When students plant trees in their schoolyard or run a classroom recycling drive, environmental care turns into a lifelong habit rather than an abstract topic."
+      },
+      {
+        "q": "Do you think economic growth always harms the environment?",
+        "hints": [
+          "Mention renewable energy and green tech showing growth and sustainability can coexist."
+        ],
+        "sample_answer": "Historically that was often the case, yet modern solar energy and electric transport prove that economies can grow while gradually lowering emissions — provided businesses are incentivized to innovate sustainably."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_health",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Health & Modern Lifestyle",
+    "prompt_key": "",
+    "default_prompt": "Examine how modern work culture, fast food, and technology impact physical and mental health.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Preventive healthcare vs. treatment",
+      "Mental health awareness among youth"
+    ],
+    "tips": [
+      "Use health collocations: 'preventive care', 'chronic stress', 'processed food', 'public health campaign'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "preventive healthcare",
+        "meaning": "habits and checkups that stop illness before it starts"
+      },
+      {
+        "phrase": "chronic stress",
+        "meaning": "long-term, ongoing mental pressure"
+      },
+      {
+        "phrase": "ultra-processed food",
+        "meaning": "heavily manufactured food high in sugar/salt"
+      },
+      {
+        "phrase": "mental well-being",
+        "meaning": "emotional and psychological health"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Are people generally healthier today than they were fifty years ago?",
+        "hints": [
+          "Contrast longer life expectancy/better medicine with sedentary jobs and processed food."
+        ],
+        "sample_answer": "It's a mixed picture. Thanks to modern medicine and vaccines, people live significantly longer than fifty years ago, yet sedentary desk jobs and ultra-processed diets have triggered a worrying rise in obesity and chronic stress."
+      },
+      {
+        "q": "Should governments tax unhealthy fast food and sugary drinks?",
+        "hints": [
+          "Discuss nudging consumer behavior vs. educating the public."
+        ],
+        "sample_answer": "A modest sugar tax can nudge manufacturers to reformulate recipes, as we've seen in several European countries, though it works best alongside clear nutrition labeling and making fresh produce more affordable."
+      },
+      {
+        "q": "Why has mental health become such a major topic among young people?",
+        "hints": [
+          "Mention reduced stigma, academic pressure, and 24/7 social media comparison."
+        ],
+        "sample_answer": "Partly because society is finally breaking the stigma around discussing emotional struggles, and partly because constant social media comparison and intense academic competition put unprecedented pressure on teenagers."
+      },
+      {
+        "q": "What can employers do to support the well-being of their staff?",
+        "hints": [
+          "Reasonable working hours, flexible schedules, and wellness perks."
+        ],
+        "sample_answer": "Respecting boundaries after working hours is the single biggest step — no gym membership can compensate for burnout if employees are expected to answer emails at midnight."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_media_news",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Media, News & Misinformation",
+    "prompt_key": "",
+    "default_prompt": "Discuss how people consume news today, the rise of fake news, and the role of responsible journalism.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Speed of social media vs. fact-checking of traditional journalism",
+      "Media literacy"
+    ],
+    "tips": [
+      "Use media phrases: 'echo chamber', 'fact-check', 'clickbait headlines', 'media literacy'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "clickbait headlines",
+        "meaning": "exaggerated titles designed purely to get clicks"
+      },
+      {
+        "phrase": "echo chamber",
+        "meaning": "an environment where you only see opinions matching your own"
+      },
+      {
+        "phrase": "media literacy",
+        "meaning": "the ability to critically evaluate news sources"
+      },
+      {
+        "phrase": "verify credibility",
+        "meaning": "check whether a source is trustworthy"
+      }
+    ],
+    "questions": [
+      {
+        "q": "How has the way people consume news changed in recent decades?",
+        "hints": [
+          "Contrast printed newspapers and evening TV with instant mobile alerts and Telegram channels."
+        ],
+        "sample_answer": "News consumption has shifted from scheduled daily rituals — like reading a morning newspaper — to an instant, 24/7 stream on smartphones. While that keeps us updated in real time, it also encourages skimming headlines instead of reading in-depth analysis."
+      },
+      {
+        "q": "Why does false information spread so quickly on social media?",
+        "hints": [
+          "Explain how sensational clickbait triggers strong emotions and algorithms reward engagement."
+        ],
+        "sample_answer": "Algorithms prioritize engagement over accuracy, and shocking or emotionally charged rumors naturally get shared far faster than calm, well-researched corrections."
+      },
+      {
+        "q": "How can ordinary people tell whether a news story is reliable?",
+        "hints": [
+          "Cross-check multiple reputable outlets, check original sources, and look past emotional headlines."
+        ],
+        "sample_answer": "A simple rule is to cross-check any dramatic claim across two or three established news outlets and verify whether original data or named experts are cited before forwarding it."
+      },
+      {
+        "q": "Will traditional printed newspapers disappear completely?",
+        "hints": [
+          "Predict decline in daily print, while niche weekend magazines survive."
+        ],
+        "sample_answer": "Daily printed papers are clearly shrinking because digital editions are cheaper and greener, though high-quality weekend journals will likely survive as a niche product for readers who enjoy screen-free reading."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_culture",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Globalization & Culture",
+    "prompt_key": "",
+    "default_prompt": "Explore how global brands, English as a lingua franca, and migration influence local traditions.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Cultural exchange vs. cultural homogenization",
+      "Preserving native languages"
+    ],
+    "tips": [
+      "Balance global opportunities with the importance of cultural roots."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "cultural homogenization",
+        "meaning": "cultures becoming too similar due to globalization"
+      },
+      {
+        "phrase": "lingua franca",
+        "meaning": "a shared global language used between speakers of different native languages"
+      },
+      {
+        "phrase": "preserve cultural roots",
+        "meaning": "protect traditional identity and customs"
+      },
+      {
+        "phrase": "cross-cultural understanding",
+        "meaning": "mutual respect between different cultures"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Is globalization making cultures around the world too similar?",
+        "hints": [
+          "Mention global chains/fashion vs. enduring local food, festivals, and family values."
+        ],
+        "sample_answer": "On the surface, yes — high streets in almost every major city feature the same coffee chains and clothing brands. Beneath that, however, core values, family traditions, and local cuisines remain remarkably distinct."
+      },
+      {
+        "q": "What are the advantages and risks of English becoming a global language?",
+        "hints": [
+          "Advantage: global business, science, and travel. Risk: smaller languages losing speakers."
+        ],
+        "sample_answer": "Having English as a shared lingua franca dramatically accelerates international science, trade, and cross-cultural friendships. The only risk is if younger generations neglect their own native literature and heritage languages."
+      },
+      {
+        "q": "How can countries keep traditional crafts and customs alive among young people?",
+        "hints": [
+          "Blend tradition with modern design, social media storytelling, and school festivals."
+        ],
+        "sample_answer": "When young designers blend traditional patterns like ikat or ceramics into modern fashion and showcase them on Instagram, heritage stops feeling outdated and becomes something young people wear with pride."
+      },
+      {
+        "q": "Does living abroad change a person's perspective on their own culture?",
+        "hints": [
+          "Explain how distance makes you appreciate things you once took for granted."
+        ],
+        "sample_answer": "Tremendously — stepping outside your home country makes you notice both the strengths you previously took for granted, like hospitality, and new habits you'd love to bring back."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_tourism",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Tourism & Travel",
+    "prompt_key": "",
+    "default_prompt": "Analyze the economic benefits of tourism alongside overtourism and eco-friendly travel.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Boosting local economies vs. overcrowding",
+      "Responsible eco-tourism"
+    ],
+    "tips": [
+      "Use travel-industry vocabulary: 'overtourism', 'boost the local economy', 'eco-tourism', 'cultural exchange'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "overtourism",
+        "meaning": "excessive numbers of tourists harming a destination"
+      },
+      {
+        "phrase": "boost the local economy",
+        "meaning": "create jobs and revenue for local residents"
+      },
+      {
+        "phrase": "eco-tourism",
+        "meaning": "responsible travel that protects nature and communities"
+      },
+      {
+        "phrase": "authentic local experience",
+        "meaning": "genuine immersion rather than tourist traps"
+      }
+    ],
+    "questions": [
+      {
+        "q": "How does international tourism benefit a country?",
+        "hints": [
+          "Mention foreign revenue, jobs in hospitality, and preserving monuments."
+        ],
+        "sample_answer": "Tourism injects valuable revenue into local economies, creates jobs for guides, artisans, and hotel staff, and gives governments a strong financial incentive to restore historic landmarks."
+      },
+      {
+        "q": "What problems can excessive tourism cause in popular cities?",
+        "hints": [
+          "Mention rising housing costs, litter, overcrowding, and strain on historic sites."
+        ],
+        "sample_answer": "When destinations suffer from overtourism, housing prices can skyrocket for locals, fragile heritage sites experience wear and tear, and quiet neighborhoods lose their authentic charm."
+      },
+      {
+        "q": "How can tourists travel more responsibly?",
+        "hints": [
+          "Support family-run guesthouses, respect local customs, and minimize plastic waste."
+        ],
+        "sample_answer": "Travelers can make a big difference by visiting during off-peak seasons, buying directly from local craftspeople instead of big chains, and learning a few basic phrases and customs before arriving."
+      },
+      {
+        "q": "Why do people travel much more today than in their grandparents' generation?",
+        "hints": [
+          "Budget airlines, online booking platforms, and social media inspiration."
+        ],
+        "sample_answer": "Budget airlines, visa-free agreements, and instant online booking apps have made international travel far cheaper and less intimidating than it was fifty years ago."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_money",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Money, Spending & Consumerism",
+    "prompt_key": "",
+    "default_prompt": "Discuss financial literacy, cashless societies, advertising influence, and saving vs. spending.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Teaching children about money",
+      "Digital payments vs. cash"
+    ],
+    "tips": [
+      "Use financial collocations: 'financial literacy', 'cashless society', 'live within one's means', 'targeted ads'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "financial literacy",
+        "meaning": "understanding how to budget, save, and invest wisely"
+      },
+      {
+        "phrase": "cashless society",
+        "meaning": "an economy relying mostly on cards and mobile payments"
+      },
+      {
+        "phrase": "live within one's means",
+        "meaning": "spend less than you earn"
+      },
+      {
+        "phrase": "targeted advertising",
+        "meaning": "personalized ads tailored to your browsing habits"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Should financial literacy be taught as a mandatory subject in schools?",
+        "hints": [
+          "Explain how budgeting, taxes, and avoiding debt are universal life skills."
+        ],
+        "sample_answer": "Without question. Every adult eventually has to budget, manage savings, and understand loans, yet most schools spend years on advanced algebra without teaching basic personal finance."
+      },
+      {
+        "q": "What are the pros and cons of moving toward a cashless society?",
+        "hints": [
+          "Pros: convenience, transparency, speed. Cons: overspending, cybersecurity, elderly access."
+        ],
+        "sample_answer": "Digital payments are fast, hygienic, and reduce tax evasion. On the flip side, tapping a phone makes it psychologically easier to overspend, and a system outage or cyberattack can leave people stranded."
+      },
+      {
+        "q": "How strongly does advertising influence young consumers?",
+        "hints": [
+          "Mention influencer marketing and targeted social media ads."
+        ],
+        "sample_answer": "Tremendously, especially through influencer marketing where product endorsements look like casual recommendations from a friend rather than traditional commercials."
+      },
+      {
+        "q": "Do you think money can buy happiness?",
+        "hints": [
+          "Nuanced view: essential up to financial security, then diminishing returns."
+        ],
+        "sample_answer": "Up to a point, yes — having enough money to cover housing, healthcare, and education removes enormous anxiety. Beyond that comfort threshold, though, relationships and purpose matter far more."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_family_generations",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Family & Generations",
+    "prompt_key": "",
+    "default_prompt": "Explore the generation gap, extended vs. nuclear families, and caring for elderly relatives.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Changing family structures",
+      "How younger and older generations learn from each other"
+    ],
+    "tips": [
+      "Use family vocabulary: 'generation gap', 'extended family', 'mutual respect', 'filial responsibility'."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "generation gap",
+        "meaning": "differences in outlook between older and younger people"
+      },
+      {
+        "phrase": "extended family",
+        "meaning": "grandparents, aunts, uncles, and cousins"
+      },
+      {
+        "phrase": "bridge the divide",
+        "meaning": "build understanding across differences"
+      },
+      {
+        "phrase": "mutual respect",
+        "meaning": "valuing each other's perspectives equally"
+      }
+    ],
+    "questions": [
+      {
+        "q": "How have family structures changed over the past few decades?",
+        "hints": [
+          "Shift from large multi-generational households to smaller nuclear families in cities."
+        ],
+        "sample_answer": "In urban areas, smaller nuclear families have become much more common as young couples move for career opportunities, though close emotional and financial ties with extended family remain very strong."
+      },
+      {
+        "q": "What causes misunderstandings between older and younger generations?",
+        "hints": [
+          "Rapid technological change, differing career expectations, and lifestyle pace."
+        ],
+        "sample_answer": "Most friction stems from how fast the world has changed — older generations often prioritize stability and traditional paths, while younger people grow up in a fast-moving digital economy that rewards flexibility."
+      },
+      {
+        "q": "What can young people and older generations learn from each other?",
+        "hints": [
+          "Seniors share patience and life wisdom; youth help with tech and modern tools."
+        ],
+        "sample_answer": "It's a brilliant two-way exchange: older relatives offer patience, perspective, and cultural wisdom, while younger family members help them navigate smartphones, online banking, and modern health apps."
+      },
+      {
+        "q": "Who should be primarily responsible for caring for elderly people?",
+        "hints": [
+          "Balance family care with strong public healthcare and pensions."
+        ],
+        "sample_answer": "Families naturally provide the emotional warmth and companionship that no institution can replace, while governments should back them up with reliable pensions and accessible geriatric healthcare."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_sports_competition",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Sports, Teamwork & Competition",
+    "prompt_key": "",
+    "default_prompt": "Debate athlete salaries, hosting international sports events, and teaching healthy competition to children.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Teamwork vs. individual excellence",
+      "Commercialization of modern sports"
+    ],
+    "tips": [
+      "Acknowledge both sides clearly before stating your own viewpoint."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "healthy rivalry",
+        "meaning": "positive competition that motivates improvement"
+      },
+      {
+        "phrase": "national unity",
+        "meaning": "pride and togetherness across a whole country"
+      },
+      {
+        "phrase": "commercialization",
+        "meaning": "turning an activity into a profit-driven business"
+      },
+      {
+        "phrase": "sportsmanship",
+        "meaning": "fair, respectful behavior in victory and defeat"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Is competitive sport good for children, or does it create unnecessary pressure?",
+        "hints": [
+          "Good when focused on teamwork and resilience; harmful if winning is everything."
+        ],
+        "sample_answer": "When coaches emphasize effort and sportsmanship, competitive sport teaches kids resilience and how to handle setbacks gracefully. It only becomes harmful when adults obsess over trophies at the expense of enjoyment."
+      },
+      {
+        "q": "Are top professional athletes paid too much?",
+        "hints": [
+          "Compare market/broadcasting revenue & short careers with essential public workers like teachers."
+        ],
+        "sample_answer": "Compared to doctors or teachers, their salaries seem astronomical. Economically, though, top athletes generate billions in global broadcasting and ticket revenue and have very short peak careers, so the market pays accordingly."
+      },
+      {
+        "q": "What are the benefits and risks of hosting major events like the Olympics?",
+        "hints": [
+          "Benefits: global visibility, upgraded transit. Risks: huge public debt and unused stadiums."
+        ],
+        "sample_answer": "Hosting puts a city on the global map and accelerates transport upgrades, yet countries have to plan carefully so expensive stadiums don't turn into empty concrete shells once the cameras leave."
+      },
+      {
+        "q": "Do team sports teach different life skills than individual sports?",
+        "hints": [
+          "Team sports build communication/trust; individual sports build self-reliance."
+        ],
+        "sample_answer": "Yes — team sports teach communication, trust, and putting collective goals ahead of ego, whereas individual sports like swimming or tennis cultivate intense self-discipline and mental toughness."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_science",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Science, Innovation & Space",
+    "prompt_key": "",
+    "default_prompt": "Discuss scientific funding priorities, space exploration vs. earthly problems, and everyday breakthroughs.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Practical spin-offs from basic research",
+      "Public vs. private funding"
+    ],
+    "tips": [
+      "Give concrete examples like GPS, satellite weather forecasting, or medical imaging."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "scientific breakthrough",
+        "meaning": "a major, transformative discovery"
+      },
+      {
+        "phrase": "spin-off technologies",
+        "meaning": "everyday inventions created as a byproduct of research"
+      },
+      {
+        "phrase": "allocate public funds",
+        "meaning": "decide how government budgets are spent"
+      },
+      {
+        "phrase": "long-term investment",
+        "meaning": "spending that brings major benefits years later"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Should governments spend billions on space exploration when there are still problems on Earth?",
+        "hints": [
+          "Balance urgent earthly needs with spin-off tech (GPS, weather satellites, medical tech)."
+        ],
+        "sample_answer": "It's understandable why people question the cost, yet space research isn't money thrown into the void — it gave us GPS navigation, climate-monitoring satellites, and medical imaging breakthroughs that directly improve life on Earth."
+      },
+      {
+        "q": "Which scientific invention of the past century has changed daily life the most?",
+        "hints": [
+          "Pick the internet, antibiotics, or smartphones and explain its ripple effects."
+        ],
+        "sample_answer": "The internet is hard to beat, because it revolutionized how humanity shares knowledge, works, learns languages, and collaborates across borders in a single generation."
+      },
+      {
+        "q": "Should scientific research be funded mainly by governments or private companies?",
+        "hints": [
+          "Governments fund basic curiosity-driven research; companies commercialize fast products."
+        ],
+        "sample_answer": "Both play complementary roles: private firms excel at turning discoveries into user-friendly products rapidly, while public funding is vital for long-term basic research that may not turn a quick profit."
+      },
+      {
+        "q": "How can we inspire more young people to pursue careers in science?",
+        "hints": [
+          "Hands-on labs, accessible science communicators, and showcasing real-world impact."
+        ],
+        "sample_answer": "Replacing dry theory with hands-on experiments and highlighting how scientists solve real challenges — from clean water to renewable energy — makes STEM fields far more exciting to students."
+      }
+    ]
+  },
+  {
+    "id": "ielts_p3_leadership",
+    "part": "part3",
+    "category": "ielts_part3",
+    "category_key": "topics.cat_ielts_part3",
+    "title_key": "",
+    "default_title": "IELTS Part 3: Leadership & Teamwork",
+    "prompt_key": "",
+    "default_prompt": "Examine what makes an effective leader, whether leadership can be learned, and how teams resolve conflicts.",
+    "bullets_keys": [],
+    "default_bullets": [
+      "Born vs. made leaders",
+      "Listening and empathy in leadership"
+    ],
+    "tips": [
+      "Contrast outdated authoritarian leadership with modern collaborative leadership."
+    ],
+    "vocabulary": [
+      {
+        "phrase": "active listening",
+        "meaning": "fully focusing on and understanding what others say"
+      },
+      {
+        "phrase": "constructive feedback",
+        "meaning": "helpful criticism aimed at improvement"
+      },
+      {
+        "phrase": "delegate effectively",
+        "meaning": "assign tasks wisely according to team strengths"
+      },
+      {
+        "phrase": "foster a collaborative culture",
+        "meaning": "create an environment where everyone contributes openly"
+      }
+    ],
+    "questions": [
+      {
+        "q": "What qualities distinguish a truly great leader from an average manager?",
+        "hints": [
+          "Contrast simply giving orders with inspiring vision, empathy, and accountability."
+        ],
+        "sample_answer": "While an average manager focuses mainly on tracking tasks and enforcing rules, a great leader communicates a clear vision, practices active listening, and takes responsibility when things go wrong while sharing credit when the team succeeds."
+      },
+      {
+        "q": "Are great leaders born, or can leadership skills be learned?",
+        "hints": [
+          "Argue that while charisma helps, communication and decision-making are learnable skills."
+        ],
+        "sample_answer": "Some people naturally have an outgoing personality, yet real leadership is overwhelmingly learned through experience — skills like delegating effectively, staying calm under pressure, and giving constructive feedback can all be developed over time."
+      },
+      {
+        "q": "What is the best way to resolve disagreements within a team?",
+        "hints": [
+          "Focus on shared goals, hear every perspective calmly, and test solutions objectively."
+        ],
+        "sample_answer": "The healthiest approach is to bring the focus back to the shared objective rather than personal egos, hear both sides calmly, and evaluate ideas based on evidence rather than who speaks the loudest."
+      },
+      {
+        "q": "How has remote work changed the way leaders manage teams?",
+        "hints": [
+          "Shift from monitoring hours at a desk to measuring clear outcomes and trust."
+        ],
+        "sample_answer": "Remote work has forced leaders to shift from micromanaging desk hours to building trust and measuring actual outcomes, which actually makes clear written and spoken communication more vital than ever."
+      }
+    ]
+  }
+]

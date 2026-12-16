@@ -57,7 +57,7 @@ export default function AdminPupils({ pupils, perPage }: Props) {
         <>
             <Head title={t('admin.pupils_title')} />
 
-            <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-7xl space-y-8 p-4 md:p-8">
                 {/* Header Banner */}
                 <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-6 text-white shadow-xl">
                     <div className="flex items-center gap-4">

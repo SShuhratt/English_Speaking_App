@@ -161,6 +161,7 @@ class MatchmakingService
             Redis::del("active_speaking_session:{$partnerId}");
             Redis::del("speaking_heartbeat:{$userId}");
             Redis::del("speaking_heartbeat:{$partnerId}");
+            $this->clearDirectRequestsBetween($userId, (string) $partnerId);
         }
     }
 
@@ -214,8 +215,49 @@ class MatchmakingService
      */
     public function sendDirectRequest(string $senderId, string $receiverId): void
     {
-        Redis::hset("speaking_direct_requests:{$receiverId}", $senderId, time());
+        $now = time();
+        Redis::hset("speaking_direct_requests:{$receiverId}", $senderId, $now);
         Redis::expire("speaking_direct_requests:{$receiverId}", 60);
+
+        Redis::hset("speaking_outgoing_requests:{$senderId}", $receiverId, $now);
+        Redis::expire("speaking_outgoing_requests:{$senderId}", 60);
+    }
+
+    /**
+     * Clear any pending direct requests between two pupils in both directions.
+     */
+    public function clearDirectRequestsBetween(string $userA, string $userB): void
+    {
+        Redis::hdel("speaking_direct_requests:{$userA}", $userB);
+        Redis::hdel("speaking_direct_requests:{$userB}", $userA);
+        Redis::hdel("speaking_outgoing_requests:{$userA}", $userB);
+        Redis::hdel("speaking_outgoing_requests:{$userB}", $userA);
+    }
+
+    /**
+     * Get active outgoing direct speaking request receiver IDs for a pupil.
+     *
+     * @return array<int, string>
+     */
+    public function getOutgoingRequestIds(string $senderId): array
+    {
+        $requests = Redis::hgetall("speaking_outgoing_requests:{$senderId}");
+        if (empty($requests)) {
+            return [];
+        }
+
+        $activeReceiverIds = [];
+        $now = time();
+        foreach ($requests as $receiverId => $timestamp) {
+            if ($now - (int) $timestamp > 30) {
+                Redis::hdel("speaking_outgoing_requests:{$senderId}", $receiverId);
+                Redis::hdel("speaking_direct_requests:{$receiverId}", $senderId);
+            } else {
+                $activeReceiverIds[] = (string) $receiverId;
+            }
+        }
+
+        return $activeReceiverIds;
     }
 
     /**
@@ -231,8 +273,9 @@ class MatchmakingService
         $senderIds = [];
         $now = time();
         foreach ($requests as $senderId => $timestamp) {
-            if ($now - $timestamp > 30) {
+            if ($now - (int) $timestamp > 30) {
                 Redis::hdel("speaking_direct_requests:{$receiverId}", $senderId);
+                Redis::hdel("speaking_outgoing_requests:{$senderId}", $receiverId);
             } else {
                 $senderIds[] = $senderId;
             }
@@ -263,6 +306,7 @@ class MatchmakingService
     public function declineDirectRequest(string $senderId, string $receiverId): void
     {
         Redis::hdel("speaking_direct_requests:{$receiverId}", $senderId);
+        Redis::hdel("speaking_outgoing_requests:{$senderId}", $receiverId);
     }
 
     /**
@@ -270,7 +314,7 @@ class MatchmakingService
      */
     public function acceptDirectRequest(string $senderId, string $receiverId): ?array
     {
-        Redis::hdel("speaking_direct_requests:{$receiverId}", $senderId);
+        $this->clearDirectRequestsBetween($senderId, $receiverId);
 
         if (! Redis::zscore('speaking_online_pupils', $senderId)) {
             return null;
