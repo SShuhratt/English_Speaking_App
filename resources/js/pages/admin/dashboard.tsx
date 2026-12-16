@@ -219,7 +219,7 @@ export default function AdminDashboard({
         <>
             <Head title="Admin Dashboard - Payment Confirmations" />
 
-            <div className="mx-auto max-w-7xl space-y-8 p-4 md:p-8">
+            <div className="mx-auto w-full min-w-0 max-w-7xl space-y-8 p-4 md:p-8">
                 {/* Header Banner */}
                 <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-xl">
                     <div className="flex items-center gap-4">
