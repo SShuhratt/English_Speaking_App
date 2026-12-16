@@ -1,5 +1,5 @@
 import { Form, Head, usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import '@/types/telegram.d';
 import InputError from '@/components/input-error';
@@ -52,6 +52,7 @@ export default function Register({ passwordRules }: Props) {
     };
 
     const [phone, setPhone] = useState('+998 ');
+    const phoneInputRef = useRef<HTMLInputElement>(null);
 
     const formatPhoneNumber = (val: string) => {
         if (!val || val === '+') return val;
@@ -75,6 +76,73 @@ export default function Register({ passwordRules }: Props) {
 
         if (!clean.startsWith('+')) return ('+' + clean).slice(0, 16);
         return clean.slice(0, 16);
+    };
+
+    const getCaretPositionForTokenCount = (formatted: string, tokenCount: number): number => {
+        if (tokenCount <= 0) return 0;
+        let seen = 0;
+        for (let i = 0; i < formatted.length; i++) {
+            if (/[\d+]/.test(formatted[i])) {
+                seen += 1;
+                if (seen === tokenCount) {
+                    return i + 1;
+                }
+            }
+        }
+        return formatted.length;
+    };
+
+    const updatePhonePreservingCaret = (rawValue: string, rawCaret: number) => {
+        const tokensBeforeCaret = rawValue
+            .slice(0, Math.max(0, rawCaret))
+            .replace(/[^\d+]/g, '').length;
+        const formatted = formatPhoneNumber(rawValue);
+        const nextCaret = getCaretPositionForTokenCount(formatted, tokensBeforeCaret);
+
+        setPhone(formatted);
+        requestAnimationFrame(() => {
+            const el = phoneInputRef.current;
+            if (el && document.activeElement === el) {
+                el.setSelectionRange(nextCaret, nextCaret);
+            }
+        });
+    };
+
+    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const rawValue = e.target.value;
+        const rawCaret = e.target.selectionStart ?? rawValue.length;
+        updatePhonePreservingCaret(rawValue, rawCaret);
+    };
+
+    const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        const el = e.currentTarget;
+        const start = el.selectionStart ?? 0;
+        const end = el.selectionEnd ?? 0;
+        if (start !== end) return;
+
+        if (e.key === 'Backspace' && start > 0 && phone[start - 1] === ' ') {
+            // Find the nearest digit before the formatting space and delete it
+            let delIdx = start - 1;
+            while (delIdx > 0 && phone[delIdx] === ' ') {
+                delIdx -= 1;
+            }
+            if (delIdx >= 0 && /\d/.test(phone[delIdx])) {
+                e.preventDefault();
+                const nextRaw = phone.slice(0, delIdx) + phone.slice(delIdx + 1);
+                updatePhonePreservingCaret(nextRaw, delIdx);
+            }
+        } else if (e.key === 'Delete' && start < phone.length && phone[start] === ' ') {
+            // Find the nearest digit after the formatting space and delete it
+            let delIdx = start;
+            while (delIdx < phone.length && phone[delIdx] === ' ') {
+                delIdx += 1;
+            }
+            if (delIdx < phone.length && /\d/.test(phone[delIdx])) {
+                e.preventDefault();
+                const nextRaw = phone.slice(0, delIdx) + phone.slice(delIdx + 1);
+                updatePhonePreservingCaret(nextRaw, delIdx);
+            }
+        }
     };
 
     useEffect(() => {
@@ -543,13 +611,15 @@ export default function Register({ passwordRules }: Props) {
                             <div className="grid gap-2">
                                 <Label htmlFor="phone_number">{t('auth.phone_number')}</Label>
                                 <Input
+                                    ref={phoneInputRef}
                                     id="phone_number"
                                     type="tel"
                                     required
                                     name="phone_number"
                                     autoComplete="tel"
                                     value={phone}
-                                    onChange={(e) => setPhone(formatPhoneNumber(e.target.value))}
+                                    onChange={handlePhoneChange}
+                                    onKeyDown={handlePhoneKeyDown}
                                     placeholder="+998 90 123 45 67"
                                 />
                                 <InputError message={errors.phone_number} />
