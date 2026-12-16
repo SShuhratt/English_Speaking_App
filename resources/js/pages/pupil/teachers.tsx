@@ -37,9 +37,9 @@ export default function Teachers({
     return (
         <>
             <Head title={t('teachers.browse') || 'Find Teachers'} />
-            <div className="mx-auto max-w-7xl space-y-8 p-6 md:p-8">
+            <div className="mx-auto max-w-7xl space-y-5 p-3.5 sm:space-y-8 sm:p-6 md:p-8">
                 {/* Header Section */}
-                <div className="relative overflow-hidden rounded-3xl bg-brand-navy p-8 text-white shadow-lg shadow-brand-navy/10 dark:border dark:border-white/10 dark:bg-gradient-to-r dark:from-[#091334] dark:to-[#0d1b3e]">
+                <div className="relative overflow-hidden rounded-2xl bg-brand-navy p-5 text-white shadow-lg shadow-brand-navy/10 sm:rounded-3xl sm:p-8 dark:border dark:border-white/10 dark:bg-gradient-to-r dark:from-[#091334] dark:to-[#0d1b3e]">
                     <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-brand-lightblue/10 blur-xl" />
                     <div className="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-brand-yellow/10 blur-xl" />
 
@@ -62,7 +62,7 @@ export default function Teachers({
                 />
 
                 {/* Teachers Grid */}
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                     {teachers.data.map((teacher) => (
                         <TeacherCard key={teacher.id} teacher={teacher} />
                     ))}

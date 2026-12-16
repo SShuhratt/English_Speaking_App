@@ -3,6 +3,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/use-translation';
+import SpeakingTopicPickerModal, {
+    SpeakingTopicItem,
+    TopicAssistantContent,
+    resolveTopicText,
+} from '@/components/SpeakingTopicPickerModal';
 import {
     Mic,
     MicOff,
@@ -23,19 +28,7 @@ import {
     Shield,
 } from 'lucide-react';
 
-interface TopicItem {
-    id: string;
-    category: string;
-    category_key: string;
-    title_key: string;
-    default_title: string;
-    prompt_key: string;
-    default_prompt: string;
-    bullets_keys: string[];
-    default_bullets: string[];
-    is_challenge?: boolean;
-    challenge_bonus_xp?: number;
-}
+type TopicItem = SpeakingTopicItem;
 
 const DEFAULT_TOPICS: TopicItem[] = [
     {
@@ -133,6 +126,16 @@ export default function Speaking() {
     const [status, setStatus] = useState<
         'idle' | 'searching' | 'connecting' | 'connected'
     >('idle');
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        document.body.dataset.speakingLive = status !== 'idle' ? 'true' : 'false';
+        window.dispatchEvent(new Event('speaking-live-change'));
+        return () => {
+            document.body.dataset.speakingLive = 'false';
+            window.dispatchEvent(new Event('speaking-live-change'));
+        };
+    }, [status]);
     const [searchTime, setSearchTime] = useState<number>(0);
     const [callTime, setCallTime] = useState<number>(0);
     const [partnerName, setPartnerName] = useState<string>('');
@@ -172,13 +175,19 @@ export default function Speaking() {
     const localTalkUnitsRef = useRef<number>(0);
     const remoteTalkUnitsRef = useRef<number>(0);
     const [talkRatio, setTalkRatio] = useState<{ local: number; remote: number }>({ local: 50, remote: 50 });
+    const talkRatioRef = useRef<{ local: number; remote: number }>({ local: 50, remote: 50 });
+    const callTimeRef = useRef<number>(0);
+    const callStartedAtRef = useRef<number | null>(null);
+    const conversationTopicRef = useRef<string>('free_talk');
+    const callEndedHandledRef = useRef<boolean>(false);
+    const handleCallEndedRef = useRef<(options?: { notifyPeer?: boolean }) => void>(() => {});
 
     const activePartnerIdRef = useRef<string | number | null>(null);
     const activePartnerNameRef = useRef<string>('');
 
     const [onlinePupils, setOnlinePupils] = useState<any[]>([]);
     const [incomingRequests, setIncomingRequests] = useState<any[]>([]);
-    const [requestedUserIds, setRequestedUserIds] = useState<number[]>([]);
+    const [requestedUserIds, setRequestedUserIds] = useState<string[]>([]);
     const [p2pQuota, setP2pQuota] = useState<{
         allowed?: boolean;
         tier?: string;
@@ -197,6 +206,10 @@ export default function Speaking() {
     useEffect(() => {
         statusRef.current = status;
     }, [status]);
+
+    useEffect(() => {
+        conversationTopicRef.current = conversationTopic;
+    }, [conversationTopic]);
 
     // WebRTC & WebSocket Refs
     const localStreamRef = useRef<MediaStream | null>(null);
@@ -267,6 +280,13 @@ export default function Speaking() {
                 if (response.data.incoming_requests) {
                     setIncomingRequests(response.data.incoming_requests);
                 }
+                if (Array.isArray(response.data.outgoing_request_ids)) {
+                    setRequestedUserIds(
+                        response.data.outgoing_request_ids.map((id: any) =>
+                            String(id),
+                        ),
+                    );
+                }
                 if (response.data.quota) {
                     setP2pQuota(response.data.quota);
                 }
@@ -286,7 +306,7 @@ export default function Speaking() {
                                 'Partner left the conversation.',
                         );
                     }
-                    handleCallEnded();
+                    handleCallEndedRef.current({ notifyPeer: false });
                 }
             } catch (err) {
                 console.error('Heartbeat error:', err);
@@ -432,7 +452,9 @@ export default function Speaking() {
                 const total = localTalkUnitsRef.current + remoteTalkUnitsRef.current;
                 if (total > 0) {
                     const localPct = Math.min(95, Math.max(5, Math.round((localTalkUnitsRef.current / total) * 100)));
-                    setTalkRatio({ local: localPct, remote: 100 - localPct });
+                    const nextRatio = { local: localPct, remote: 100 - localPct };
+                    talkRatioRef.current = nextRatio;
+                    setTalkRatio(nextRatio);
                 }
             }, 400);
         } catch (err) {
@@ -460,8 +482,14 @@ export default function Speaking() {
     // Handle call timer & talk-time meter
     useEffect(() => {
         if (status === 'connected') {
+            callStartedAtRef.current = Date.now();
+            callTimeRef.current = 0;
             callTimerRef.current = setInterval(() => {
-                setCallTime((prev) => prev + 1);
+                setCallTime((prev) => {
+                    const next = prev + 1;
+                    callTimeRef.current = next;
+                    return next;
+                });
             }, 1000);
             setupTalkMeter();
         } else {
@@ -470,6 +498,8 @@ export default function Speaking() {
             }
             cleanupTalkMeter();
             setCallTime(0);
+            callTimeRef.current = 0;
+            callStartedAtRef.current = null;
         }
 
         return () => {
@@ -494,8 +524,18 @@ export default function Speaking() {
             'Topic:',
             topic,
         );
+        callEndedHandledRef.current = false;
+        talkRatioRef.current = { local: 50, remote: 50 };
+        setTalkRatio({ local: 50, remote: 50 });
         activePartnerIdRef.current = partnerId;
+        setRequestedUserIds((prev) =>
+            prev.filter((id) => id !== String(partnerId)),
+        );
+        setIncomingRequests((prev) =>
+            prev.filter((r: any) => String(r.id) !== String(partnerId)),
+        );
         if (topic) {
+            conversationTopicRef.current = topic;
             setConversationTopic(topic);
         }
         setStatus('connecting');
@@ -568,7 +608,7 @@ export default function Speaking() {
                         t('speaking.partner_disconnected') ||
                             'Partner left the conversation.',
                     );
-                    handleCallEnded();
+                    handleCallEndedRef.current({ notifyPeer: false });
                 }
             })
             .listenForWhisper('signal', async (data: any) => {
@@ -577,6 +617,15 @@ export default function Speaking() {
                     data.type,
                     data,
                 );
+                if (data.type === 'hangup') {
+                    toast.info(
+                        t('speaking.partner_disconnected') ||
+                            'Partner left the conversation.',
+                    );
+                    handleCallEndedRef.current({ notifyPeer: false });
+                    return;
+                }
+
                 const pc = peerConnectionRef.current;
                 if (!pc) {
                     console.warn(
@@ -883,13 +932,34 @@ export default function Speaking() {
         stopLocalStream();
     };
 
-    const handleCallEnded = () => {
-        const finalDuration = callTime;
+    const handleCallEnded = (options?: { notifyPeer?: boolean }) => {
+        if (callEndedHandledRef.current) {
+            return;
+        }
+        callEndedHandledRef.current = true;
+
+        const notifyPeer = options?.notifyPeer ?? true;
+        const elapsedFromStart = callStartedAtRef.current
+            ? Math.max(0, Math.floor((Date.now() - callStartedAtRef.current) / 1000))
+            : 0;
+        const finalDuration = Math.max(callTimeRef.current, elapsedFromStart);
+        const wasConnected =
+            statusRef.current === 'connected' || callStartedAtRef.current !== null;
         const finalPartnerId = activePartnerIdRef.current;
         const finalPartnerName =
-            partnerName || activePartnerNameRef.current || 'Speaking Partner';
-        const finalTopic = conversationTopic;
-        const finalRatio = talkRatio.local;
+            activePartnerNameRef.current || partnerName || 'Speaking Partner';
+        const finalTopic = conversationTopicRef.current || conversationTopic;
+        const finalRatio = talkRatioRef.current.local;
+
+        if (notifyPeer && matchedRoomChannelRef.current) {
+            try {
+                matchedRoomChannelRef.current.whisper('signal', {
+                    type: 'hangup',
+                });
+            } catch {
+                // Best-effort peer hangup whisper; presence .leaving() and heartbeat act as fallbacks
+            }
+        }
 
         try {
             axios.post('/matchmaking/leave');
@@ -899,7 +969,7 @@ export default function Speaking() {
         cleanup();
         stopLocalStream();
 
-        if (finalDuration >= 15 && finalPartnerId) {
+        if (finalPartnerId && (wasConnected || finalDuration > 0)) {
             setLastCallSummary({
                 duration: finalDuration,
                 partnerId: finalPartnerId,
@@ -911,6 +981,8 @@ export default function Speaking() {
             setShowEndorsementModal(true);
         }
     };
+
+    handleCallEndedRef.current = handleCallEnded;
 
     const toggleTag = (tagKey: string) => {
         setSelectedTags((prev) =>
@@ -933,7 +1005,7 @@ export default function Speaking() {
                 tags: selectedTags,
                 duration_seconds: lastCallSummary.duration,
                 talk_time_ratio: lastCallSummary.talkTimeRatio,
-                topic: conversationTopic || selectedTopicKey,
+                topic: lastCallSummary.topic || conversationTopicRef.current || selectedTopicKey,
             });
             if (response.data?.challenge_bonus) {
                 toast.success(
@@ -966,12 +1038,15 @@ export default function Speaking() {
         setSelectedTags([]);
     };
 
-    const sendDirectRequest = async (receiverId: number) => {
+    const sendDirectRequest = async (receiverId: string | number) => {
         try {
             await axios.post('/matchmaking/request', {
                 receiver_id: receiverId,
             });
-            setRequestedUserIds((prev) => [...prev, receiverId]);
+            const normalizedId = String(receiverId);
+            setRequestedUserIds((prev) =>
+                prev.includes(normalizedId) ? prev : [...prev, normalizedId],
+            );
             toast.success('Speaking request sent!');
         } catch (err) {
             console.error('Failed to send speaking request:', err);
@@ -979,7 +1054,7 @@ export default function Speaking() {
         }
     };
 
-    const acceptDirectRequest = async (senderId: number) => {
+    const acceptDirectRequest = async (senderId: string | number) => {
         try {
             // Check microphone permission first within user gesture context
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -1000,6 +1075,13 @@ export default function Speaking() {
                 sender_id: senderId,
             });
             if (response.data.status === 'matched') {
+                const normalizedSenderId = String(senderId);
+                setIncomingRequests((prev) =>
+                    prev.filter((r: any) => String(r.id) !== normalizedSenderId),
+                );
+                setRequestedUserIds((prev) =>
+                    prev.filter((id) => id !== normalizedSenderId),
+                );
                 handleMatchFound(
                     response.data.room_id,
                     response.data.partner_id,
@@ -1020,11 +1102,11 @@ export default function Speaking() {
         }
     };
 
-    const declineDirectRequest = async (senderId: number) => {
+    const declineDirectRequest = async (senderId: string | number) => {
         try {
             await axios.post('/matchmaking/decline', { sender_id: senderId });
             setIncomingRequests((prev) =>
-                prev.filter((r: any) => r.id !== senderId),
+                prev.filter((r: any) => String(r.id) !== String(senderId)),
             );
             toast.info('Request declined.');
         } catch (err) {
@@ -1065,6 +1147,16 @@ export default function Speaking() {
 
     // Disconnect and clean WebRTC state
     const cleanup = () => {
+        const previousPartnerId = activePartnerIdRef.current;
+        if (previousPartnerId !== null) {
+            const normalizedPartnerId = String(previousPartnerId);
+            setRequestedUserIds((prev) =>
+                prev.filter((id) => id !== normalizedPartnerId),
+            );
+            setIncomingRequests((prev) =>
+                prev.filter((r: any) => String(r.id) !== normalizedPartnerId),
+            );
+        }
         setStatus('idle');
         setPartnerName('');
         activePartnerNameRef.current = '';
@@ -1224,7 +1316,7 @@ export default function Speaking() {
                                             {t(currentTopicObj.category_key) || currentTopicObj.category}
                                         </span>
                                         <span className="text-xs font-bold text-[#1E2A5A] dark:text-white">
-                                            {t(currentTopicObj.title_key) || currentTopicObj.default_title}
+                                            {resolveTopicText(currentTopicObj.title_key, currentTopicObj.default_title, t)}
                                         </span>
                                     </div>
                                     <button
@@ -1247,23 +1339,11 @@ export default function Speaking() {
                                 </div>
 
                                 {!isCueCardCollapsed && (
-                                    <div className="mt-3 space-y-3 duration-200 animate-in fade-in">
-                                        <p className="text-xs font-medium leading-relaxed text-[#22284A] dark:text-slate-200">
-                                            {t(currentTopicObj.prompt_key) || currentTopicObj.default_prompt}
-                                        </p>
-                                        <div className="space-y-1.5 pt-1">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-[#6B7394] dark:text-[#A0A0B0]">
-                                                {t('speaking.talking_points') || 'Discussion Ideas'}
-                                            </span>
-                                            <ul className="space-y-1.5">
-                                                {currentTopicObj.bullets_keys?.map((bKey, idx) => (
-                                                    <li key={idx} className="flex items-start gap-2 text-xs text-[#45464f] dark:text-slate-300">
-                                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1E2A5A] dark:bg-[#F7DE8B]" />
-                                                        <span>{t(bKey) || currentTopicObj.default_bullets?.[idx]}</span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
+                                    <div className="mt-3 max-h-[340px] overflow-y-auto pr-1 duration-200 animate-in fade-in">
+                                        <TopicAssistantContent
+                                            topic={currentTopicObj}
+                                            compact
+                                        />
                                     </div>
                                 )}
                             </div>
@@ -1290,7 +1370,7 @@ export default function Speaking() {
                                 </button>
 
                                 <button
-                                    onClick={handleCallEnded}
+                                    onClick={() => handleCallEnded({ notifyPeer: true })}
                                     className="flex cursor-pointer items-center gap-2 rounded-full border-0 bg-red-600 px-10 py-4 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:bg-red-700"
                                 >
                                     <PhoneOff className="h-4 w-4" />
@@ -1340,7 +1420,7 @@ export default function Speaking() {
                                         {onlinePupils.map((pupil) => {
                                             const hasRequested =
                                                 requestedUserIds.includes(
-                                                    pupil.id,
+                                                    String(pupil.id),
                                                 );
                                             return (
                                                 <div
@@ -1542,7 +1622,7 @@ export default function Speaking() {
                                                                 )}
                                                             </div>
                                                             <p className="mt-0.5 truncate text-xs font-extrabold text-[#1E2A5A] dark:text-white">
-                                                                {t(selectedTopicObj.title_key) || selectedTopicObj.default_title}
+                                                                {resolveTopicText(selectedTopicObj.title_key, selectedTopicObj.default_title, t)}
                                                             </p>
                                                         </div>
                                                         <button
@@ -1753,75 +1833,14 @@ export default function Speaking() {
                 {/* Hidden Audio element for remote WebRTC stream */}
                 <audio ref={remoteAudioRef} autoPlay />
 
-                {/* Topic Picker Modal */}
-                {showTopicPicker && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs duration-200 animate-in fade-in">
-                        <div className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#E6E9F2] bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-[#12131e]">
-                            <div className="flex items-center justify-between border-b border-[#E6E9F2] pb-4 dark:border-white/10">
-                                <div>
-                                    <h3 className="text-lg font-black text-[#1E2A5A] dark:text-white">
-                                        {t('topics.choose_topic') || 'Choose Conversation Topic'}
-                                    </h3>
-                                    <p className="text-xs text-[#6B7394] dark:text-[#A0A0B0]">
-                                        {t('topics.topic_optional') || 'Optional — Free talk selected by default'}
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowTopicPicker(false)}
-                                    className="cursor-pointer rounded-full p-1.5 text-[#6B7394] hover:bg-[#EEF4FB] hover:text-[#1E2A5A] dark:hover:bg-white/10 dark:hover:text-white"
-                                >
-                                    <X className="h-5 w-5" />
-                                </button>
-                            </div>
-
-                            <div className="mt-4 space-y-3">
-                                {topics.map((item) => {
-                                    const isSelected = item.id === selectedTopicKey;
-                                    return (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            onClick={() => {
-                                                setSelectedTopicKey(item.id);
-                                                setShowTopicPicker(false);
-                                            }}
-                                            className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition-all duration-200 ${
-                                                isSelected
-                                                    ? 'border-[#1E2A5A] bg-[#EEF4FB]/60 shadow-xs dark:border-[#F7DE8B] dark:bg-white/10'
-                                                    : 'border-[#E6E9F2] bg-white hover:border-[#A9C6E8] dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20'
-                                            }`}
-                                        >
-                                            <div className="flex items-center justify-between gap-2">
-                                                <div className="flex items-center gap-1.5 flex-wrap">
-                                                    <span className="rounded-full bg-[#1E2A5A]/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#1E2A5A] dark:bg-[#F7DE8B]/20 dark:text-[#F7DE8B]">
-                                                        {t(item.category_key) || item.category}
-                                                    </span>
-                                                    {item.is_challenge && (
-                                                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white shadow-xs">
-                                                            🔥 {t('topics.challenge_badge', 'Weekly Challenge (+25 XP)')}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                {isSelected && (
-                                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1E2A5A] text-white dark:bg-[#F7DE8B] dark:text-[#1E2A5A]">
-                                                        <Check className="h-3 w-3 stroke-[3]" />
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <h4 className="mt-2 text-sm font-bold text-[#1E2A5A] dark:text-white">
-                                                {t(item.title_key) || item.default_title}
-                                            </h4>
-                                            <p className="mt-1 line-clamp-2 text-xs text-[#6B7394] dark:text-[#A0A0B0]">
-                                                {t(item.prompt_key) || item.default_prompt}
-                                            </p>
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </div>
-                )}
+                {/* IELTS Speaking Assistant-Style Topic Picker Modal */}
+                <SpeakingTopicPickerModal
+                    open={showTopicPicker}
+                    topics={topics}
+                    selectedTopicKey={selectedTopicKey}
+                    onSelect={(topicId) => setSelectedTopicKey(topicId)}
+                    onClose={() => setShowTopicPicker(false)}
+                />
 
                 {/* Post-Call Endorsement Modal */}
                 {showEndorsementModal && lastCallSummary && (
